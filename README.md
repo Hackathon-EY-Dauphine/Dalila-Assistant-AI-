@@ -4,7 +4,7 @@ Assistante vocale qui parle uniquement en darija tunisienne. Elle mène un entre
 
 > **L'agent est libre dans la conversation, jamais dans le droit.** Le savoir juridique est dans `content/` (données testées), un vérificateur déterministe bloque toute affirmation non sourcée.
 
-Plan complet : [PLAN_SAWTI.md](PLAN_SAWTI.md).
+Plan complet : [PLAN_SAWTI.md](PLAN_SAWTI.md). Avancement et répartition du travail : [docs/AVANCEMENT.md](docs/AVANCEMENT.md).
 
 ## Démarrer
 
