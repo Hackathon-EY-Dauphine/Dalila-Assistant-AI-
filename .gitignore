@@ -28,6 +28,7 @@ models/*
 # Front
 web/node_modules/
 web/dist/
+*.tsbuildinfo
 
 # Éditeurs / OS
 .vscode/
