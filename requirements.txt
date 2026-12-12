@@ -1,0 +1,25 @@
+# Versions exactes avec lesquelles la suite de tests passe (Python 3.12).
+# Installer : pip install -r requirements.txt
+# La source de vérité des dépendances reste pyproject.toml : mettre les deux à jour ensemble.
+
+# --- Application
+fastapi==0.168.0
+uvicorn[standard]==0.56.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+sqlalchemy==2.1.10
+alembic==1.20.1
+psycopg[binary]==3.3.10
+pyyaml==6.0.4
+httpx==0.29.0
+mcp==2.3.0
+cryptography==51.0.1
+
+# --- Développement (tests, lint, typage)
+pytest==9.2.0
+ruff==0.17.7
+mypy==2.4.1
+types-PyYAML==6.0.12.20261206
+
+# --- Le projet lui-même (paquets sawti et mcp_servers), en mode modifiable
+-e .

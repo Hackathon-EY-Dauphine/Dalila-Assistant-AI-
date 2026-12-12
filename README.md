@@ -21,7 +21,7 @@ docker compose up --build
 ## Développement (sans Docker)
 
 ```bash
-pip install -e ".[dev]"
+pip install -r requirements.txt   # ou : pip install -e ".[dev]"
 ruff check . && ruff format --check . && mypy && pytest
 uvicorn sawti.main:app --reload --app-dir api
 cd web && npm install && npm run dev

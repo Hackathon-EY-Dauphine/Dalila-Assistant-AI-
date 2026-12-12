@@ -74,7 +74,7 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 
 ```bash
 docker compose up --build -d             # db, migrate, api, mcp-dossier, mcp-droits, web
-pip install -e ".[dev]"                  # dans un venv ou non, au choix
+pip install -r requirements.txt          # versions exactes ; dans un venv ou non, au choix
 ruff check . && mypy && pytest           # tout doit être vert
 python scripts/demo_mcp.py               # appelle chaque outil MCP
 ```
@@ -97,7 +97,7 @@ python scripts/demo_mcp.py               # appelle chaque outil MCP
 2. **Pull request vers `main`** quand un morceau marche, avec la CI verte et **une relecture** par quelqu'un d'autre.
 3. **Petites PR, souvent.** Rebaser sur `main` au moins une fois par jour : `git fetch && git rebase origin/main`.
 4. **Rester dans son dossier.** Chaque lot (section 4) a ses dossiers. Pour toucher au dossier d'un autre lot, prévenir son responsable.
-5. **Fichiers partagés, à modifier avec prudence** (conflits fréquents) : `pyproject.toml` (dépendances), `docker-compose.yml`, `.env.example`, `CLAUDE.md`, `README.md`, `api/sawti/main.py`, `api/sawti/config.py`. On y fait de petites modifications isolées, et on le signale dans la PR.
+5. **Fichiers partagés, à modifier avec prudence** (conflits fréquents) : `pyproject.toml` et `requirements.txt` (dépendances : toujours les deux ensemble), `docker-compose.yml`, `.env.example`, `CLAUDE.md`, `README.md`, `api/sawti/main.py`, `api/sawti/config.py`. On y fait de petites modifications isolées, et on le signale dans la PR.
 6. **Migrations Alembic** : une seule à la fois. Avant `alembic revision --autogenerate`, se mettre à jour sur `main`. S'il y a deux « heads » : `alembic merge heads`.
 7. **Nouvelle règle de droit = nouveaux cas de test** dans le même YAML (`eligible`, `non_eligible`, `manque`).
 8. **Messages de commit** : `Lot B : vérificateur, contrôle des montants`.
