@@ -44,3 +44,4 @@ cd web && npm install && npm run dev
 - [x] Phase 2 : serveurs MCP `mcp-dossier` et `mcp-droits`, base `dossier` chiffrée, migrations Alembic
 - [x] Phase 3 : l'agent en texte (boucle maison, vérificateur, sécurité, CLI `py -3.12 -m sawti.cli --debug`)
 - [x] Phase 4 : la voix dans le navigateur (`py -3.12 scripts/download_models.py`, puis page « Téléphone » sur http://localhost:5173)
+- [x] Phase 6 : panneau agent (à côté du téléphone) et écran ministère (http://localhost:5173/#ministere, données fictives : `py -3.12 scripts/seed_demo.py`)

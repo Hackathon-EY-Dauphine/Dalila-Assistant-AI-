@@ -67,6 +67,7 @@ docker compose up --build               # tout (db, migrate, api, mcp-dossier, m
 py -3.12 scripts/demo_mcp.py            # appelle chaque outil MCP par HTTP
 py -3.12 -m sawti.cli --debug          # parler à Sawti au clavier (Ollama + base lancés)
 py -3.12 -m sawti.cli --debug --script scripts/scenario_reference.txt
+py -3.12 scripts/seed_demo.py --effacer  # statistiques FICTIVES pour l'écran ministère
 alembic -c api/alembic.ini revision --autogenerate -m "..."   # nouvelle migration
 ```
 
@@ -79,6 +80,8 @@ alembic -c api/alembic.ini revision --autogenerate -m "..."   # nouvelle migrati
   réflexion coupée). `ClaudeLLM` pas encore écrit. Les tests de la boucle utilisent un faux LLM.
 - Dans un tour, les outils d'écriture passent avant les lectures (sinon chercher_droits lit une
   situation périmée).
+- Statistiques : événements anonymes écrits par la passerelle voix (`StatsAppel`), jamais par la
+  boucle d'agent ; agrégats masqués (< 5, plus masquage secondaire) dans `api/sawti/stats/`.
 - `mcp-droits` n'a ni base ni secret : la situation lui est passée par la boucle d'agent.
 - Les tests de base utilisent `sawti_test` (dérivée de `DATABASE_URL`) ; sans base ils sont
   ignorés en local, obligatoires en CI (`SAWTI_REQUIRE_DB=1`).

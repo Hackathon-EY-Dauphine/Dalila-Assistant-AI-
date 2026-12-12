@@ -211,3 +211,275 @@ button:disabled {
   border-radius: 16px;
   padding: 16px;
 }
+
+/* ---------------------------------------------------------------- phase 6 : panneau et écran ministère */
+/* Une seule teinte pour les magnitudes ; couleurs de statut toujours accompagnées d'un symbole et d'un mot. */
+:root {
+  --serie-1: #257de0;
+  --masque: #c9c4ba;
+  --texte-2: #666666;
+  --bon: #006c10;
+  --critique: #b42318;
+  --attention: #8a5a00;
+  --surface: #ffffff;
+}
+
+.tuiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.tuile {
+  background: var(--surface);
+  border: 1px solid #e2ddd3;
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+}
+.tuile-valeur {
+  font-size: 1.4rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.tuile-titre {
+  font-size: 0.8rem;
+  color: var(--texte-2);
+}
+
+.barres {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+  display: grid;
+  gap: 4px;
+}
+.barres li {
+  display: grid;
+  grid-template-columns: minmax(110px, 40%) 1fr auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+.barres li.retrait .barre-libelle {
+  padding-left: 14px;
+  color: var(--texte-2);
+}
+.barre-piste {
+  height: 10px;
+}
+.barre {
+  display: block;
+  height: 100%;
+  background: var(--serie-1);
+  border-radius: 0 4px 4px 0;
+}
+.barre-valeur {
+  font-variant-numeric: tabular-nums;
+  min-width: 70px;
+  text-align: right;
+}
+.masque {
+  color: var(--texte-2);
+  font-style: italic;
+}
+
+.carte-tour {
+  background: var(--surface);
+  border: 1px solid #e2ddd3;
+  border-radius: 10px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+}
+.carte-tour header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.carte-tour p {
+  margin: 4px 0;
+}
+.droite {
+  margin-left: auto;
+}
+.tour-elle {
+  font-size: 1rem;
+}
+.pastille {
+  background: #eeeae2;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 0.75rem;
+}
+.statut {
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+.statut.bon {
+  color: var(--bon);
+}
+.statut.critique {
+  color: var(--critique);
+}
+.statut.attention {
+  color: var(--attention);
+}
+.tour-outils {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+}
+.tour-outils li {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bandeau-fictif {
+  background: #fff4d6;
+  border: 2px solid #f2a600;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 600;
+  margin: 0;
+}
+.filtres {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.filtres h2 {
+  margin: 0;
+}
+.segmente {
+  display: inline-flex;
+  border: 1px solid #c9c4ba;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.segmente button {
+  border: none;
+  background: white;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.segmente button.actif {
+  background: #2d5a4a;
+  color: white;
+}
+.carte {
+  background: var(--surface);
+  border: 1px solid #e2ddd3;
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+.carte h3 {
+  margin: 0 0 8px;
+}
+.carte-titre {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+button.lien {
+  background: none;
+  border: none;
+  color: #1b64be;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.grille-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 12px;
+}
+
+.colonnes {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 180px;
+  border-bottom: 1px solid #bdb7ab;
+  padding-top: 18px;
+}
+.colonnes-max {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 0.75rem;
+  color: var(--texte-2);
+}
+.colonne-zone {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  cursor: default;
+}
+.colonne {
+  display: block;
+  width: 100%;
+  background: var(--serie-1);
+  border-radius: 4px 4px 0 0;
+  min-height: 2px;
+}
+.colonne-zone:hover .colonne {
+  filter: brightness(0.85);
+}
+.colonne.masquee,
+.echantillon.masquee {
+  background: repeating-linear-gradient(45deg, var(--masque), var(--masque) 3px, #ece8e0 3px, #ece8e0 6px);
+}
+.colonne.masquee {
+  height: 8px;
+}
+.echantillon {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+.colonnes-axe {
+  display: flex;
+  justify-content: space-between;
+}
+.info-bulle {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  background: #1d1d1f;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.tableau {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.88rem;
+}
+.tableau th,
+.tableau td {
+  text-align: left;
+  padding: 4px 8px;
+  border-bottom: 1px solid #ece8e0;
+}
+.tableau td:not(:first-child),
+.tableau th:not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
