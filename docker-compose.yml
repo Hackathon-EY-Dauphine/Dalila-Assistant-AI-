@@ -1,0 +1,51 @@
+name: sawti
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: sawti
+      POSTGRES_DB: sawti
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD dans .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "${SAWTI_DB_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sawti -d sawti"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://sawti:${POSTGRES_PASSWORD}@db:5432/sawti
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${SAWTI_API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  web:
+    build:
+      context: ./web
+    environment:
+      SAWTI_API_URL: http://api:8000
+    depends_on:
+      - api
+    ports:
+      - "${SAWTI_WEB_PORT:-5173}:5173"
+
+volumes:
+  pgdata:

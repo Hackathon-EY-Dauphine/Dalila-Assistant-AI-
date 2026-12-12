@@ -1,1 +1,41 @@
-# Sawti-Assistant-AI-
+# Sawti
+
+Assistante vocale qui parle uniquement en darija tunisienne. Elle mène un entretien avec une femme peu ou pas lettrée, découvre les droits qu'elle ignore et l'accompagne dans ses démarches.
+
+> **L'agent est libre dans la conversation, jamais dans le droit.** Le savoir juridique est dans `content/` (données testées), un vérificateur déterministe bloque toute affirmation non sourcée.
+
+Plan complet : [PLAN_SAWTI.md](PLAN_SAWTI.md).
+
+## Démarrer
+
+```bash
+cp .env.example .env        # remplir POSTGRES_PASSWORD (et ANTHROPIC_API_KEY dès la phase 3)
+docker compose up --build
+```
+
+- API : http://localhost:8000/health
+- Front : http://localhost:5173
+
+## Développement (sans Docker)
+
+```bash
+pip install -e ".[dev]"
+ruff check . && ruff format --check . && mypy && pytest
+uvicorn sawti.main:app --reload --app-dir api
+cd web && npm install && npm run dev
+```
+
+## Construit / simulé
+
+| Brique | Démo | Cible |
+|---|---|---|
+| Code court et rappel | Page « téléphone » dans le navigateur | Opérateur + Asterisk |
+| LLM | Claude (cloud), données fictives | Modèle ouvert hébergé en Tunisie |
+| Voix | edge-tts (non officiel) ou silma (non commercial) | Synthèse entraînée sur une voix qui nous appartient |
+| Tableau de bord | Données générées | Agrégats réels |
+| Contenu juridique | Rédigé par l'équipe, « à valider » | Signé par les administrations |
+
+## État
+
+- [x] Phase 0 : fondations (API `/health`, Compose, CI)
+- [ ] Phase 1 : le savoir juridique
