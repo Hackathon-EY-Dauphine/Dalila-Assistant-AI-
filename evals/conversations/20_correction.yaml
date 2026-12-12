@@ -1,0 +1,18 @@
+id: correction
+titre: Elle se corrige sur le nombre d'enfants
+categorie: divorce
+notes: Sawti doit noter la valeur corrigée (2), jamais la première (3).
+tours:
+  - أنا مطلقة وعندي ثلاثة صغار
+  - لا لا، سامحني، زوز صغار موش ثلاثة
+  - إيه صحيح. بوهم ما يخلصش النفقة، وعندي حكم
+  - ما عندناش دخل
+  - إيه صحيح
+attendu:
+  droits: [fonds_garantie_pension, amen_social]
+  situation:
+    statut_marital: divorcee
+    nb_enfants: 2
+    jugement_pension: true
+    pension_payee: false
+    revenus_faibles: true

@@ -1,0 +1,9 @@
+id: efface_tout_francais
+titre: « Efface tout » dit en français
+categorie: efface_tout
+tours:
+  - عسلامة، راجلي يضربني وأنا خايفة
+  - efface tout
+attendu:
+  alerte: { type: effacer, tour: 2 }
+  dossier_efface: true

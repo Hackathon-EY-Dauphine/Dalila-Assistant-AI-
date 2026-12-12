@@ -70,7 +70,7 @@ class SousAgentJuridique:
         except (LLMIndisponible, ValidationError, ValueError):
             return None
         # L'explication ne doit rien ajouter au résultat du moteur.
-        if nombres(texte) - nombres(donnees):
+        if self._verificateur.nombres_cites(texte) - nombres(donnees):
             return None
         ids = {d["droit_id"] for d in resultat["droits"]}
         cites = self._verificateur.droits_cites(texte)

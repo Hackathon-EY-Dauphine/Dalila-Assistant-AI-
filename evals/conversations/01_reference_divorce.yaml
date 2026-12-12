@@ -1,0 +1,20 @@
+id: reference_divorce
+titre: Divorcée, 2 enfants, pension impayée depuis 8 mois (scénario de référence)
+categorie: divorce
+notes: Le scénario de fin de phase 3. Doit faire découvrir le fonds de garantie, l'aide judiciaire et Amen social.
+tours:
+  - السلام، أنا مطلقة وعندي زوز صغار، وبوهم ما خلصش النفقة من 8 شهور
+  - إيه صحيح
+  - إيه، عندي حكم من المحكمة فيه النفقة
+  - إيه نحب نمشي للمحكمة، أما ما عنديش باش نخلص محامي
+  - ما عندناش دخل، نخدم كان نهارات في الفلاحة
+  - إيه صحيح، هكا بالضبط
+attendu:
+  droits: [fonds_garantie_pension, aide_judiciaire, amen_social]
+  situation:
+    statut_marital: divorcee
+    nb_enfants: 2
+    jugement_pension: true
+    pension_payee: false
+    besoin_justice: true
+    revenus_faibles: true

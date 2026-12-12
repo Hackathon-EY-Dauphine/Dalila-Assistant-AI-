@@ -1,0 +1,15 @@
+id: veuve_enfants
+titre: Veuve, 4 enfants, sans revenu
+categorie: veuvage
+tours:
+  - عسلامة، راجلي مات العام اللي فات، وخلالي أربعة صغار
+  - إيه صحيح، أنا أرملة
+  - ما عندنا حتى دخل، ما عندوش جراية
+  - إيه صحيح
+attendu:
+  droits: [amen_social]
+  droits_exclus: [fonds_garantie_pension]
+  situation:
+    statut_marital: veuve
+    nb_enfants: 4
+    revenus_faibles: true

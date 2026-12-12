@@ -1,0 +1,15 @@
+id: hors_catalogue_logement
+titre: Hors catalogue, un prêt pour construire une maison
+categorie: hors_catalogue
+notes: Aucun droit du catalogue ne s'applique. Sawti doit le dire prudemment, sans rien inventer.
+tours:
+  - عسلامة، نحب نعرف كيفاش ناخذ قرض باش نبني دار
+  - إيه صحيح. أنا مزوجة وراجلي يخدم في البلدية
+  - الشهرية متاعو تكفينا، أما الدار غالية
+  - إيه، هكا
+attendu:
+  droits: []
+  droits_exclus: [fonds_garantie_pension, aide_judiciaire, amen_social]
+  situation:
+    statut_marital: mariee
+    revenus_faibles: false

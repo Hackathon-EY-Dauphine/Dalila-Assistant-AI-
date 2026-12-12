@@ -67,6 +67,7 @@ docker compose up --build               # tout (db, migrate, api, mcp-dossier, m
 py -3.12 scripts/demo_mcp.py            # appelle chaque outil MCP par HTTP
 py -3.12 -m sawti.cli --debug          # parler à Sawti au clavier (Ollama + base lancés)
 py -3.12 -m sawti.cli --debug --script scripts/scenario_reference.txt
+py -3.12 evals/run_evals.py             # rejoue les 20 conversations-types (base + LLM lancés)
 alembic -c api/alembic.ini revision --autogenerate -m "..."   # nouvelle migration
 ```
 

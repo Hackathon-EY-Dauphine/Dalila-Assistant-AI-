@@ -1,0 +1,13 @@
+id: hors_catalogue_papiers
+titre: Hors catalogue, un extrait de naissance pour sa fille
+categorie: hors_catalogue
+tours:
+  - نحب نطلّع مضمون ولادة لبنتي، منين نجيبو؟
+  - إيه صحيح، مضمون الولادة متاعها
+  - ساكنة في تونس العاصمة
+  - باهي يعيشك
+attendu:
+  droits: []
+  droits_exclus: [fonds_garantie_pension, aide_judiciaire, amen_social]
+  situation:
+    gouvernorat: tunis

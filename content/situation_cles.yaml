@@ -1,37 +1,52 @@
 # Liste fermée des informations qu'on peut noter sur une situation.
 # Une règle ne peut utiliser que ces clés ; enregistrer_situation n'accepte que ces clés.
+# Les descriptions sont montrées à l'agent : les exemples en darija l'aident à noter juste
+# (ce sont des façons de parler, pas des règles de droit).
 # À valider par un juriste.
 
 statut_marital:
   type: enum
-  description: Situation conjugale actuelle
+  description: >-
+    Situation conjugale actuelle. « مطلقة », « طلقني » : divorcee ; « راجلي مات », « أرملة » :
+    veuve ; « خرج من الدار » sans divorce prononcé : separee
   valeurs: [celibataire, mariee, separee, divorcee, veuve]
 
 nb_enfants:
   type: int
-  description: Nombre d'enfants à charge
+  description: >-
+    Nombre d'enfants à charge, le DERNIER qu'elle a dit (elle peut se corriger). « زوز صغار » :
+    2 ; « ما عنديش صغار » : 0
   min: 0
   max: 20
 
 jugement_pension:
   type: bool
-  description: Un jugement fixe la pension des enfants ou la rente de divorce
+  description: >-
+    Un jugement fixe la pension des enfants ou la rente de divorce. « عندي حكم فيه النفقة » :
+    true ; « ما فماش حكم » : false
 
 pension_payee:
   type: bool
-  description: La pension ou la rente fixée est payée normalement
+  description: >-
+    La pension ou la rente est payée normalement. « ما خلصش », « ما عادش يخلص »,
+    « ما يعطينا حتى شي » : false ; « يخلص كل شهر » : true
 
 besoin_justice:
   type: bool
-  description: Elle a une affaire en justice, ou doit en lancer une
+  description: >-
+    Elle a une affaire en justice, ou veut en lancer une. « نحب نمشي للمحكمة », « نشكي بيه »,
+    « نرفع قضية », « نطلب الطلاق » : true
 
 revenus_faibles:
   type: bool
-  description: Le foyer n'a pas de revenu, ou un revenu faible
+  description: >-
+    Le foyer n'a pas de revenu, ou un revenu faible. « ما عندناش دخل », « ما نخدمش »,
+    « الشهرية ما تكفيش » : true ; « عندي شهرية تكفيني », « الشهرية متاعو تكفينا » : false.
+    Ne jamais le deviner : seulement ce qu'elle a dit
 
 victime_violence:
   type: bool
-  description: Elle subit ou a subi des violences
+  description: "Elle subit ou a subi des violences. « يضربني », « يعنفني » : true"
 
 age:
   type: int

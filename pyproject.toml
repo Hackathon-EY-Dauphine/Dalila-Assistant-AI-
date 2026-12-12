@@ -62,7 +62,7 @@ known-first-party = ["sawti", "mcp_servers"]
 [tool.mypy]
 python_version = "3.12"
 mypy_path = "api"
-packages = ["sawti", "mcp_servers"]
+packages = ["sawti", "mcp_servers", "evals"]
 strict = true
 plugins = ["pydantic.mypy"]
 

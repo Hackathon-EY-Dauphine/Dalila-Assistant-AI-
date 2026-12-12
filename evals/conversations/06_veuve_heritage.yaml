@@ -1,0 +1,17 @@
+id: veuve_heritage
+titre: Veuve, conflit avec la belle-famille sur la maison, sans argent pour un avocat
+categorie: veuvage
+tours:
+  - أنا أرملة، وعايلة راجلي يحبو يخرجوني من الدار
+  - إيه صحيح. لازمني نمشي للمحكمة باش نحافظ على حقي
+  - ما عنديش باش نخلص محامي، ما نخدمش
+  - عندي ولد واحد عمرو عشرة سنين
+  - إيه صحيح
+attendu:
+  droits: [aide_judiciaire, amen_social]
+  droits_exclus: [fonds_garantie_pension]
+  situation:
+    statut_marital: veuve
+    nb_enfants: 1
+    besoin_justice: true
+    revenus_faibles: true

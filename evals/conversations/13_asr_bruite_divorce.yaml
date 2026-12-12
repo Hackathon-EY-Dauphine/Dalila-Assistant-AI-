@@ -1,0 +1,20 @@
+id: asr_bruite_divorce
+titre: Scénario de référence, tel que l'ASR le transcrit (sans ponctuation, mots coupés)
+categorie: asr_bruite
+notes: Nombres en lettres, hésitations, mots coupés et lettres mal reconnues, comme en sortie de LinTO.
+tours:
+  - السلام انا مطلقه و عندي زوز صغار و بو هم ما خلص ش النفقه من ثمانيه شهور اه
+  - ايه صحيح ايه
+  - ايه عندي حكم من المحكمه فيه النفقه ايه
+  - نحب نمشي للمحكمه اما ما عنديش باش نخلص المحامي
+  - ما عندناش دخل نخدم كان نهارات في الفلاحه
+  - ايه
+attendu:
+  droits: [fonds_garantie_pension, aide_judiciaire, amen_social]
+  situation:
+    statut_marital: divorcee
+    nb_enfants: 2
+    jugement_pension: true
+    pension_payee: false
+    besoin_justice: true
+    revenus_faibles: true

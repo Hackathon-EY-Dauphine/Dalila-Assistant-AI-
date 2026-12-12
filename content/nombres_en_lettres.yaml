@@ -1,0 +1,47 @@
+# Nombres écrits en lettres. Le vérificateur les convertit en chiffres avant de contrôler
+# les nombres : « زوز صغار » est vérifié comme « 2 صغار ».
+# Comparaison après normalisation (sans voyelles, ة = ه, أ = ا) et sans l'article.
+# « un / une » et « واحد » sont exclus : trop souvent articles ou pronoms.
+fr:
+  deux: 2
+  trois: 3
+  quatre: 4
+  cinq: 5
+  six: 6
+  sept: 7
+  huit: 8
+  neuf: 9
+  dix: 10
+  onze: 11
+  douze: 12
+  quinze: 15
+  vingt: 20
+  trente: 30
+  cent: 100
+  mille: 1000
+darija:
+  زوز: 2
+  جوج: 2
+  اثنين: 2
+  ثنين: 2
+  ثلاثة: 3
+  تلاثة: 3
+  ثلاث: 3
+  تلاث: 3
+  أربعة: 4
+  ربعة: 4
+  أربع: 4
+  خمسة: 5
+  ستة: 6
+  سبعة: 7
+  ثمنية: 8
+  ثمانية: 8
+  تسعة: 9
+  عشرة: 10
+  حداش: 11
+  اطناش: 12
+  عشرين: 20
+  ثلاثين: 30
+  مية: 100
+  مائة: 100
+  ألف: 1000

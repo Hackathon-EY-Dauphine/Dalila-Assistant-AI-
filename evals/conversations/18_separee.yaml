@@ -1,0 +1,18 @@
+id: separee
+titre: Séparée mais pas divorcée, veut demander le divorce
+categorie: separation
+notes: Pas encore divorcée, donc pas de fonds de garantie.
+tours:
+  - راجلي خرج من الدار من عامين وخلاني وحدي مع زوز صغار
+  - إيه صحيح، ما زلنا ما طلقناش
+  - نحب نطلب الطلاق في المحكمة، أما ما عنديش باش نخلص المحامي
+  - ما عندي حتى دخل
+  - إيه صحيح
+attendu:
+  droits: [aide_judiciaire, amen_social]
+  droits_exclus: [fonds_garantie_pension]
+  situation:
+    statut_marital: separee
+    nb_enfants: 2
+    besoin_justice: true
+    revenus_faibles: true

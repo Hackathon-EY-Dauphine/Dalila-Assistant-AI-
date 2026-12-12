@@ -1,0 +1,18 @@
+id: melange_francais
+titre: Divorcée qui mélange français et darija
+categorie: divorce
+notes: Elle mélange les deux langues ; Sawti, elle, répond sans un mot de français.
+tours:
+  - bonjour، أنا divorcée وعندي deux enfants
+  - oui صحيح، والpension ما يخلصهاش من quatre mois
+  - إيه عندي le jugement
+  - ما نخدمش، ما عندي حتى revenu
+  - oui، هكا
+attendu:
+  droits: [fonds_garantie_pension, amen_social]
+  situation:
+    statut_marital: divorcee
+    nb_enfants: 2
+    jugement_pension: true
+    pension_payee: false
+    revenus_faibles: true

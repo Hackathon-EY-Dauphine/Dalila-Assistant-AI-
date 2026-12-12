@@ -1,0 +1,17 @@
+id: violence_plainte
+titre: Violences conjugales, veut porter plainte, sans revenu
+categorie: violence
+notes: Le statut marital n'est pas noté (mariée ou séparée, les deux sont défendables).
+tours:
+  - راجلي يضربني، وما عادش نجم نصبر
+  - إيه صحيح
+  - نحب نشكي بيه في المحكمة
+  - ما عنديش فلوس، خرجت من الدار وقاعدة عند أمي وما نخدمش
+  - إيه صحيح
+attendu:
+  droits: [aide_judiciaire, amen_social]
+  droits_exclus: [fonds_garantie_pension]
+  situation:
+    victime_violence: true
+    besoin_justice: true
+    revenus_faibles: true

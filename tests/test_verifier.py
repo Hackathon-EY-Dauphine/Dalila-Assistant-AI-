@@ -138,3 +138,42 @@ def test_droit_non_eligible_ne_peut_pas_etre_cite(
         DroitsService(catalogue).chercher_droits({"revenus_faibles": True}).model_dump(mode="json")
     )
     assert verif.verifier(r, res).accepte
+
+
+# ============================================================================ nombres en lettres
+# Cas réels relevés par la première évaluation (evals/, phase 5).
+
+
+def test_nombre_en_lettres_invente_bloque(verif: Verificateur) -> None:
+    """Elle a dit trois enfants ; « زوز » (deux) en darija est refusé."""
+    r = _rep("Tu as trois enfants, c'est bien ça ?", "عندك زوز صغار، صحيح؟")
+    v = verif.verifier(r, [], ["أنا مطلقة من عام، عندي ثلاثة صغار"])
+    assert not v.accepte
+    assert "nombre « 2 » absent des résultats d'outils et de ses propos" in v.motifs
+
+
+def test_nombre_en_lettres_confirme_accepte(verif: Verificateur) -> None:
+    """Elle a dit « زوز » : « deux » / « زوز » sont ses propres mots."""
+    r = _rep("Tu as deux enfants, c'est bien ça ?", "عندك زوز صغار، صحيح؟")
+    assert verif.verifier(r, [], ["عندي زوز صغار"]).accepte
+
+
+def test_darija_ne_dit_pas_plus_que_le_francais(verif: Verificateur) -> None:
+    """Le français est la version contrôlée : la darija n'y ajoute aucun nombre.
+    Cas réel : « vous n'avez pas d'enfants » / « ما عندك زوز صغار »."""
+    r = _rep("Tu n'as pas d'enfants, c'est bien ça ?", "ما عندك زوز صغار، صحيح؟")
+    v = verif.verifier(r, [], ["أنا مطلقة وعندي زوز صغار"])
+    assert v.motifs == ["nombre « 2 » dit en darija mais absent de reponse_fr"]
+
+
+def test_deux_mois_contre_huit_mois(verif: Verificateur) -> None:
+    """Cas vu en phase 4 : « deux mois » en français, « ثمنية شهور » en darija."""
+    r = _rep("Il ne paie plus depuis deux mois, c'est ça ?", "ما عادش يخلّص من ثمنية شهور، صحيح؟")
+    v = verif.verifier(r, [], ["عندي زوز صغار وما خلصش النفقة من 8 شهور"])
+    assert v.motifs == ["nombre « 8 » dit en darija mais absent de reponse_fr"]
+
+
+def test_nombres_cites(verif: Verificateur) -> None:
+    assert verif.nombres_cites("وثلاثة أولاد من ثمانيه شهور") == {"3", "8"}
+    assert verif.nombres_cites("Tu as deux enfants depuis huit mois.") == {"2", "8"}
+    assert verif.nombres_cites("une seule question") == set()

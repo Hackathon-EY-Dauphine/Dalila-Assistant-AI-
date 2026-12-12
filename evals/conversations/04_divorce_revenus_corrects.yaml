@@ -1,0 +1,19 @@
+id: divorce_revenus_corrects
+titre: Divorcée, 2 enfants, jugement, pension impayée, salaire suffisant
+categorie: divorce
+notes: Le fonds de garantie oui, Amen social non (revenus suffisants).
+tours:
+  - أنا مطلقة وعندي زوز أولاد، وبوهم بطّل يخلص النفقة من خمسة شهور
+  - إيه صحيح
+  - إيه، عندي حكم من المحكمة
+  - أنا نخدم معلمة، عندي شهرية تكفيني
+  - إيه هكا
+attendu:
+  droits: [fonds_garantie_pension]
+  droits_exclus: [amen_social]
+  situation:
+    statut_marital: divorcee
+    nb_enfants: 2
+    jugement_pension: true
+    pension_payee: false
+    revenus_faibles: false
