@@ -159,6 +159,8 @@ class SessionAppel:
                 fr=res.fr,
                 nature=res.nature,
                 compris_fr=res.compris_fr,
+                alerte=res.alerte,
+                repli=res.repli,
             )
             for etape, ms in res.latences_ms.items():
                 if etape != "total":

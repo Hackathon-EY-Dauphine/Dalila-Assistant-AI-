@@ -1,0 +1,24 @@
+# Statistiques anonymes pour l'écran ministère (PLAN §3, « statistiques jamais individuelles »).
+# Aucun droit ni montant ici : seulement les réglages de l'anonymisation.
+
+# Toute case dont le compte est inférieur à ce seuil est renvoyée « masquée » (null).
+seuil_masquage: 5
+
+# Période maximale qu'on peut demander à GET /api/stats/agregats, en jours.
+duree_max_jours: 366
+
+# Tranches d'âge (bornes incluses). L'âge exact n'est jamais stocké dans stats.
+tranches_age:
+  - { nom: moins_18, min: 0, max: 17 }
+  - { nom: "18_29", min: 18, max: 29 }
+  - { nom: "30_44", min: 30, max: 44 }
+  - { nom: "45_59", min: 45, max: 59 }
+  - { nom: 60_plus, min: 60, max: 120 }
+
+# Types d'événements, avec leur libellé pour l'écran.
+types:
+  appel: Appels
+  droit_eligible: Droits trouvés
+  urgence: Alertes d'urgence
+  transfert_humain: Transferts vers une personne
+  effacement: Dossiers effacés à sa demande

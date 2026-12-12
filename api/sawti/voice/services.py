@@ -20,6 +20,7 @@ from pydantic import BaseModel, ConfigDict
 from mcp_servers.rules.loader import dossier_content_par_defaut
 from mcp_servers.rules.models import Texte
 from sawti.config import Settings
+from sawti.stats.evenements import CollecteurAppel, ConfigStats, EcrivainStats
 from sawti.voice.asr import ModeleASR
 from sawti.voice.tts import TTS
 from sawti.voice.vad import ModeleVAD
@@ -59,6 +60,8 @@ class TourVocal:
     verdicts: list[dict[str, Any]] = field(default_factory=list)  # {accepte, motifs}
     latences_ms: dict[str, float] = field(default_factory=dict)
     termine: bool = False
+    alerte: str | None = None  # urgence | effacer : réponse fixe, sans LLM
+    repli: bool = False  # deux refus du vérificateur : fiche validée ou phrase de repli
 
 
 class Conversation(Protocol):
@@ -69,12 +72,35 @@ class Repondeur(Protocol):
     async def ouvrir(self, telephone: str, canal: str) -> Conversation: ...
 
 
+class StatsAppel:
+    """Statistiques anonymes d'un appel ; sans base, ne fait rien."""
+
+    def __init__(self, ecrivain: EcrivainStats | None, config: ConfigStats | None) -> None:
+        self._ecrivain = ecrivain
+        self._collecteur = CollecteurAppel(config) if ecrivain and config else None
+
+    async def debut(self) -> None:
+        if self._ecrivain and self._collecteur:
+            await self._ecrivain.ecrire_sans_echec(self._collecteur.debut())
+
+    async def tour(self, res: Any, boite: Any) -> None:
+        if not (self._ecrivain and self._collecteur):
+            return
+        try:
+            evenements = await self._collecteur.tour(res.outils, res.alerte, boite.situation)
+        except Exception:
+            log.exception("statistiques du tour ignorées")
+            return
+        await self._ecrivain.ecrire_sans_echec(evenements)
+
+
 class _ConversationAgent:
-    def __init__(self, agent: Any, etat: Any, boite: Any) -> None:
-        self._agent, self._etat, self._boite = agent, etat, boite
+    def __init__(self, agent: Any, etat: Any, boite: Any, stats: StatsAppel) -> None:
+        self._agent, self._etat, self._boite, self._stats = agent, etat, boite, stats
 
     async def repondre(self, texte: str) -> TourVocal:
         res = await self._agent.orchestrateur.tour(self._etat, self._boite, texte)
+        await self._stats.tour(res, self._boite)
         r = res.reponse
         return TourVocal(
             darija=r.reponse_darija,
@@ -92,18 +118,28 @@ class _ConversationAgent:
             verdicts=[v.model_dump() for v in res.verdicts],
             latences_ms=dict(res.latences_ms),
             termine=bool(self._etat.termine),
+            alerte=res.alerte,
+            repli=bool(res.repli),
         )
 
 
 class RepondeurAgent:
     """Branche l'agent de la phase 3 (sawti.agent) sur l'appel vocal."""
 
-    def __init__(self, agent: Any) -> None:
+    def __init__(
+        self,
+        agent: Any,
+        stats: EcrivainStats | None = None,
+        config_stats: ConfigStats | None = None,
+    ) -> None:
         self._agent = agent
+        self._stats, self._config_stats = stats, config_stats
 
     async def ouvrir(self, telephone: str, canal: str) -> Conversation:
         etat, boite = await self._agent.nouvelle_session(telephone, None, canal=canal)
-        return _ConversationAgent(self._agent, etat, boite)
+        stats = StatsAppel(self._stats, self._config_stats)
+        await stats.debut()
+        return _ConversationAgent(self._agent, etat, boite, stats)
 
 
 # ----------------------------------------------------------------------------- services
@@ -167,9 +203,19 @@ async def demarrer_voix(settings: Settings, pile: AsyncExitStack) -> ServicesVoi
         from sawti.agent.session import ouvrir_agent
 
         agent = await pile.enter_async_context(ouvrir_agent(settings))
-        sv.repondeur = RepondeurAgent(agent)
+        sv.repondeur = RepondeurAgent(agent, *_stats(settings))
         log.info("agent prêt (%s)", agent.llm.nom)
     except Exception:
         log.exception("agent indisponible (base, SAWTI_HMAC_SECRET ou LLM)")
 
     return sv
+
+
+def _stats(settings: Settings) -> tuple[EcrivainStats | None, ConfigStats | None]:
+    """Statistiques anonymes de l'écran ministère (schéma stats), si la base est configurée."""
+    if not settings.database_url:
+        return None, None
+    from sawti.dossier.db import fabrique_sessions
+    from sawti.stats.evenements import charger_config_stats
+
+    return EcrivainStats(fabrique_sessions(settings.database_url)), charger_config_stats()

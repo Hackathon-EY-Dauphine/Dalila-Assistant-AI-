@@ -15,7 +15,7 @@
 | 3 | Agent en texte : boucle LLM, prompt, vérificateur, sécurité, sous-agent juridique, CLI | 🔄 en cours (LLM local : Ollama + `qwen3.5:4b`), **chemin critique** |
 | 4 | Voix : ASR LinTO/Vosk, VAD Silero, TTS edge-tts/silma, WebSocket d'appel, page « téléphone » | ✅ fait (branche `phase-4/voix`) : appel complet dans le navigateur, latences mesurées. silma et azure pas branchés. Latence mesurée 18 à 32 s par tour (LLM local 10 à 26 s, edge-tts 2,6 à 4,4 s) : loin des 2 à 3 s visées |
 | 5 | Évaluations : 20 conversations-types et `run_evals.py` | ✅ fait (branche `phase-5/evaluations`) : audit = 0 affirmation non sourcée, sécurité 100 %, droits trouvés 60 % avec `qwen3.5:4b` (il oublie de noter une information sur quatre). Le vérificateur lit maintenant les nombres en lettres. Résultats dans le README |
-| 6 | Panneau agent et écran ministère, schéma `stats` | ⏳ à faire |
+| 6 | Panneau agent et écran ministère, schéma `stats` | ✅ fait (branche `phase-6/panneau-stats`) |
 | 7 | `mcp-recherche` (sites officiels) et `mcp-documents` (OCR de courriers) | ⏳ à faire |
 | 8 | Sécurité et conformité : consentement, purge 24 h, rôles, dossier INPDP | ⏳ à faire |
 | 9 | Agent « démarches » après l'appel | ⏳ à faire, après la phase 3 |
@@ -167,8 +167,8 @@ Chaque lot peut démarrer **dès maintenant** grâce aux contrats de la section 
 | **A** | **Boucle d'agent** (phase 3) : interface `LLM`, backend « compatible » (Ollama), boucle (≤ 2 outils par tour), prompt système, sortie structurée fr/darija, sous-agent juridique, CLI `python -m sawti.cli`. `ClaudeLLM` plus tard. | `api/sawti/agent/` (sauf `verifier.py`, `safety.py`), `api/sawti/cli.py` | **en cours** | contrats B (§5.2, §5.3) | non (Ollama) | |
 | **B** | **Vérificateur et sécurité** (phase 3) : `verifier.py` (4 contrôles du §3.8), `safety.py` (phrase d'urgence, « efface tout »), tests | `api/sawti/agent/verifier.py`, `api/sawti/agent/safety.py`, `tests/test_verifier.py`, `tests/test_safety.py` | ✅ fait (avec le lot A) | rien | non | |
 | **C** | **Voix** (phase 4, côté serveur) : `asr.py` (LinTO via Vosk), `vad.py` (Silero), `tts/` (edge, silma), clip d'attente, `scripts/download_models.sh`, `metrics.py` | `api/sawti/voice/`, `api/sawti/metrics.py`, `scripts/download_models.sh` | maintenant (testable sur fichiers WAV) | contrat §5.5 | non | |
-| **D** | **Front** (phases 4 et 6) : `Phone.tsx` (micro, raccrocher, touches 1/2/3/0), `AgentPanel.tsx`, `Dashboard.tsx` | `web/` | maintenant, sur un faux serveur WebSocket | contrats §5.4, §5.6 | non | |
-| **E** | **Statistiques** (phase 6, côté serveur) : événements anonymes, agrégats quotidiens, masquage des cases < 5, `GET /api/stats/agregats`, `scripts/seed_demo.py` | `api/sawti/stats/`, `scripts/seed_demo.py` | maintenant (schéma `stats` déjà créé) | contrat §5.6 | non | |
+| **D** | **Front** (phases 4 et 6) : `Phone.tsx` (micro, raccrocher, touches 1/2/3/0), `AgentPanel.tsx`, `Dashboard.tsx` | `web/` | ✅ fait (phase 6 ; `Phone.tsx` en phase 4) | contrats §5.4, §5.6 | non | |
+| **E** | **Statistiques** (phase 6, côté serveur) : événements anonymes, agrégats quotidiens, masquage des cases < 5, `GET /api/stats/agregats`, `scripts/seed_demo.py` | `api/sawti/stats/`, `scripts/seed_demo.py` | ✅ fait (phase 6) | contrat §5.6 | non | |
 | **F** | **Contenu et évaluations** (phases 1 et 5) : 20 conversations-types en darija avec droits attendus, relecture de la darija des fiches et du glossaire, extension aux 13 droits | `content/`, `evals/conversations/` | maintenant, **sans coder** | rien | non | |
 | **G** | **Recherche et documents** (phase 7) : `mcp-recherche` (liste blanche), `mcp-documents` (vision sur courriers fictifs), file « questions sans fiche » | `mcp_servers/recherche/`, `mcp_servers/documents/` | maintenant (même modèle que `mcp_servers/droits/`) | rien | non (Ollama : `qwen3.5:4b` sait lire les images) ; clé gratuite pour plus de qualité | |
 | **H** | **Conformité** (phase 8) : consentement oral horodaté, purge à 24 h, rôles et rôle SQL `stats` sans accès à `dossier`, journal des accès, dossier INPDP | `api/sawti/dossier/` (nouveaux fichiers), `docs/conformite/` | maintenant (docs), code après les lots A et E | A, E | non | |
@@ -240,7 +240,8 @@ Du serveur vers le navigateur : trames **binaires** contenant l'audio de Sawti (
 
 ```json
 {"type": "transcription", "texte": "...", "final": true}
-{"type": "reponse", "darija": "...", "fr": "...", "nature": "question"}
+{"type": "reponse", "darija": "...", "fr": "...", "nature": "question", "compris_fr": "...", "alerte": null, "repli": false}
+// alerte : "urgence" | "effacer" | null (réponse fixe, sans LLM) ; repli : deux refus du vérificateur
 {"type": "outil", "nom": "chercher_droits", "duree_ms": 12, "resume": "..."}
 {"type": "verificateur", "accepte": false, "motifs": ["..."]}
 {"type": "latences", "etapes": {"asr": 800, "securite": 2, "agent": 1200, "verificateur": 8, "tts": 400}}
@@ -264,8 +265,22 @@ Le choix entre `edge`, `silma` et `azure` se fait par `SAWTI_TTS_BACKEND`, sans 
 
 ### 5.6 Statistiques (lots D et E)
 
-Événement : `type`, `droit_id`, `gouvernorat`, `tranche_age`, `jour`, **sans aucune clé vers `dossier`**.
-`GET /api/stats/agregats?du=AAAA-MM-JJ&au=AAAA-MM-JJ` renvoie des comptes par jour, droit et gouvernorat ; toute case inférieure à 5 vaut `null` (« masqué »).
+✅ écrit en phase 6 (`api/sawti/stats/`, réglages dans `content/stats.yaml`).
+
+Événement : `type`, `droit_id`, `gouvernorat`, `tranche_age`, `jour`, **sans aucune clé vers `dossier`** (ni téléphone, ni session, ni heure, ni texte). Types : `appel`, `droit_eligible`, `urgence`, `transfert_humain`, `effacement`. Chaque fait compte une fois par appel. Collectés par la passerelle voix (`voice/services.py`), pas par la boucle d'agent : les évaluations ne polluent pas les statistiques.
+
+`GET /api/stats/agregats?du=AAAA-MM-JJ&au=AAAA-MM-JJ` (défaut : 30 derniers jours, 366 jours au plus) renvoie :
+
+```json
+{"du": "...", "au": "...", "seuil_masquage": 5, "types": {"appel": "Appels"}, "droits": {"aide_judiciaire": "Aide judiciaire…"},
+ "totaux": [{"type": "appel", "nombre": 1797}],
+ "par_jour": [{"jour": "2026-12-01", "type": "appel", "nombre": null}],
+ "par_droit": [{"droit_id": "aide_judiciaire", "nombre": 804}],
+ "par_gouvernorat": [{"gouvernorat": "tunis", "type": "urgence", "nombre": null}],
+ "par_tranche_age": [{"tranche_age": "30_44", "type": "droit_eligible", "nombre": 346}]}
+```
+
+Toute case inférieure à 5 vaut `null` (« masqué »). Masquage secondaire : si une seule case d'un groupe est masquée, la plus petite autre l'est aussi (sinon on la retrouve par soustraction du total). Pas encore de rôle « ministère » sur cette route : phase 8 (lot H).
 
 ---
 

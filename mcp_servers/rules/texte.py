@@ -58,6 +58,28 @@ def termes_de_recherche(texte: str) -> set[str]:
     return {sans_prefixe(j) for j in jetons(texte)}
 
 
+_MOT = re.compile(r"[^\W\d_]+")
+
+
+def en_chiffres(texte: str, table: dict[str, int]) -> str:
+    """Remplace les nombres écrits en lettres par des chiffres (« زوز » -> « 2 »).
+
+    ``table`` : mot normalisé sans article -> valeur (content/nombres_en_lettres.yaml).
+    """
+
+    def remplacer(m: re.Match[str]) -> str:
+        mot = normaliser(m.group(0))
+        candidats = [mot, sans_prefixe(mot)]
+        if mot.startswith("و") and len(mot) > 3:  # « وزوز » : et deux
+            candidats.append(sans_prefixe(mot[1:]))
+        for c in candidats:
+            if c in table:
+                return str(table[c])
+        return m.group(0)
+
+    return _MOT.sub(remplacer, texte) if table else texte
+
+
 def contient_latin(texte: str) -> bool:
     return bool(_LATIN.search(texte))
 

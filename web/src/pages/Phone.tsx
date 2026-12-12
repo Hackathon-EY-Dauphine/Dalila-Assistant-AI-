@@ -1,16 +1,25 @@
 // Page « téléphone » : un appel à Sawti dans le navigateur (contrat WS /ws/call, AVANCEMENT §5.4).
-// Elle entend seulement la darija ; le panneau de droite (français, outils, latences) est pour l'équipe.
+// Elle entend seulement la darija ; le panneau agent à droite (français, outils, latences) est pour l'équipe.
 import { useEffect, useRef, useState } from "react";
+import AgentPanel, { type Latences, type Outil, type TourPanneau, type Verdict } from "./AgentPanel";
 
 type Etat = "repos" | "connexion" | "ecoute" | "reflechit" | "parle" | "fin";
 
 type MessageServeur =
   | { type: "config"; micro: boolean; agent: boolean; voix: string | null }
   | { type: "transcription"; texte: string; final: boolean }
-  | { type: "reponse"; darija: string; fr: string; nature: string; compris_fr: string }
-  | { type: "outil"; nom: string; duree_ms: number; resume: string }
-  | { type: "verificateur"; accepte: boolean; motifs: string[] }
-  | { type: "latences"; etapes: Record<string, number>; total: number }
+  | {
+      type: "reponse";
+      darija: string;
+      fr: string;
+      nature: string;
+      compris_fr: string;
+      alerte?: string | null;
+      repli?: boolean;
+    }
+  | ({ type: "outil" } & Outil)
+  | ({ type: "verificateur" } & Verdict)
+  | ({ type: "latences" } & Latences)
   | { type: "etat"; valeur: Etat }
   | { type: "couper" }
   | { type: "erreur"; message: string };
@@ -70,7 +79,8 @@ export default function Phone() {
   const [lignes, setLignes] = useState<Ligne[]>([]);
   const [partiel, setPartiel] = useState("");
   const [journal, setJournal] = useState<string[]>([]);
-  const [latences, setLatences] = useState<{ etapes: Record<string, number>; total: number } | null>(null);
+  const [tours, setTours] = useState<TourPanneau[]>([]);
+  const derniereElle = useRef<string | undefined>(undefined);
   const [config, setConfig] = useState<{ micro: boolean; agent: boolean } | null>(null);
   const [saisie, setSaisie] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
@@ -81,10 +91,23 @@ export default function Phone() {
   const flux = useRef<MediaStream | null>(null);
   const finConv = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => finConv.current?.scrollIntoView({ behavior: "smooth" }), [lignes, partiel]);
+  // Accolades : scrollIntoView renvoie une Promise dans les Chromium récents, et React
+  // prendrait cette valeur pour une fonction de nettoyage (« destroy is not a function »).
+  useEffect(() => {
+    finConv.current?.scrollIntoView({ behavior: "smooth" });
+  }, [lignes, partiel]);
   useEffect(() => () => raccrocher(), []);
 
   const noter = (t: string) => setJournal((j) => [...j.slice(-40), t]);
+
+  // Les messages d'un tour arrivent entre « reflechit » et « latences » : on les range dans le dernier tour.
+  const majTour = (f: (t: TourPanneau) => TourPanneau) =>
+    setTours((ts) => (ts.length === 0 ? ts : [...ts.slice(0, -1), f(ts[ts.length - 1])]));
+
+  function ajouterElle(texte: string) {
+    derniereElle.current = texte;
+    setLignes((l) => [...l, { qui: "elle", texte }]);
+  }
 
   function recevoir(m: MessageServeur) {
     switch (m.type) {
@@ -96,23 +119,35 @@ export default function Phone() {
       case "transcription":
         if (m.final) {
           setPartiel("");
-          setLignes((l) => [...l, { qui: "elle", texte: m.texte }]);
+          ajouterElle(m.texte);
         } else setPartiel(m.texte);
         break;
       case "reponse":
         setLignes((l) => [...l, { qui: "sawti", texte: m.darija, fr: m.fr }]);
-        noter(`compris : ${m.compris_fr || "—"} [${m.nature}]`);
+        majTour((t) => ({
+          ...t,
+          compris: m.compris_fr,
+          nature: m.nature,
+          fr: m.fr,
+          alerte: m.alerte,
+          repli: m.repli,
+        }));
         break;
       case "outil":
-        noter(`outil ${m.nom} (${m.duree_ms} ms) ${m.resume}`);
+        majTour((t) => ({ ...t, outils: [...t.outils, { nom: m.nom, duree_ms: m.duree_ms, resume: m.resume }] }));
         break;
       case "verificateur":
-        noter(m.accepte ? "vérificateur : accepté" : `vérificateur : REFUSÉ — ${m.motifs.join(" ; ")}`);
+        majTour((t) => ({ ...t, verdicts: [...t.verdicts, { accepte: m.accepte, motifs: m.motifs }] }));
         break;
       case "latences":
-        setLatences({ etapes: m.etapes, total: m.total });
+        majTour((t) => ({ ...t, latences: { etapes: m.etapes, total: m.total } }));
         break;
       case "etat":
+        if (m.valeur === "reflechit") {
+          const elle = derniereElle.current;
+          derniereElle.current = undefined;
+          setTours((ts) => [...ts, { n: ts.length + 1, elle, outils: [], verdicts: [] }]);
+        }
         setEtat(m.valeur);
         if (m.valeur === "fin") arreterMicro();
         break;
@@ -129,7 +164,7 @@ export default function Phone() {
     setErreur(null);
     setLignes([]);
     setJournal([]);
-    setLatences(null);
+    setTours([]);
     setEtat("connexion");
     const audio = new AudioContext();
     ctx.current = audio;
@@ -189,7 +224,7 @@ export default function Phone() {
     const t = saisie.trim();
     if (!t) return;
     lecteur.current?.couper();
-    setLignes((l) => [...l, { qui: "elle", texte: t }]);
+    ajouterElle(t);
     envoyer({ type: "texte", texte: t });
     setSaisie("");
   }
@@ -218,7 +253,10 @@ export default function Phone() {
 
         <div className="touches">
           {["1", "2", "3", "0"].map((v) => (
-            <button key={v} disabled={!enAppel} onClick={() => envoyer({ type: "touche", valeur: v })}>
+            <button key={v} disabled={!enAppel} onClick={() => {
+                derniereElle.current = `(touche ${v})`;
+                envoyer({ type: "touche", valeur: v });
+              }}>
               {v}
             </button>
           ))}
@@ -254,46 +292,7 @@ export default function Phone() {
         )}
       </section>
 
-      <aside className="debug">
-        <h2>Panneau de l'équipe</h2>
-        <p className="petit">
-          Données fictives uniquement. {config && `Micro : ${config.micro ? "oui" : "non"} · Agent : ${config.agent ? "oui" : "non"}`}
-        </p>
-        <h3>Dernier tour (ms)</h3>
-        {latences ? (
-          <table>
-            <tbody>
-              {Object.entries(latences.etapes).map(([k, v]) => (
-                <tr key={k}>
-                  <td>{k}</td>
-                  <td>{v}</td>
-                </tr>
-              ))}
-              <tr className="total">
-                <td>total serveur</td>
-                <td>{latences.total}</td>
-              </tr>
-            </tbody>
-          </table>
-        ) : (
-          <p className="petit">—</p>
-        )}
-        <h3>Français (pour l'équipe)</h3>
-        {lignes
-          .filter((l) => l.fr)
-          .slice(-3)
-          .map((l, i) => (
-            <p key={i} className="petit">
-              {l.fr}
-            </p>
-          ))}
-        <h3>Journal</h3>
-        <ul className="journal">
-          {journal.map((j, i) => (
-            <li key={i}>{j}</li>
-          ))}
-        </ul>
-      </aside>
+      <AgentPanel tours={tours} config={config} journal={journal} />
     </div>
   );
 }
