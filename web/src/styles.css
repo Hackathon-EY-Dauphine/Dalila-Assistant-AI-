@@ -1,0 +1,213 @@
+:root {
+  font-family: system-ui, "Segoe UI", "Noto Sans Arabic", sans-serif;
+  color: #1d1d1f;
+  background: #f4f2ee;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+}
+nav {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+nav strong {
+  font-size: 1.3rem;
+  margin-right: 12px;
+}
+nav button {
+  border: 1px solid #c9c4ba;
+  background: white;
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+nav button.actif {
+  background: #2d5a4a;
+  color: white;
+  border-color: #2d5a4a;
+}
+
+.phone-page {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) 1fr;
+  gap: 20px;
+}
+@media (max-width: 760px) {
+  .phone-page {
+    grid-template-columns: 1fr;
+  }
+}
+
+.phone {
+  background: #1f2a27;
+  color: white;
+  border-radius: 32px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 600px;
+}
+.phone-etat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  font-weight: 600;
+}
+.voyant {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #777;
+}
+[data-etat="ecoute"] .voyant {
+  background: #4caf7d;
+  animation: pulse 1.2s infinite;
+}
+[data-etat="reflechit"] .voyant {
+  background: #e0b341;
+  animation: pulse 0.6s infinite;
+}
+[data-etat="parle"] .voyant {
+  background: #5aa6e0;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.conversation {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 380px;
+  background: #2a3733;
+  border-radius: 16px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bulle {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 14px;
+  max-width: 85%;
+  line-height: 1.5;
+  font-size: 1.05rem;
+}
+.bulle.elle {
+  align-self: flex-start;
+  background: #3d4f49;
+}
+.bulle.sawti {
+  align-self: flex-end;
+  background: #e8e1d3;
+  color: #1d1d1f;
+}
+.bulle.partiel {
+  opacity: 0.6;
+  font-style: italic;
+}
+
+.touches {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.touches button {
+  font-size: 1.4rem;
+  padding: 10px 0;
+  border-radius: 50%;
+  border: none;
+  background: #3d4f49;
+  color: white;
+  aspect-ratio: 1;
+  cursor: pointer;
+}
+.saisie {
+  display: flex;
+  gap: 6px;
+}
+.saisie input {
+  flex: 1;
+  border-radius: 8px;
+  border: none;
+  padding: 8px;
+}
+.saisie button {
+  border-radius: 8px;
+  border: none;
+  padding: 0 10px;
+}
+.appeler,
+.raccrocher {
+  border: none;
+  border-radius: 999px;
+  padding: 14px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+}
+.appeler {
+  background: #3a9d5d;
+}
+.raccrocher {
+  background: #c94a3d;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.erreur {
+  color: #ff8a7a;
+  margin: 0;
+}
+
+.debug {
+  background: white;
+  border-radius: 16px;
+  padding: 16px;
+  font-size: 0.9rem;
+}
+.debug h2 {
+  margin-top: 0;
+}
+.debug h3 {
+  margin-bottom: 4px;
+}
+.debug table {
+  border-collapse: collapse;
+}
+.debug td {
+  padding: 2px 12px 2px 0;
+}
+.debug tr.total td {
+  font-weight: 700;
+  border-top: 1px solid #ddd;
+}
+.petit {
+  color: #555;
+  margin: 4px 0;
+}
+.journal {
+  padding-left: 18px;
+  max-height: 260px;
+  overflow-y: auto;
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+}
+.etat-services {
+  background: white;
+  border-radius: 16px;
+  padding: 16px;
+}

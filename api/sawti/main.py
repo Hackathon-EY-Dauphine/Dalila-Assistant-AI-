@@ -1,16 +1,33 @@
-"""Point d'entrée FastAPI : routes HTTP (et, plus tard, WebSocket d'appel)."""
+"""Point d'entrée FastAPI : routes HTTP et WebSocket d'appel (/ws/call)."""
 
 import asyncio
+import logging
+from collections.abc import AsyncIterator
+from contextlib import AsyncExitStack, asynccontextmanager
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request
 from pydantic import BaseModel
 from sqlalchemy import create_engine, text
 
 from sawti import __version__
 from sawti.config import Settings, get_settings
+from sawti.voice.appel import routeur as routeur_appel
 
-app = FastAPI(title="Sawti", version=__version__)
+
+@asynccontextmanager
+async def demarrage(app: FastAPI) -> AsyncIterator[None]:
+    """Charge la passerelle voix (modèles, TTS, agent) une fois pour toute l'API."""
+    from sawti.voice.services import demarrer_voix
+
+    logging.basicConfig(level=logging.INFO)
+    async with AsyncExitStack() as pile:
+        app.state.voix = await demarrer_voix(get_settings(), pile)
+        yield
+
+
+app = FastAPI(title="Sawti", version=__version__, lifespan=demarrage)
+app.include_router(routeur_appel)
 
 ComponentState = Literal["ok", "error", "not_configured", "not_loaded"]
 
@@ -43,14 +60,17 @@ def _check_llm(settings: Settings) -> ComponentState:
 
 
 @app.get("/health", response_model=HealthResponse)
-async def health(settings: Annotated[Settings, Depends(get_settings)]) -> HealthResponse:
+async def health(
+    request: Request, settings: Annotated[Settings, Depends(get_settings)]
+) -> HealthResponse:
     db: ComponentState = (
         await asyncio.to_thread(_check_db, settings.database_url)
         if settings.database_url
         else "not_configured"
     )
     llm = _check_llm(settings)
-    asr: ComponentState = "not_loaded"  # branché en phase 4
+    voix = getattr(request.app.state, "voix", None)
+    asr: ComponentState = "ok" if voix is not None and voix.asr is not None else "not_loaded"
     return HealthResponse(
         status="ok" if db == "ok" else "degraded",
         version=__version__,

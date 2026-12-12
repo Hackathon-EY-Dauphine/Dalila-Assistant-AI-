@@ -13,7 +13,7 @@
 | 1 | Savoir juridique : 3 droits (règles, fiches fr/darija, cas de test), moteur de règles, glossaire, listes de contrôle | ✅ fait, contenu **à valider** |
 | 2 | Serveurs MCP `mcp-dossier` et `mcp-droits`, base `dossier` chiffrée, migrations Alembic | ✅ fait |
 | 3 | Agent en texte : boucle LLM, prompt, vérificateur, sécurité, sous-agent juridique, CLI | 🔄 en cours (LLM local : Ollama + `qwen3.5:4b`), **chemin critique** |
-| 4 | Voix : ASR LinTO/Vosk, VAD Silero, TTS edge-tts/silma, WebSocket d'appel, page « téléphone » | ⏳ à faire |
+| 4 | Voix : ASR LinTO/Vosk, VAD Silero, TTS edge-tts/silma, WebSocket d'appel, page « téléphone » | ✅ fait (branche `phase-4/voix`) : appel complet dans le navigateur, latences mesurées. silma et azure pas branchés. Latence mesurée 18 à 32 s par tour (LLM local 10 à 26 s, edge-tts 2,6 à 4,4 s) : loin des 2 à 3 s visées |
 | 5 | Évaluations : 20 conversations-types et `run_evals.py` | ⏳ à faire |
 | 6 | Panneau agent et écran ministère, schéma `stats` | ⏳ à faire |
 | 7 | `mcp-recherche` (sites officiels) et `mcp-documents` (OCR de courriers) | ⏳ à faire |

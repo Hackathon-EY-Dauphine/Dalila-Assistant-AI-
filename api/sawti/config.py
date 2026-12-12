@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     azure_speech_key: SecretStr | None = None
     azure_speech_region: str | None = None
     linto_model_dir: str = "./models/linto-asr-ar-tn-0.1"
+    sawti_vad_model: str = "./models/silero_vad.onnx"
+    sawti_vad_silence_ms: int = 600  # silence qui marque la fin de sa phrase
     hf_token: SecretStr | None = None
 
     # Base et secrets internes

@@ -43,6 +43,9 @@ services:
       DATABASE_URL: postgresql+psycopg://sawti:${POSTGRES_PASSWORD}@db:5432/sawti
       SAWTI_MCP_DOSSIER_URL: http://mcp-dossier:8000/mcp
       SAWTI_MCP_DROITS_URL: http://mcp-droits:8000/mcp
+      SAWTI_LLM_URL: ${SAWTI_LLM_URL_DOCKER:-http://host.docker.internal:11434/v1}
+    volumes:
+      - ./models:/app/models:ro   # modèles vocaux (scripts/download_models.py)
     depends_on:
       migrate:
         condition: service_completed_successfully
