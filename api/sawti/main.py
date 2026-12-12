@@ -12,6 +12,7 @@ from sqlalchemy import create_engine, text
 
 from sawti import __version__
 from sawti.config import Settings, get_settings
+from sawti.documents import routeur as routeur_documents
 from sawti.stats.routes import routeur as routeur_stats
 from sawti.voice.appel import routeur as routeur_appel
 
@@ -30,6 +31,7 @@ async def demarrage(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="Sawti", version=__version__, lifespan=demarrage)
 app.include_router(routeur_appel)
 app.include_router(routeur_stats)
+app.include_router(routeur_documents)
 
 ComponentState = Literal["ok", "error", "not_configured", "not_loaded"]
 

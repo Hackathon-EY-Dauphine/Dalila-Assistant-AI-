@@ -24,7 +24,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session, sessionmaker
 
 from mcp_servers.rules.loader import dossier_content_par_defaut
-from sawti.dossier.models import Evenement
+from sawti.dossier.models import Evenement, QuestionSansFiche
 
 log = logging.getLogger("sawti.stats")
 
@@ -72,6 +72,7 @@ class TraceLike(Protocol):
     """Ce qu'on lit d'un appel d'outil (sawti.agent.outils.TraceOutil)."""
 
     nom: str
+    arguments: dict[str, Any]
     resultat: Any
     erreur: str | None
 
@@ -88,6 +89,22 @@ class CollecteurAppel:
     def __init__(self, config: ConfigStats) -> None:
         self._config = config
         self._deja: set[tuple[str, str | None]] = set()
+
+    def questions_sans_fiche(self, outils: Iterable[TraceLike]) -> list[str]:
+        """Questions hors catalogue de ce tour (pour les juristes), une fois par appel.
+
+        Seules celles que mcp-recherche a acceptées : il refuse toute question qui contient
+        un numéro ou un e-mail. Le texte est la reformulation de l'agent, pas sa voix.
+        """
+        sortie = []
+        for t in outils:
+            question = str(t.arguments.get("question", "")).strip()[:1000]
+            cle = ("question", question)
+            accepte = t.nom == "chercher_sources_officielles" and t.erreur is None
+            if accepte and question and cle not in self._deja:
+                self._deja.add(cle)
+                sortie.append(question)
+        return sortie
 
     def debut(self) -> list[EvenementAnonyme]:
         return self._nouveaux([("appel", None)], {})
@@ -178,6 +195,21 @@ class EcrivainStats:
         with self._sessions.begin() as s:
             s.add_all(lignes)
         return len(lignes)
+
+    def ecrire_questions(self, questions: Iterable[str]) -> int:
+        lignes = [QuestionSansFiche(question_fr=q, jour=self._aujourd_hui()) for q in questions]
+        if lignes:
+            with self._sessions.begin() as s:
+                s.add_all(lignes)
+        return len(lignes)
+
+    async def ecrire_questions_sans_echec(self, questions: list[str]) -> None:
+        if not questions:
+            return
+        try:
+            await asyncio.to_thread(self.ecrire_questions, questions)
+        except Exception:
+            log.exception("questions sans fiche non écrites (l'appel continue)")
 
     async def ecrire_sans_echec(self, evenements: list[EvenementAnonyme]) -> None:
         if not evenements:

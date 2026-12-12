@@ -43,9 +43,13 @@ services:
       DATABASE_URL: postgresql+psycopg://sawti:${POSTGRES_PASSWORD}@db:5432/sawti
       SAWTI_MCP_DOSSIER_URL: http://mcp-dossier:8000/mcp
       SAWTI_MCP_DROITS_URL: http://mcp-droits:8000/mcp
+      SAWTI_MCP_RECHERCHE_URL: http://mcp-recherche:8000/mcp
+      SAWTI_MCP_DOCUMENTS_URL: http://mcp-documents:8000/mcp
+      SAWTI_DOCUMENTS_DIR: /app/data/documents
       SAWTI_LLM_URL: ${SAWTI_LLM_URL_DOCKER:-http://host.docker.internal:11434/v1}
     volumes:
       - ./models:/app/models:ro   # modèles vocaux (scripts/download_models.py)
+      - documents:/app/data/documents   # photos déposées (POST /api/documents), lues par mcp-documents
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -85,6 +89,41 @@ services:
     ports:
       - "127.0.0.1:${SAWTI_MCP_DROITS_PORT:-8102}:8000"
 
+  # Recherche sur les sites officiels : lit seulement l'index local (scripts/indexer_sources.py,
+  # lancé sur la machine). Ni base, ni secret, aucun appel réseau à la question.
+  mcp-recherche:
+    <<: *app
+    command: ["python", "-m", "mcp_servers.recherche.server"]
+    environment:
+      SAWTI_INDEX_SOURCES: /app/index/index_sources.json
+      SAWTI_MCP_TRANSPORT: streamable-http
+      SAWTI_MCP_HOST: 0.0.0.0
+      SAWTI_MCP_ALLOWED_HOSTS: mcp-recherche:8000,localhost:8103,127.0.0.1:8103
+    volumes:
+      - ./data:/app/index:ro
+    ports:
+      - "127.0.0.1:${SAWTI_MCP_RECHERCHE_PORT:-8103}:8000"
+
+  # Lecture des photos de courriers : le dossier des photos et la seule clé du modèle de vision.
+  mcp-documents:
+    <<: *app
+    command: ["python", "-m", "mcp_servers.documents.server"]
+    environment:
+      SAWTI_DOCUMENTS_DIR: /app/data/documents
+      SAWTI_DOCUMENTS_RETENTION_H: ${SAWTI_DOCUMENTS_RETENTION_H:-24}
+      SAWTI_VISION_URL: ${SAWTI_VISION_URL_DOCKER:-http://host.docker.internal:11434/v1}
+      SAWTI_VISION_MODEL: ${SAWTI_VISION_MODEL:-qwen3.5:4b}
+      SAWTI_VISION_API_KEY: ${SAWTI_VISION_API_KEY:-}
+      SAWTI_VISION_EFFORT: ${SAWTI_VISION_EFFORT-none}
+      SAWTI_VISION_ATTENTE_MAX_S: ${SAWTI_VISION_ATTENTE_MAX_S:-0}
+      SAWTI_MCP_TRANSPORT: streamable-http
+      SAWTI_MCP_HOST: 0.0.0.0
+      SAWTI_MCP_ALLOWED_HOSTS: mcp-documents:8000,localhost:8104,127.0.0.1:8104
+    volumes:
+      - documents:/app/data/documents
+    ports:
+      - "127.0.0.1:${SAWTI_MCP_DOCUMENTS_PORT:-8104}:8000"
+
   web:
     build:
       context: ./web
@@ -97,3 +136,4 @@ services:
 
 volumes:
   pgdata:
+  documents:

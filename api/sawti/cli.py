@@ -7,6 +7,9 @@ Options :
   --debug               affiche ce que l'agent a compris, les outils, le vérificateur, les latences
   --phrase-urgence TXT  simule la phrase d'urgence choisie à l'inscription
   --script FICHIER      rejoue un message par ligne au lieu de lire le clavier
+
+Pendant la conversation : « /photo CHEMIN » envoie la photo d'un courrier (PNG ou JPEG),
+ex. /photo content/documents/exemples/jugement_fictif.png
 """
 
 from __future__ import annotations
@@ -17,10 +20,13 @@ import json
 import sys
 from pathlib import Path
 
+from mcp_servers.common import Refus
+from mcp_servers.documents.server import depot_depuis_env
 from sawti.agent.loop import ResultatTour
 from sawti.agent.safety import empreinte_phrase
 from sawti.agent.session import ouvrir_agent
 from sawti.config import get_settings
+from sawti.voice.services import TEXTE_DOCUMENT
 
 
 def _afficher(res: ResultatTour, debug: bool) -> None:
@@ -78,6 +84,14 @@ async def main() -> None:
                     break
                 if not texte:
                     continue
+            if texte.startswith("/photo "):
+                try:
+                    image_id = depot_depuis_env().deposer(Path(texte[7:].strip()).read_bytes())
+                except (OSError, Refus) as e:
+                    print(f"  photo refusée : {e}")
+                    continue
+                boite.joindre_document(image_id)
+                texte = TEXTE_DOCUMENT
             res = await agent.orchestrateur.tour(etat, boite, texte)
             _afficher(res, args.debug)
 

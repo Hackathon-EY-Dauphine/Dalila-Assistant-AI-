@@ -2,6 +2,7 @@
 
 Navigateur -> serveur : trames binaires PCM 16 bits 16 kHz mono, et JSON
   {"type": "texte", "texte": "..."} | {"type": "touche", "valeur": "1"} | {"type": "raccrocher"}
+  {"type": "document", "image_id": "..."}   photo déjà envoyée par POST /api/documents
 
 Serveur -> navigateur : trames binaires (une phrase MP3 chacune), et JSON
   config, transcription, reponse, outil, verificateur, latences, etat, plus :
@@ -23,9 +24,11 @@ from typing import Any
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
+from mcp_servers.common import Refus
+from mcp_servers.documents.images import image_id_valide
 from sawti.metrics import Chrono
 from sawti.voice.asr import Reconnaisseur
-from sawti.voice.services import Conversation, ServicesVoix, TourVocal
+from sawti.voice.services import TEXTE_DOCUMENT, Conversation, ServicesVoix, TourVocal
 from sawti.voice.vad import Detecteur
 
 log = logging.getLogger("sawti.voix")
@@ -115,6 +118,13 @@ class SessionAppel:
             self._lancer(self._tour(str(m["texte"]).strip(), Chrono()))
         elif m.get("type") == "touche" and (t := self.sv.textes.touches.get(str(m.get("valeur")))):
             self._lancer(self._tour(t, Chrono()))
+        elif m.get("type") == "document" and self.conv is not None:
+            try:
+                self.conv.joindre_document(image_id_valide(str(m.get("image_id"))))
+            except Refus as e:
+                await self.json(type="erreur", message=str(e))
+                return False
+            self._lancer(self._tour(TEXTE_DOCUMENT, Chrono()))
         return False
 
     # ---------------------------------------------------------------------- micro

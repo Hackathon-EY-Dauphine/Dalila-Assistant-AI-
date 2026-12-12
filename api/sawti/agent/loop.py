@@ -245,7 +245,10 @@ class Orchestrateur:
     ) -> ReponseAgent | None:
         for essai in range(2):
             t = time.perf_counter()
-            verdict = self.verificateur.verifier(reponse, etat.resultats_outils, etat.propos)
+            du_tour = [o.resultat for o in res.outils if o.erreur is None]
+            verdict = self.verificateur.verifier(
+                reponse, etat.resultats_outils, etat.propos, resultats_du_tour=du_tour
+            )
             chrono.ajouter("verificateur", t)
             res.verdicts.append(verdict)
             if verdict.accepte:

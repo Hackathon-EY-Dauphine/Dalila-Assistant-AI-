@@ -63,12 +63,14 @@ mypy                                    # typage
 pytest                                  # tests
 uvicorn sawti.main:app --reload --app-dir api   # API locale sur :8000
 cd web && npm install && npm run dev    # front sur :5173
-docker compose up --build               # tout (db, migrate, api, mcp-dossier, mcp-droits, web)
+docker compose up --build               # tout (db, migrate, api, mcp-dossier, mcp-droits, mcp-recherche, mcp-documents, web)
 py -3.12 scripts/demo_mcp.py            # appelle chaque outil MCP par HTTP
 py -3.12 -m sawti.cli --debug          # parler à Sawti au clavier (Ollama + base lancés)
 py -3.12 -m sawti.cli --debug --script scripts/scenario_reference.txt
 py -3.12 evals/run_evals.py             # rejoue les 20 conversations-types (base + LLM lancés)
 py -3.12 scripts/seed_demo.py --effacer  # statistiques FICTIVES pour l'écran ministère
+py -3.12 scripts/indexer_sources.py      # index local des sites officiels (data/index_sources.json)
+# dans la CLI : /photo content/documents/exemples/jugement_fictif.png
 alembic -c api/alembic.ini revision --autogenerate -m "..."   # nouvelle migration
 ```
 
@@ -84,5 +86,7 @@ alembic -c api/alembic.ini revision --autogenerate -m "..."   # nouvelle migrati
 - Statistiques : événements anonymes écrits par la passerelle voix (`StatsAppel`), jamais par la
   boucle d'agent ; agrégats masqués (< 5, plus masquage secondaire) dans `api/sawti/stats/`.
 - `mcp-droits` n'a ni base ni secret : la situation lui est passée par la boucle d'agent.
+- `mcp-recherche` ne fait aucun appel réseau à la question (index local) ; `mcp-documents` ne renvoie
+  que le type (liste fermée) et les dates lus par la vision, `image_id` est injecté comme `session_id`.
 - Les tests de base utilisent `sawti_test` (dérivée de `DATABASE_URL`) ; sans base ils sont
   ignorés en local, obligatoires en CI (`SAWTI_REQUIRE_DB=1`).

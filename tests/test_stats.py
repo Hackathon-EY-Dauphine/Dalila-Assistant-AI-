@@ -5,7 +5,7 @@ from __future__ import annotations
 import datetime as dt
 import itertools
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import pytest
@@ -39,6 +39,7 @@ class Trace:
     nom: str
     resultat: Any = None
     erreur: str | None = None
+    arguments: dict[str, Any] = field(default_factory=dict)
 
 
 def bilan(*statuts: tuple[str, str]) -> dict[str, Any]:
@@ -314,3 +315,39 @@ async def test_sans_base_les_stats_ne_font_rien(config: ConfigStats) -> None:
     stats = StatsAppel(None, config)
     await stats.debut()
     await stats.tour(FauxResultat([Trace("urgence", {})], "urgence"), FausseBoite())
+
+
+# ------------------------------------------------------------- questions sans fiche
+
+
+def _recherche(question: str, erreur: str | None = None) -> Trace:
+    return Trace("chercher_sources_officielles", {"statut": "rien"}, erreur, {"question": question})
+
+
+def test_collecteur_questions_sans_fiche(config: ConfigStats) -> None:
+    c = CollecteurAppel(config)
+    traces = [
+        _recherche("logement social pour mère seule"),
+        _recherche("tél 22 333 444", erreur="donnée personnelle"),  # refusée : jamais gardée
+        _recherche("  "),
+        Trace("lire_fiche", {}, None, {"question": "pas une recherche"}),
+    ]
+    assert c.questions_sans_fiche(traces) == ["logement social pour mère seule"]
+    assert c.questions_sans_fiche(traces) == []  # une fois par appel
+
+
+def test_questions_sans_fiche_route(sessions: sessionmaker[Session]) -> None:
+    ecrivain = EcrivainStats(sessions, aujourd_hui=lambda: AUJOURD_HUI)
+    assert ecrivain.ecrire_questions(["logement social", "logement social", "permis"]) == 3
+    app.dependency_overrides[sessions_stats] = lambda: sessions
+    try:
+        r = TestClient(app).get(
+            f"/api/stats/questions-sans-fiche?du={AUJOURD_HUI}&au={AUJOURD_HUI}"
+        )
+    finally:
+        app.dependency_overrides.clear()
+    assert r.status_code == 200
+    assert r.json()["questions"] == [
+        {"question_fr": "logement social", "nombre": 2, "dernier_jour": AUJOURD_HUI.isoformat()},
+        {"question_fr": "permis", "nombre": 1, "dernier_jour": AUJOURD_HUI.isoformat()},
+    ]

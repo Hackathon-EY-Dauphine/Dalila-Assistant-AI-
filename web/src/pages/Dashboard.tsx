@@ -131,9 +131,12 @@ function SerieJours({ a }: { a: Agregats }) {
   );
 }
 
+type QuestionFrequente = { question_fr: string; nombre: number; dernier_jour: string };
+
 export default function Dashboard() {
   const [periode, setPeriode] = useState<(typeof PERIODES)[number]>(30);
   const [a, setA] = useState<Agregats | null>(null);
+  const [questions, setQuestions] = useState<QuestionFrequente[] | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
 
   useEffect(() => {
@@ -148,6 +151,10 @@ export default function Dashboard() {
       })
       .then(setA)
       .catch((e: unknown) => setErreur(String(e)));
+    fetch(`/api/stats/questions-sans-fiche?du=${isoLocal(du)}&au=${isoLocal(au)}`)
+      .then((r) => (r.ok ? (r.json() as Promise<{ questions: QuestionFrequente[] }>) : null))
+      .then((q) => setQuestions(q?.questions ?? null))
+      .catch(() => setQuestions(null));
   }, [periode]);
 
   const gouvernorats = useMemo(() => {
@@ -259,6 +266,38 @@ export default function Dashboard() {
               </tbody>
             </table>
           </section>
+
+          {questions && (
+            <section className="carte">
+              <h3>Questions sans fiche (pour les juristes)</h3>
+              {questions.length === 0 ? (
+                <p className="petit">Aucune question hors catalogue sur la période.</p>
+              ) : (
+                <table className="tableau">
+                  <thead>
+                    <tr>
+                      <th>Question (reformulée par l'agent, sans donnée personnelle)</th>
+                      <th>Nombre</th>
+                      <th>Dernière fois</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {questions.slice(0, 15).map((q) => (
+                      <tr key={q.question_fr}>
+                        <td>{q.question_fr}</td>
+                        <td>{q.nombre}</td>
+                        <td>{new Date(`${q.dernier_jour}T12:00:00`).toLocaleDateString("fr-FR")}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+              <p className="petit">
+                Questions que Sawti a dû chercher sur les sites officiels faute de fiche validée : la file à
+                transformer en fiches.
+              </p>
+            </section>
+          )}
 
           <p className="petit">
             Période du {new Date(`${a.du}T12:00:00`).toLocaleDateString("fr-FR")} au{" "}

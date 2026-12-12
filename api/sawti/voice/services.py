@@ -67,6 +67,12 @@ class TourVocal:
 class Conversation(Protocol):
     async def repondre(self, texte: str) -> TourVocal: ...
 
+    def joindre_document(self, image_id: str) -> None: ...
+
+
+# Ce que l'agent « entend » quand elle envoie une photo (pas un propos à elle).
+TEXTE_DOCUMENT = "[Elle vient d'envoyer la photo d'un courrier.]"
+
 
 class Repondeur(Protocol):
     async def ouvrir(self, telephone: str, canal: str) -> Conversation: ...
@@ -92,11 +98,17 @@ class StatsAppel:
             log.exception("statistiques du tour ignorées")
             return
         await self._ecrivain.ecrire_sans_echec(evenements)
+        await self._ecrivain.ecrire_questions_sans_echec(
+            self._collecteur.questions_sans_fiche(res.outils)
+        )
 
 
 class _ConversationAgent:
     def __init__(self, agent: Any, etat: Any, boite: Any, stats: StatsAppel) -> None:
         self._agent, self._etat, self._boite, self._stats = agent, etat, boite, stats
+
+    def joindre_document(self, image_id: str) -> None:
+        self._boite.joindre_document(image_id)
 
     async def repondre(self, texte: str) -> TourVocal:
         res = await self._agent.orchestrateur.tour(self._etat, self._boite, texte)

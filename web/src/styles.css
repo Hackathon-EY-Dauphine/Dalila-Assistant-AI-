@@ -113,6 +113,24 @@ nav button.actif {
   background: #e8e1d3;
   color: #1d1d1f;
 }
+.bulle .photo {
+  display: block;
+  max-width: 160px;
+  max-height: 200px;
+  border-radius: 8px;
+}
+.photo-bouton {
+  border-radius: 8px;
+  border: 1px dashed #8fa39b;
+  background: transparent;
+  color: inherit;
+  padding: 8px;
+  cursor: pointer;
+}
+.photo-bouton:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
 .bulle.partiel {
   opacity: 0.6;
   font-style: italic;

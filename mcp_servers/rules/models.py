@@ -256,6 +256,19 @@ class SiteOfficiel(_Strict):
     domaine: str = Field(pattern=r"^[a-z0-9.-]+\.[a-z]{2,}$")
     nom: str
     a_verifier: bool = False
+    # Pages d'où part l'indexation (scripts/indexer_sources.py) ; défaut : page d'accueil.
+    pages_depart: tuple[str, ...] = ()
+
+    def couvre(self, hote: str) -> bool:
+        """L'hôte (« www.social.gov.tn ») appartient-il à ce site ?"""
+        hote = hote.lower().rstrip(".")
+        return hote == self.domaine or hote.endswith("." + self.domaine)
+
+
+class ConfigRecherche(_Strict):
+    droit_a_proposer: str  # id d'une fiche (aide judiciaire), proposée avec toute réponse prudente
+    prudence: ExpressionsFrDarija  # au moins une, si la réponse s'appuie sur une recherche
+    avertissement: Texte
 
 
 class ExpressionsFrDarija(_Strict):
@@ -272,6 +285,33 @@ class ReponsesFixes(_Strict):
 class ConfigSecurite(_Strict):
     expressions_effacer: ExpressionsFrDarija
     reponses: ReponsesFixes
+
+
+RoleDate = Literal[
+    "date_jugement", "date_debut_paiement", "date_audience", "date_courrier", "autre"
+]
+
+
+class UrgenceDocument(_Strict):
+    role: RoleDate
+    jours: int = Field(ge=1, le=365)
+
+
+class TypeDocument(_Strict):
+    id: str = Field(pattern=r"^[a-z_]+$")
+    nom_fr: str
+    nom_darija: str
+    description_lecture: str  # pour le modèle de vision : à quoi reconnaître ce courrier
+    explication: Texte
+    roles_dates: tuple[RoleDate, ...]
+    urgence: UrgenceDocument | None = None
+    droits_lies: tuple[str, ...] = ()
+
+
+class ConfigDocuments(_Strict):
+    avertissement: Texte
+    inconnu: Texte
+    types: tuple[TypeDocument, ...]
 
 
 class ConfigUrgence(_Strict):

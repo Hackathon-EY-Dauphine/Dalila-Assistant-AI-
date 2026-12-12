@@ -1,5 +1,7 @@
 # Liste blanche de la recherche hors catalogue (chercher_sources_officielles).
-# a_verifier: true = domaine à confirmer par l'équipe avant la phase 7.
+# a_verifier: true = domaine à confirmer par l'équipe.
+# pages_depart : où commence l'indexation (scripts/indexer_sources.py) ; défaut : l'accueil.
+# Injoignables depuis notre réseau le 2026-12-13 : iort, cnss, femmes (certificat), inpdp.
 sites:
   - { domaine: iort.gov.tn, nom: "Imprimerie officielle (JORT)", a_verifier: false }
   - { domaine: cnss.tn, nom: "Caisse nationale de sécurité sociale", a_verifier: false }

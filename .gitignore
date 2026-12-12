@@ -35,3 +35,7 @@ web/dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Données locales : index des sources officielles, photos de documents (purgées à 24 h)
+data/*
+!data/.gitkeep

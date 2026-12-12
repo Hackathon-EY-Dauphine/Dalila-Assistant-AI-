@@ -177,3 +177,68 @@ def test_nombres_cites(verif: Verificateur) -> None:
     assert verif.nombres_cites("وثلاثة أولاد من ثمانيه شهور") == {"3", "8"}
     assert verif.nombres_cites("Tu as deux enfants depuis huit mois.") == {"2", "8"}
     assert verif.nombres_cites("une seule question") == set()
+
+
+# ----------------------------------------------------------------- 5. réponse prudente
+
+RECHERCHE = {"statut": "trouve", "source_non_validee": True, "sources": []}
+PRUDENTE = _rep(
+    "Selon social.gov.tn, la carte de soins existe, mais ce n'est pas encore vérifié par nos "
+    "juristes. L'aide judiciaire peut t'aider. Tu veux en savoir plus ?",
+    "لقيت في موقع رسمي معلومة على كرنيه العلاج، أما مازالت ما تثبتتش. "
+    "الإعانة العدلية تنجم تعاونك. تحب تعرف أكثر؟",
+    "information",
+)
+
+
+def test_reponse_prudente_acceptee(verif: Verificateur) -> None:
+    v = verif.verifier(PRUDENTE, [RECHERCHE], resultats_du_tour=[RECHERCHE])
+    assert v.accepte, v.motifs
+
+
+def test_source_non_validee_sans_prudence(verif: Verificateur) -> None:
+    r = _rep(
+        "La carte de soins est gratuite pour toi. L'aide judiciaire peut t'aider.",
+        "كرنيه العلاج بلاش ليك. الإعانة العدلية تنجم تعاونك.",
+        "information",
+    )
+    v = verif.verifier(r, [RECHERCHE], resultats_du_tour=[RECHERCHE])
+    assert any("en français" in m for m in v.motifs)
+    assert any("en darija" in m for m in v.motifs)
+
+
+def test_source_non_validee_sans_aide_judiciaire(verif: Verificateur) -> None:
+    r = _rep(
+        "Je l'ai trouvé sur un site officiel, mais ce n'est pas encore vérifié.",
+        "لقيتها في موقع رسمي، أما مازالت ما تثبتتش.",
+        "information",
+    )
+    v = verif.verifier(r, [RECHERCHE], resultats_du_tour=[RECHERCHE])
+    assert v.motifs == ["source non validée : proposer « الإعانة العدلية »"]
+
+
+def test_aide_judiciaire_non_eligible_pas_proposee(verif: Verificateur) -> None:
+    moteur = {"droits": [{"droit_id": "aide_judiciaire", "statut": "non_eligible"}]}
+    r = _rep(
+        "Je l'ai trouvé sur un site officiel, mais ce n'est pas encore vérifié.",
+        "لقيتها في موقع رسمي، أما مازالت ما تثبتتش.",
+        "information",
+    )
+    assert verif.verifier(r, [moteur, RECHERCHE], resultats_du_tour=[RECHERCHE]).accepte
+    v = verif.verifier(PRUDENTE, [moteur, RECHERCHE], resultats_du_tour=[RECHERCHE])
+    assert any("non éligible" in m for m in v.motifs)
+
+
+def test_recherche_dun_tour_precedent_nimpose_rien(verif: Verificateur) -> None:
+    r = _rep("Tu as des enfants ?", "عندك صغار؟")
+    assert verif.verifier(r, [RECHERCHE], resultats_du_tour=[]).accepte
+    # Hors réponse prudente, l'aide judiciaire n'est pas citable sans outil.
+    assert not verif.verifier(PRUDENTE, [RECHERCHE], resultats_du_tour=[]).accepte
+
+
+def test_reponse_fr_en_arabe_refusee(verif: Verificateur) -> None:
+    r = _rep("هذا حكم من المحكمة.", "هذا حكم من المحكمة.", "information")
+    assert "reponse_fr doit être écrite en français (pas en arabe)" in verif.verifier(r, []).motifs
+    # Un nom arabe cité dans une phrase française reste permis.
+    r = _rep("Le droit s'appelle الإعانة العدلية en darija, d'accord ?", "باهي؟")
+    assert not any("français" in m for m in verif.verifier(r, []).motifs)

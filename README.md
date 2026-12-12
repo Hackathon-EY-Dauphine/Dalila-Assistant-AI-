@@ -46,6 +46,7 @@ cd web && npm install && npm run dev
 - [x] Phase 4 : la voix dans le navigateur (`py -3.12 scripts/download_models.py`, puis page « Téléphone » sur http://localhost:5173)
 - [x] Phase 5 : les évaluations (20 conversations-types, `py -3.12 evals/run_evals.py`, voir [evals/README.md](evals/README.md))
 - [x] Phase 6 : panneau agent (à côté du téléphone) et écran ministère (http://localhost:5173/#ministere, données fictives : `py -3.12 scripts/seed_demo.py`)
+- [x] Phase 7 : recherche sur les sites officiels (index local : `py -3.12 scripts/indexer_sources.py`) et photo d'un courrier (bouton « Photo » du téléphone, ou `/photo CHEMIN` dans la CLI)
 
 ## Résultats des évaluations
 

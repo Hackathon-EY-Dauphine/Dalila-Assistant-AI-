@@ -24,7 +24,7 @@ type MessageServeur =
   | { type: "couper" }
   | { type: "erreur"; message: string };
 
-type Ligne = { qui: "elle" | "sawti"; texte: string; fr?: string };
+type Ligne = { qui: "elle" | "sawti"; texte: string; fr?: string; image?: string };
 
 const LIBELLES: Record<Etat, string> = {
   repos: "Prête à appeler",
@@ -90,6 +90,8 @@ export default function Phone() {
   const lecteur = useRef<Lecteur | null>(null);
   const flux = useRef<MediaStream | null>(null);
   const finConv = useRef<HTMLDivElement | null>(null);
+  const choixPhoto = useRef<HTMLInputElement | null>(null);
+  const [envoiPhoto, setEnvoiPhoto] = useState(false);
 
   // Accolades : scrollIntoView renvoie une Promise dans les Chromium récents, et React
   // prendrait cette valeur pour une fonction de nettoyage (« destroy is not a function »).
@@ -229,6 +231,32 @@ export default function Phone() {
     setSaisie("");
   }
 
+  // Photo d'un courrier : déposée par HTTP (métadonnées retirées côté serveur), puis
+  // annoncée sur l'appel. Seul l'identifiant passe par le WebSocket.
+  async function envoyerPhoto(fichier: File) {
+    setEnvoiPhoto(true);
+    try {
+      const r = await fetch("/api/documents", {
+        method: "POST",
+        headers: { "Content-Type": fichier.type || "application/octet-stream" },
+        body: fichier,
+      });
+      const corps = (await r.json()) as { image_id?: string; detail?: string };
+      if (!r.ok || !corps.image_id) {
+        noter(`photo refusée : ${corps.detail ?? r.status}`);
+        return;
+      }
+      lecteur.current?.couper();
+      derniereElle.current = "(photo d'un courrier)";
+      setLignes((l) => [...l, { qui: "elle", texte: "", image: URL.createObjectURL(fichier) }]);
+      envoyer({ type: "document", image_id: corps.image_id });
+    } catch {
+      noter("photo : envoi impossible");
+    } finally {
+      setEnvoiPhoto(false);
+    }
+  }
+
   const enAppel = etat !== "repos" && etat !== "fin";
 
   return (
@@ -242,7 +270,7 @@ export default function Phone() {
         <div className="conversation" dir="rtl">
           {lignes.map((l, i) => (
             <p key={i} className={`bulle ${l.qui}`}>
-              {l.texte}
+              {l.image ? <img className="photo" src={l.image} alt="Photo envoyée" /> : l.texte}
             </p>
           ))}
           {partiel && <p className="bulle elle partiel">{partiel}</p>}
@@ -280,6 +308,22 @@ export default function Phone() {
             Envoyer
           </button>
         </form>
+
+        <input
+          ref={choixPhoto}
+          type="file"
+          accept="image/png,image/jpeg"
+          capture="environment"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (f) void envoyerPhoto(f);
+          }}
+        />
+        <button className="photo-bouton" disabled={!enAppel || envoiPhoto} onClick={() => choixPhoto.current?.click()}>
+          {envoiPhoto ? "Envoi…" : "📷 Photo d'un courrier"}
+        </button>
 
         {enAppel ? (
           <button className="raccrocher" onClick={raccrocher}>

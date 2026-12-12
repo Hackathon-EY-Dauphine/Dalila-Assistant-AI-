@@ -53,6 +53,21 @@ class Settings(BaseSettings):
     # Serveurs MCP : URL (Docker) ou, si vide, serveurs lancés dans le même processus
     sawti_mcp_dossier_url: str | None = None
     sawti_mcp_droits_url: str | None = None
+    sawti_mcp_recherche_url: str | None = None
+    sawti_mcp_documents_url: str | None = None
+
+    # Recherche hors catalogue : index local des sites officiels (scripts/indexer_sources.py)
+    sawti_index_sources: str = "data/index_sources.json"
+
+    # Documents photographiés : dépôt partagé API / mcp-documents, purge après N heures
+    sawti_documents_dir: str = "data/documents"
+    sawti_documents_retention_h: float = 24
+    # Modèle de vision (API compatible OpenAI) : Ollama local par défaut, ou Groq
+    sawti_vision_url: str = "http://localhost:11434/v1"
+    sawti_vision_model: str = "qwen3.5:4b"
+    sawti_vision_api_key: SecretStr | None = None
+    sawti_vision_effort: str = "none"  # vide pour Groq
+    sawti_vision_attente_max_s: float = 0.0
     sawti_wait_clip_after_ms: int = 1500
     sawti_audio_retention_hours: int = 24
 

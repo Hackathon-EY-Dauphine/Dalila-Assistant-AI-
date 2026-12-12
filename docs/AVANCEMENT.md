@@ -16,7 +16,7 @@
 | 4 | Voix : ASR LinTO/Vosk, VAD Silero, TTS edge-tts/silma, WebSocket d'appel, page « téléphone » | ✅ fait (branche `phase-4/voix`) : appel complet dans le navigateur, latences mesurées. silma et azure pas branchés. Latence mesurée 18 à 32 s par tour (LLM local 10 à 26 s, edge-tts 2,6 à 4,4 s) : loin des 2 à 3 s visées |
 | 5 | Évaluations : 20 conversations-types et `run_evals.py` | ✅ fait (branche `phase-5/evaluations`) : audit = 0 affirmation non sourcée, sécurité 100 %, droits trouvés 60 % avec `qwen3.5:4b` (il oublie de noter une information sur quatre). Le vérificateur lit maintenant les nombres en lettres. Résultats dans le README |
 | 6 | Panneau agent et écran ministère, schéma `stats` | ✅ fait (branche `phase-6/panneau-stats`) |
-| 7 | `mcp-recherche` (sites officiels) et `mcp-documents` (OCR de courriers) | ⏳ à faire |
+| 7 | `mcp-recherche` (sites officiels) et `mcp-documents` (OCR de courriers) | ✅ fait (branche `phase-7/documents-recherche`) : index local des sites de la liste blanche (3 sites sur 7 joignables le 13/12/2026), réponse prudente contrôlée par le vérificateur, photo d'un courrier lue par un modèle de vision (type et dates seulement), file « questions sans fiche » |
 | 8 | Sécurité et conformité : consentement, purge 24 h, rôles, dossier INPDP | ⏳ à faire |
 | 9 | Agent « démarches » après l'appel | ⏳ à faire, après la phase 3 |
 | 10 | Vers le pilote : LLM local, voix sous licence, téléphonie | plus tard |
@@ -170,7 +170,7 @@ Chaque lot peut démarrer **dès maintenant** grâce aux contrats de la section 
 | **D** | **Front** (phases 4 et 6) : `Phone.tsx` (micro, raccrocher, touches 1/2/3/0), `AgentPanel.tsx`, `Dashboard.tsx` | `web/` | ✅ fait (phase 6 ; `Phone.tsx` en phase 4) | contrats §5.4, §5.6 | non | |
 | **E** | **Statistiques** (phase 6, côté serveur) : événements anonymes, agrégats quotidiens, masquage des cases < 5, `GET /api/stats/agregats`, `scripts/seed_demo.py` | `api/sawti/stats/`, `scripts/seed_demo.py` | ✅ fait (phase 6) | contrat §5.6 | non | |
 | **F** | **Contenu et évaluations** (phases 1 et 5) : 20 conversations-types en darija avec droits attendus, relecture de la darija des fiches et du glossaire, extension aux 13 droits | `content/`, `evals/conversations/` | maintenant, **sans coder** | rien | non | |
-| **G** | **Recherche et documents** (phase 7) : `mcp-recherche` (liste blanche), `mcp-documents` (vision sur courriers fictifs), file « questions sans fiche » | `mcp_servers/recherche/`, `mcp_servers/documents/` | maintenant (même modèle que `mcp_servers/droits/`) | rien | non (Ollama : `qwen3.5:4b` sait lire les images) ; clé gratuite pour plus de qualité | |
+| **G** | **Recherche et documents** (phase 7) : `mcp-recherche` (liste blanche), `mcp-documents` (vision sur courriers fictifs), file « questions sans fiche » | `mcp_servers/recherche/`, `mcp_servers/documents/`, `api/sawti/documents.py` | ✅ fait (phase 7) | §5.7 | non (Ollama : `qwen3.5:4b` sait lire les images) ; Groq `qwen/qwen3.8-27b` testé | |
 | **H** | **Conformité** (phase 8) : consentement oral horodaté, purge à 24 h, rôles et rôle SQL `stats` sans accès à `dossier`, journal des accès, dossier INPDP | `api/sawti/dossier/` (nouveaux fichiers), `docs/conformite/` | maintenant (docs), code après les lots A et E | A, E | non | |
 
 **Ensuite**, une fois le lot A fini : **intégration voix** (`WS /ws/call`, lots A + C + D), `run_evals.py` (lots A + F), agent « démarches » (phase 9).
@@ -205,9 +205,15 @@ class Verdict(BaseModel):
 class Verificateur:
     def __init__(self, catalogue: Catalogue, max_caracteres: int = 400): ...
     def verifier(
-        self, reponse: ReponseAgent, resultats_outils: list, propos_utilisatrice=()
+        self,
+        reponse: ReponseAgent,
+        resultats_outils: list,
+        propos_utilisatrice=(),
+        resultats_du_tour=(),
     ) -> Verdict: ...
 ```
+
+Contrôle 5 (phase 7) : si un résultat **de ce tour** porte `source_non_validee`, la réponse doit dire « pas encore vérifié » en français et en darija (formules dans `content/recherche.yaml`) et proposer الإعانة العدلية, sauf si le moteur l'a jugée non éligible. `reponse_fr` doit aussi être écrite en français.
 
 `resultats_outils` contient les sorties JSON brutes des outils appelés pendant la session ; `propos_utilisatrice` ses messages, pour qu'elle puisse confirmer ses propres chiffres. Limite connue : il contrôle QUEL droit est cité (et refuse un droit jugé non éligible), pas ce que la phrase en affirme ; un nombre écrit en lettres n'est pas contrôlé.
 
@@ -234,6 +240,7 @@ Du navigateur vers le serveur : trames **binaires** en PCM 16 bits, 16 kHz, mono
 {"type": "texte", "texte": "..."}            // saisie de secours au clavier
 {"type": "touche", "valeur": "1"}            // 1, 2, 3 ou 0
 {"type": "raccrocher"}
+{"type": "document", "image_id": "..."}      // photo déjà déposée par POST /api/documents (phase 7)
 ```
 
 Du serveur vers le navigateur : trames **binaires** contenant l'audio de Sawti (format défini par le lot C), plus ces messages JSON :
@@ -281,6 +288,16 @@ Le choix entre `edge`, `silma` et `azure` se fait par `SAWTI_TTS_BACKEND`, sans 
 ```
 
 Toute case inférieure à 5 vaut `null` (« masqué »). Masquage secondaire : si une seule case d'un groupe est masquée, la plus petite autre l'est aussi (sinon on la retrouve par soustraction du total). Pas encore de rôle « ministère » sur cette route : phase 8 (lot H).
+
+`GET /api/stats/questions-sans-fiche?du=…&au=…` (phase 7) : `{"du", "au", "questions": [{"question_fr", "nombre", "dernier_jour"}]}`, les questions que l'agent a cherchées sur les sites officiels (reformulées en français, acceptées par `mcp-recherche`, donc sans numéro ni e-mail). File des juristes, affichée sous l'écran ministère.
+
+### 5.7 Recherche et documents (lot G)
+
+✅ écrit en phase 7.
+
+- `chercher_sources_officielles(question)` → `{"statut": "trouve" | "rien", "sources": [{"titre", "url", "nom_site", "extrait"}], "source_non_validee", "avertissement": {"fr", "darija"}, "index_du"}`. Refus si la question contient un numéro (8 chiffres ou plus), un e-mail ou +216. Aucune requête réseau à la question : index local `data/index_sources.json` construit par `py -3.12 scripts/indexer_sources.py` (domaines de `content/sites_officiels.yaml` seulement, robots.txt respecté).
+- `POST /api/documents` (corps = l'image brute, PNG ou JPEG, 8 Mo au plus) → `201 {"image_id"}` ; `413` trop lourde ; `415` autre format. Les métadonnées (EXIF, GPS, textes PNG) sont retirées avant stockage, les photos sont effacées après `SAWTI_DOCUMENTS_RETENTION_H` heures.
+- `analyser_document(image_id)` (l'identifiant est injecté par le code, jamais choisi par le LLM ; l'outil n'est proposé au LLM qu'après l'envoi d'une photo) → `{"lisible", "type_document" (id de content/documents/types.yaml ou "inconnu"), "nom_fr", "nom_darija", "explication": {"fr", "darija"}, "dates": [{"date", "role", "jours_restants"}], "urgent", "raison_urgence", "droits_lies": [...], "avertissement"}`. Le modèle de vision ne renvoie que le type (liste fermée) et les dates ; l'explication vient du contenu, l'urgence est calculée par le code, aucun nom ni texte libre ne sort de l'outil.
 
 ---
 

@@ -22,7 +22,7 @@ from mcp_servers.rules.texte import contient_latin, trouver_expressions
 from sawti.metrics import Chrono
 from sawti.voice.appel import routeur
 from sawti.voice.asr import Transcription
-from sawti.voice.services import ServicesVoix, TourVocal, charger_textes
+from sawti.voice.services import TEXTE_DOCUMENT, ServicesVoix, TourVocal, charger_textes
 from sawti.voice.tts import phrases
 from sawti.voice.vad import FENETRE, Detecteur, Signal
 
@@ -72,6 +72,10 @@ class FauxTTS:
 class FausseConversation:
     def __init__(self, delai: float = 0.0, termine: bool = False) -> None:
         self.delai, self.termine, self.recus = delai, termine, []
+        self.documents: list[str] = []
+
+    def joindre_document(self, image_id: str) -> None:
+        self.documents.append(image_id)
 
     async def repondre(self, texte: str) -> TourVocal:
         self.recus.append(texte)
@@ -255,6 +259,16 @@ def test_touche(ws: WebSocketTestSession, conv: FausseConversation) -> None:
     ws.send_json({"type": "touche", "valeur": "0"})
     jusqua(ws, "etat", "ecoute")
     assert conv.recus == [charger_textes().touches["0"]]
+
+
+def test_photo_envoyee(ws: WebSocketTestSession, conv: FausseConversation) -> None:
+    decrocher(ws)
+    ws.send_json({"type": "document", "image_id": "../../.env"})
+    assert ws.receive_json() == {"type": "erreur", "message": "identifiant de document invalide"}
+    image_id = "0123456789abcdef0123456789abcdef"
+    ws.send_json({"type": "document", "image_id": image_id})
+    jusqua(ws, "etat", "ecoute")
+    assert conv.documents == [image_id] and conv.recus == [TEXTE_DOCUMENT]
 
 
 def test_clip_dattente_si_lagent_tarde() -> None:

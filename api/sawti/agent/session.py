@@ -12,11 +12,17 @@ from dataclasses import dataclass
 
 from mcp.client.client import Client
 
+from mcp_servers.documents.server import creer_serveur as serveur_documents
+from mcp_servers.documents.server import service_depuis_env as documents_depuis_env
+from mcp_servers.documents.service import DocumentsService
 from mcp_servers.dossier.server import creer_serveur as serveur_dossier
 from mcp_servers.dossier.server import service_depuis_env
 from mcp_servers.dossier.service import DossierService
 from mcp_servers.droits.server import creer_serveur as serveur_droits
 from mcp_servers.droits.service import DroitsService
+from mcp_servers.recherche.server import creer_serveur as serveur_recherche
+from mcp_servers.recherche.server import service_depuis_env as recherche_depuis_env
+from mcp_servers.recherche.service import RechercheService
 from mcp_servers.rules import Catalogue, charger_catalogue
 from sawti.agent.llm import LLM, creer_llm
 from sawti.agent.loop import EtatSession, Orchestrateur
@@ -34,12 +40,14 @@ class Agent:
     droits: Client
     service_dossier: DossierService
     llm: LLM
+    recherche: Client | None = None
+    documents: Client | None = None
 
     async def nouvelle_session(
         self, telephone: str, empreinte_urgence: str | None = None, canal: str = "texte"
     ) -> tuple[EtatSession, BoiteOutils]:
         session_id = self.service_dossier.ouvrir_session(telephone, canal=canal)
-        boite = BoiteOutils(self.dossier, self.droits, session_id)
+        boite = BoiteOutils(self.dossier, self.droits, session_id, self.recherche, self.documents)
         await boite.preparer()
         sous_agent = SousAgentJuridique(self.llm, boite, self.orchestrateur.verificateur)
         boite.ajouter_outil_local(SPEC_DELEGUER, sous_agent.analyser)
@@ -53,6 +61,8 @@ async def ouvrir_agent(
     llm: LLM | None = None,
     catalogue: Catalogue | None = None,
     service_dossier: DossierService | None = None,
+    service_recherche: RechercheService | None = None,
+    service_documents: DocumentsService | None = None,
 ) -> AsyncIterator[Agent]:
     catalogue = catalogue or charger_catalogue()
     service_dossier = service_dossier or service_depuis_env()
@@ -63,9 +73,17 @@ async def ouvrir_agent(
 
     dossier = Client(settings.sawti_mcp_dossier_url or serveur_dossier(service_dossier))
     droits = Client(settings.sawti_mcp_droits_url or serveur_droits(DroitsService(catalogue)))
+    recherche = Client(
+        settings.sawti_mcp_recherche_url
+        or serveur_recherche(service_recherche or recherche_depuis_env())
+    )
+    documents = Client(
+        settings.sawti_mcp_documents_url
+        or serveur_documents(service_documents or documents_depuis_env())
+    )
     async with AsyncExitStack() as pile:
-        await pile.enter_async_context(dossier)
-        await pile.enter_async_context(droits)
+        for client in (dossier, droits, recherche, documents):
+            await pile.enter_async_context(client)
         orchestrateur = Orchestrateur(
             llm=llm,
             catalogue=catalogue,
@@ -73,4 +91,4 @@ async def ouvrir_agent(
             controle=ControleSecurite(catalogue.securite, secret),
             max_outils=settings.sawti_max_tool_calls_per_turn,
         )
-        yield Agent(orchestrateur, dossier, droits, service_dossier, llm)
+        yield Agent(orchestrateur, dossier, droits, service_dossier, llm, recherche, documents)

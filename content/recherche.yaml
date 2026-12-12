@@ -1,0 +1,33 @@
+# Recherche hors catalogue (mcp-recherche, PLAN §3.6 « cascade », niveaux 2 et 3).
+# À VALIDER par un juriste (fond) et par des locutrices (darija).
+#
+# Une page d'un site officiel N'EST PAS une fiche validée. Quand Sawti s'appuie sur une
+# recherche, le vérificateur exige :
+#   - une formule de prudence ci-dessous, en français ET en darija ;
+#   - la proposition de l'aide judiciaire gratuite (terme du glossaire « الإعانة العدلية »).
+
+# Droit toujours proposé avec une réponse prudente (aide judiciaire gratuite).
+droit_a_proposer: aide_judiciaire
+
+prudence:
+  fr:
+    - pas encore vérifiée
+    - pas vérifiée
+    - pas encore validée
+    - pas validée
+    - pas encore vérifié
+    - pas vérifié
+    - pas encore validé
+    - pas validé
+  darija:
+    - مازالت ما تثبتتش
+    - ما تثبتتش
+    - موش متأكدة
+    - مش متأكدة
+
+avertissement:
+  fr: >-
+    J'ai trouvé une page sur un site officiel, mais cette information n'est pas encore
+    vérifiée par nos juristes.
+  darija: >-
+    لقيت صفحة في موقع رسمي، أما المعلومة هذي مازالت ما تثبتتش عند الحقوقيين متاعنا.

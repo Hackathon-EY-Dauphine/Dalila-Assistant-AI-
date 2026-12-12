@@ -11,6 +11,10 @@ Quatre contrôles, sur ``reponse_fr`` et ``reponse_darija`` :
 3. Une seule question, réponse courte.
 4. Darija : aucune lettre latine, aucun mot français transcrit, termes techniques du
    glossaire.
+5. Réponse prudente (PLAN §3.6, niveau 3) : si un outil de CE tour a renvoyé une source non
+   validée (``source_non_validee``, recherche sur les sites officiels), la réponse doit dire
+   que l'information n'est pas vérifiée (fr et darija) et proposer l'aide judiciaire
+   (content/recherche.yaml).
 """
 
 from __future__ import annotations
@@ -28,6 +32,9 @@ from mcp_servers.rules.texte import (
     trouver_expressions,
 )
 from sawti.agent.schemas import ReponseAgent, Verdict
+
+_ARABE = re.compile(r"[\u0600-\u06FF]")
+_LATIN_LETTRES = re.compile(r"[A-Za-zÀ-ÿ]")
 
 MAX_CARACTERES_DEFAUT = 400
 
@@ -125,9 +132,13 @@ class Verificateur:
         reponse: ReponseAgent,
         resultats_outils: list[Any],
         propos_utilisatrice: Iterable[str] = (),
+        resultats_du_tour: Iterable[Any] = (),
     ) -> Verdict:
         motifs: list[str] = []
         fr, darija = reponse.reponse_fr, reponse.reponse_darija
+        prudence = any(
+            isinstance(r, dict) and r.get("source_non_validee") is True for r in resultats_du_tour
+        )
 
         # 1. Sources -----------------------------------------------------------------
         autorises = set().union(
@@ -143,6 +154,9 @@ class Verificateur:
         # Limite : on contrôle QUEL droit est cité, pas ce que la phrase en affirme. Un droit
         # en « manque » peut être cité (pour poser la question qui manque).
         statuts = _droits_renvoyes(resultats_outils)
+        aide = self.catalogue.recherche.droit_a_proposer
+        if prudence and aide not in statuts:
+            statuts[aide] = None  # la réponse prudente DOIT pouvoir proposer l'aide judiciaire
         for droit_id in self.droits_cites(fr) | self.droits_cites(darija):
             if droit_id not in statuts:
                 motifs.append(f"droit « {droit_id} » cité sans avoir été renvoyé par un outil")
@@ -166,6 +180,9 @@ class Verificateur:
             motifs.append(f"reponse_darija trop longue ({len(darija)} > {self.max_caracteres})")
         if not darija.strip():
             motifs.append("reponse_darija vide")
+        # reponse_fr est ce que lisent l'agent humain et le juriste : en français.
+        if len(_ARABE.findall(fr)) > len(_LATIN_LETTRES.findall(fr)):
+            motifs.append("reponse_fr doit être écrite en français (pas en arabe)")
 
         # 4. Darija ------------------------------------------------------------------
         if contient_latin(darija):
@@ -179,5 +196,16 @@ class Verificateur:
                 and not _contient_terme(darija, terme.darija)
             ):
                 motifs.append(f"terme « {terme.fr} » : utiliser « {terme.darija} » en darija")
+
+        # 5. Réponse prudente --------------------------------------------------------------
+        if prudence:
+            formules = self.catalogue.recherche.prudence
+            if not trouver_expressions(fr, formules.fr):
+                motifs.append("source non validée : dire en français que ce n'est pas vérifié")
+            if not trouver_expressions(darija, formules.darija, sans_prefixes=True):
+                motifs.append("source non validée : dire en darija que ce n'est pas vérifié")
+            if statuts.get(aide) != "non_eligible" and aide not in self.droits_cites(darija):
+                nom = self.catalogue.fiches[aide].nom_darija
+                motifs.append(f"source non validée : proposer « {nom} »")
 
         return Verdict(accepte=not motifs, motifs=motifs)

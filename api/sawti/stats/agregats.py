@@ -20,7 +20,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from sawti.dossier.models import Evenement
+from sawti.dossier.models import Evenement, QuestionSansFiche
 from sawti.stats.evenements import ConfigStats
 
 
@@ -63,6 +63,37 @@ class Agregats(BaseModel):
     par_droit: list[CaseDroit]
     par_gouvernorat: list[CaseGouvernorat]
     par_tranche_age: list[CaseTranche]
+
+
+class QuestionFrequente(BaseModel):
+    question_fr: str
+    nombre: int
+    dernier_jour: dt.date
+
+
+class QuestionsSansFiche(BaseModel):
+    du: dt.date
+    au: dt.date
+    questions: list[QuestionFrequente]  # les plus fréquentes d'abord
+
+
+def lister_questions(s: Session, du: dt.date, au: dt.date, limite: int = 200) -> QuestionsSansFiche:
+    q = QuestionSansFiche
+    req = (
+        select(q.question_fr, func.count(), func.max(q.jour))
+        .where(q.jour >= du, q.jour <= au)
+        .group_by(q.question_fr)
+        .order_by(func.count().desc(), func.max(q.jour).desc())
+        .limit(limite)
+    )
+    return QuestionsSansFiche(
+        du=du,
+        au=au,
+        questions=[
+            QuestionFrequente(question_fr=t, nombre=n, dernier_jour=j)
+            for t, n, j in s.execute(req).all()
+        ],
+    )
 
 
 class PeriodeInvalide(ValueError):

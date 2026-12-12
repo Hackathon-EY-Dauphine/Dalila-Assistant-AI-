@@ -1,0 +1,41 @@
+# Courriers que Sawti sait reconnaître sur une photo (mcp-documents, analyser_document).
+# À VALIDER par un juriste (fond) et par des locutrices (darija).
+#
+# Le modèle de vision ne fait que LIRE : type (dans cette liste fermée) et dates.
+# Ce que Sawti dit vient d'ici, tel quel. L'urgence est calculée par le code à partir
+# de la date lue. Les noms et le texte libre lus sur la photo ne sortent jamais de l'outil.
+
+avertissement:
+  fr: C'est ce que j'ai lu sur la photo. Fais-le vérifier par une personne.
+  darija: هذا اللي قريتو في التصويرة. خلّي حد يثبّت معاك فيه.
+
+inconnu:
+  fr: Je n'ai pas reconnu ce document. Une personne peut t'aider à le lire.
+  darija: ما عرفتش الوثيقة هذي. فما شكون ينجم يعاونك تقراها.
+
+types:
+  - id: jugement_pension
+    nom_fr: Jugement qui fixe une pension
+    nom_darija: حكم فيه النفقة
+    description_lecture: >-
+      Jugement d'un tribunal qui condamne une personne à payer une pension alimentaire
+      (نفقة) pour des enfants ou une rente de divorce.
+    explication:
+      fr: C'est un jugement du tribunal. Il fixe la pension que le père doit payer.
+      darija: هذا حكم من المحكمة. فيه النفقة اللي لازم يخلّصها بو الصغار.
+    roles_dates: [date_jugement, date_debut_paiement]
+    droits_lies: [fonds_garantie_pension]
+
+  - id: convocation_audience
+    nom_fr: Convocation à une audience du tribunal
+    nom_darija: استدعاء للمحكمة
+    description_lecture: >-
+      Convocation (استدعاء) qui demande de se présenter au tribunal à une audience (جلسة),
+      à une date donnée.
+    explication:
+      fr: C'est une convocation. Le tribunal te demande de venir le jour de l'audience.
+      darija: هذا استدعاء. المحكمة تطلب منك تحضر نهار الجلسة.
+    roles_dates: [date_audience, date_courrier]
+    # Audience dans moins de N jours : urgent (calculé par le code, pas par le modèle).
+    urgence: { role: date_audience, jours: 15 }
+    droits_lies: [aide_judiciaire]

@@ -6,6 +6,8 @@ Ce que le LLM voit et ce qu'il ne voit pas :
   mcp-dossier et transmise à mcp-droits.
 - ``lire_situation`` et ``effacer_dossier`` : pas exposés au LLM. L'effacement n'est déclenché
   que par le contrôle de sécurité (code).
+- ``analyser_document`` : montré seulement quand elle vient d'envoyer une photo ; ``image_id``
+  est injecté ici (comme ``session_id``), jamais choisi par le LLM.
 """
 
 from __future__ import annotations
@@ -24,7 +26,9 @@ from sawti.agent.llm.base import AppelOutil, OutilLLM
 # Outils MCP montrés au LLM : (serveur, nom).
 _EXPOSES_DOSSIER = ("enregistrer_situation", "programmer_rappel", "transferer_humain", "urgence")
 _EXPOSES_DROITS = ("chercher_droits", "lire_fiche", "chercher_article", "trouver_bureau")
-_INJECTES = ("session_id", "situation")
+_EXPOSES_RECHERCHE = ("chercher_sources_officielles",)
+_EXPOSES_DOCUMENTS = ("analyser_document",)
+_INJECTES = ("session_id", "situation", "image_id")
 # Outils qui modifient le dossier : exécutés avant les lectures d'un même tour.
 OUTILS_ECRITURE = frozenset(_EXPOSES_DOSSIER)
 
@@ -64,16 +68,34 @@ OutilLocal = Callable[[dict[str, Any]], Awaitable[Any]]
 
 
 class BoiteOutils:
-    def __init__(self, dossier: Client, droits: Client, session_id: str) -> None:
+    def __init__(
+        self,
+        dossier: Client,
+        droits: Client,
+        session_id: str,
+        recherche: Client | None = None,
+        documents: Client | None = None,
+    ) -> None:
         self.dossier = dossier
         self.droits = droits
+        self.recherche = recherche
+        self.documents = documents
         self.session_id = session_id
+        self.document_en_attente: str | None = None  # photo envoyée, pas encore lue
         self._specs: dict[str, OutilLLM] = {}
         self._serveur: dict[str, Client] = {}
         self._locaux: dict[str, OutilLocal] = {}
 
     async def preparer(self) -> None:
-        for client, noms in ((self.dossier, _EXPOSES_DOSSIER), (self.droits, _EXPOSES_DROITS)):
+        serveurs = [
+            (self.dossier, _EXPOSES_DOSSIER),
+            (self.droits, _EXPOSES_DROITS),
+            (self.recherche, _EXPOSES_RECHERCHE),
+            (self.documents, _EXPOSES_DOCUMENTS),
+        ]
+        for client, noms in serveurs:
+            if client is None:
+                continue
             for t in (await client.list_tools()).tools:
                 if t.name in noms:
                     self._serveur[t.name] = client
@@ -89,7 +111,16 @@ class BoiteOutils:
         self._locaux[spec.nom] = fonction
 
     def specs(self, noms: tuple[str, ...] | None = None) -> list[OutilLLM]:
-        return [s for n, s in self._specs.items() if noms is None or n in noms]
+        return [
+            s
+            for n, s in self._specs.items()
+            if (noms is None or n in noms)
+            and (n != "analyser_document" or self.document_en_attente is not None)
+        ]
+
+    def joindre_document(self, image_id: str) -> None:
+        """Elle vient d'envoyer une photo : analyser_document devient disponible."""
+        self.document_en_attente = image_id
 
     # -- appels directs (hors LLM) ---------------------------------------------------
 
@@ -124,6 +155,10 @@ class BoiteOutils:
                 args = {k: v for k, v in appel.arguments.items() if k not in _INJECTES}
                 if appel.nom in _EXPOSES_DOSSIER:
                     args["session_id"] = self.session_id
+                if appel.nom == "analyser_document":
+                    if self.document_en_attente is None:
+                        raise ErreurOutil("aucun document envoyé")
+                    args["image_id"] = self.document_en_attente
                 resultat = await appeler_mcp(self._serveur[appel.nom], appel.nom, args)
             else:
                 raise ErreurOutil(f"outil inconnu : '{appel.nom}'")

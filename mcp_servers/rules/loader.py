@@ -17,6 +17,8 @@ from pydantic import ValidationError
 from mcp_servers.rules.models import (
     Bureau,
     CleSituation,
+    ConfigDocuments,
+    ConfigRecherche,
     ConfigSecurite,
     ConfigUrgence,
     Fiche,
@@ -50,6 +52,8 @@ class Catalogue:
     urgence: ConfigUrgence
     securite: ConfigSecurite
     textes_de_loi: tuple[TexteDeLoi, ...]
+    recherche: ConfigRecherche
+    documents: ConfigDocuments
     # Mot normalisé sans article -> valeur, pour lire « زوز » comme « 2 ».
     nombres_en_lettres: dict[str, int] = field(default_factory=dict)
 
@@ -157,6 +161,19 @@ def charger_catalogue(dossier: Path | None = None) -> Catalogue:
 
     urgence = ConfigUrgence(**_lire(racine / "urgence.yaml"))
     securite = ConfigSecurite(**_lire(racine / "securite.yaml"))
+    recherche = ConfigRecherche(**_lire(racine / "recherche.yaml"))
+    if recherche.droit_a_proposer not in fiches:
+        erreurs.append(f"recherche.yaml : droit_a_proposer inconnu '{recherche.droit_a_proposer}'")
+    documents = ConfigDocuments(**_lire(racine / "documents" / "types.yaml"))
+    ids_types = [t.id for t in documents.types]
+    if len(set(ids_types)) != len(ids_types) or "inconnu" in ids_types:
+        erreurs.append("documents/types.yaml : identifiants en double ou réservé ('inconnu')")
+    for t in documents.types:
+        for d in t.droits_lies:
+            if d not in fiches:
+                erreurs.append(f"documents/types.yaml : {t.id} lié au droit inconnu '{d}'")
+        if t.urgence and t.urgence.role not in t.roles_dates:
+            erreurs.append(f"documents/types.yaml : {t.id}, urgence sur une date non lue")
 
     textes: list[TexteDeLoi] = []
     dossier_articles = racine / "articles"
@@ -195,5 +212,7 @@ def charger_catalogue(dossier: Path | None = None) -> Catalogue:
         urgence=urgence,
         securite=securite,
         textes_de_loi=tuple(textes),
+        recherche=recherche,
+        documents=documents,
         nombres_en_lettres=nombres_en_lettres,
     )

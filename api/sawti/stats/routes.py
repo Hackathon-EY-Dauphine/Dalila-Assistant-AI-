@@ -16,7 +16,14 @@ from sqlalchemy.orm import Session, sessionmaker
 from mcp_servers.rules import charger_catalogue
 from sawti.config import Settings, get_settings
 from sawti.dossier.db import fabrique_sessions
-from sawti.stats.agregats import Agregats, PeriodeInvalide, agreger, verifier_periode
+from sawti.stats.agregats import (
+    Agregats,
+    PeriodeInvalide,
+    QuestionsSansFiche,
+    agreger,
+    lister_questions,
+    verifier_periode,
+)
 from sawti.stats.evenements import ConfigStats, charger_config_stats
 
 routeur = APIRouter(prefix="/api/stats", tags=["stats"])
@@ -58,3 +65,21 @@ def agregats(
         raise HTTPException(422, str(e)) from e
     with sessions() as s:
         return agreger(s, du, au, config, noms_des_droits())
+
+
+@routeur.get("/questions-sans-fiche", response_model=QuestionsSansFiche)
+def questions_sans_fiche(
+    sessions: Annotated[sessionmaker[Session], Depends(sessions_stats)],
+    config: Annotated[ConfigStats, Depends(config_stats)],
+    du: Annotated[dt.date | None, Query(description="AAAA-MM-JJ, défaut : au - 29 j")] = None,
+    au: Annotated[dt.date | None, Query(description="AAAA-MM-JJ, défaut : aujourd'hui")] = None,
+) -> QuestionsSansFiche:
+    """File des juristes : questions hors catalogue, sans identité, à transformer en fiches."""
+    au = au or dt.date.today()
+    du = du or au - dt.timedelta(days=29)
+    try:
+        verifier_periode(du, au, config)
+    except PeriodeInvalide as e:
+        raise HTTPException(422, str(e)) from e
+    with sessions() as s:
+        return lister_questions(s, du, au)

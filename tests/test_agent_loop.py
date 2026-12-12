@@ -3,16 +3,23 @@ et la vraie base de test."""
 
 from __future__ import annotations
 
+import datetime as dt
 import json
 from collections.abc import AsyncIterator, Callable, Sequence
+from pathlib import Path
 from typing import Any
 
 import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from mcp_servers.documents.images import DepotDocuments
+from mcp_servers.documents.service import DocumentsService
 from mcp_servers.dossier.service import DossierService
+from mcp_servers.recherche.index import Index, Passage
+from mcp_servers.recherche.service import RechercheService
 from mcp_servers.rules import Catalogue
+from mcp_servers.rules.models import TypeDocument
 from sawti.agent.llm.base import AppelOutil, LLMIndisponible, Message, OutilLLM, ReponseLLM
 from sawti.agent.loop import EtatSession
 from sawti.agent.outils import BoiteOutils
@@ -20,6 +27,7 @@ from sawti.agent.safety import empreinte_phrase
 from sawti.agent.session import Agent, ouvrir_agent
 from sawti.config import Settings
 from sawti.dossier.models import Situation, Transfert, Utilisatrice
+from tests.conftest import AUJOURD_HUI
 
 pytestmark = pytest.mark.anyio
 
@@ -74,12 +82,55 @@ def faux() -> FauxLLM:
     return FauxLLM()
 
 
+class FauxLecteur:
+    """Ce que le modèle de vision « lirait » sur la convocation fictive."""
+
+    async def lire(self, image: bytes, mime: str, types: Sequence[TypeDocument]) -> dict[str, Any]:
+        return {
+            "lisible": True,
+            "type_document": "convocation_audience",
+            "dates": [{"date": "2026-12-22", "role": "date_audience"}],
+        }
+
+
+@pytest.fixture
+def depot(tmp_path: Path) -> DepotDocuments:
+    return DepotDocuments(tmp_path / "documents")
+
+
 @pytest.fixture
 async def agent(
-    faux: FauxLLM, catalogue: Catalogue, dossier: DossierService
+    faux: FauxLLM,
+    catalogue: Catalogue,
+    dossier: DossierService,
+    depot: DepotDocuments,
+    tmp_path: Path,
 ) -> AsyncIterator[Agent]:
     settings = Settings(_env_file=None, sawti_hmac_secret=SECRET)  # type: ignore[arg-type]
-    async with ouvrir_agent(settings, llm=faux, catalogue=catalogue, service_dossier=dossier) as a:
+    index = Index(
+        cree_le=dt.datetime(2026, 12, 12, tzinfo=dt.UTC),
+        passages=[
+            Passage(
+                url="https://www.social.gov.tn/logement",
+                domaine="social.gov.tn",
+                nom_site="Ministère des Affaires sociales",
+                titre="Logement social",
+                texte="Le logement social est attribué aux familles par les services régionaux.",
+            )
+        ],
+    )
+    chemin = tmp_path / "index.json"
+    chemin.write_text(index.model_dump_json(), encoding="utf-8")
+    async with ouvrir_agent(
+        settings,
+        llm=faux,
+        catalogue=catalogue,
+        service_dossier=dossier,
+        service_recherche=RechercheService(catalogue, chemin),
+        service_documents=DocumentsService(
+            catalogue, depot, FauxLecteur(), aujourd_hui=lambda: AUJOURD_HUI
+        ),
+    ) as a:
         yield a
 
 
@@ -367,3 +418,58 @@ async def test_sous_agent_juridique_borne_au_moteur(
     statuts = {d["droit_id"]: d["statut"] for d in bilan["droits"]}
     assert statuts["amen_social"] == "eligible"
     assert "explication_fr" not in bilan  # écartée : « 180 » ne vient pas du moteur
+
+
+# ============================================================================ phase 7
+
+PNG = Path(__file__).resolve().parents[1] / "content/documents/exemples/convocation_fictif.png"
+
+
+async def test_photo_analysee_avec_identifiant_injecte(
+    agent: Agent, faux: FauxLLM, session: tuple[EtatSession, BoiteOutils], depot: DepotDocuments
+) -> None:
+    etat, boite = session
+    faux.script = [final("Bonjour.", "عسلامة.", "information")]
+    await agent.orchestrateur.tour(etat, boite, "أهلا")
+    assert "analyser_document" not in {o.nom for o in faux.appels[0]["outils"]}
+
+    image_id = depot.deposer(PNG.read_bytes())
+    boite.joindre_document(image_id)
+    faux.script = [
+        outils(("analyser_document", {"image_id": "../../.env"})),  # ignoré : injecté par le code
+        final(
+            "C'est une convocation. Le tribunal te demande de venir le jour de l'audience. "
+            "Elle est dans 10 jours.",
+            "هذا استدعاء. المحكمة تطلب منك تحضر نهار الجلسة. باقي 10 أيام.",
+            "information",
+        ),
+    ]
+    r = await agent.orchestrateur.tour(
+        etat, boite, "[Elle vient d'envoyer la photo d'un courrier.]"
+    )
+    specs = {o.nom: o for o in faux.appels[1]["outils"]}
+    assert "image_id" not in specs["analyser_document"].parametres.get("properties", {})
+    assert r.outils[0].erreur is None
+    assert r.outils[0].resultat["urgent"] is True
+    assert r.verdicts[-1].accepte  # « 10 » vient de l'outil (jours_restants)
+
+
+async def test_question_hors_catalogue_reponse_prudente(
+    agent: Agent, faux: FauxLLM, session: tuple[EtatSession, BoiteOutils]
+) -> None:
+    etat, boite = session
+    faux.script = [
+        outils(("chercher_sources_officielles", {"question": "logement social familles"})),
+        final("Le logement social est pour toi.", "السكن الاجتماعي ليك.", "information"),
+        final(
+            "D'après social.gov.tn, le logement social est attribué par les services régionaux, "
+            "mais ce n'est pas encore vérifié. L'aide judiciaire peut t'aider.",
+            "لقيت في موقع رسمي معلومة على السكن الاجتماعي، أما مازالت ما تثبتتش. "
+            "الإعانة العدلية تنجم تعاونك.",
+            "information",
+        ),
+    ]
+    r = await agent.orchestrateur.tour(etat, boite, "نحب نعرف على السكن الاجتماعي")
+    assert r.outils[0].resultat["statut"] == "trouve"
+    assert [v.accepte for v in r.verdicts] == [False, True]
+    assert any("pas vérifié" in m for m in r.verdicts[0].motifs)
