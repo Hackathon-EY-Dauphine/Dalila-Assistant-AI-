@@ -12,7 +12,7 @@
 | 0 | Fondations : FastAPI `/health`, Docker Compose, CI GitHub Actions | ✅ fait |
 | 1 | Savoir juridique : 3 droits (règles, fiches fr/darija, cas de test), moteur de règles, glossaire, listes de contrôle | ✅ fait, contenu **à valider** |
 | 2 | Serveurs MCP `mcp-dossier` et `mcp-droits`, base `dossier` chiffrée, migrations Alembic | ✅ fait |
-| 3 | Agent en texte : boucle LLM, prompt, vérificateur, sécurité, sous-agent juridique, CLI | 🔄 en cours (LLM local : Ollama + `qwen3.5:4b`), **chemin critique** |
+| 3 | Agent en texte : boucle LLM, prompt, vérificateur, sécurité, sous-agent juridique, CLI | ✅ fait : CLI `py -3.12 -m sawti.cli --debug`, LLM local Ollama + `qwen3.5:4b` (`ClaudeLLM` pas encore écrit) |
 | 4 | Voix : ASR LinTO/Vosk, VAD Silero, TTS edge-tts/silma, WebSocket d'appel, page « téléphone » | ✅ fait (branche `phase-4/voix`) : appel complet dans le navigateur, latences mesurées. silma et azure pas branchés. Latence mesurée 18 à 32 s par tour (LLM local 10 à 26 s, edge-tts 2,6 à 4,4 s) : loin des 2 à 3 s visées |
 | 5 | Évaluations : 20 conversations-types et `run_evals.py` | ✅ fait (branche `phase-5/evaluations`) : audit = 0 affirmation non sourcée, sécurité 100 %, droits trouvés 60 % avec `qwen3.5:4b` (il oublie de noter une information sur quatre). Le vérificateur lit maintenant les nombres en lettres. Résultats dans le README |
 | 6 | Panneau agent et écran ministère, schéma `stats` | ✅ fait (branche `phase-6/panneau-stats`) |
@@ -164,7 +164,7 @@ Chaque lot peut démarrer **dès maintenant** grâce aux contrats de la section 
 
 | Lot | Contenu | Dossiers | Peut démarrer | Dépend de | Clé API ? | Responsable |
 |---|---|---|---|---|---|---|
-| **A** | **Boucle d'agent** (phase 3) : interface `LLM`, backend « compatible » (Ollama), boucle (≤ 2 outils par tour), prompt système, sortie structurée fr/darija, sous-agent juridique, CLI `python -m sawti.cli`. `ClaudeLLM` plus tard. | `api/sawti/agent/` (sauf `verifier.py`, `safety.py`), `api/sawti/cli.py` | **en cours** | contrats B (§5.2, §5.3) | non (Ollama) | |
+| **A** | **Boucle d'agent** (phase 3) : interface `LLM`, backend « compatible » (Ollama), boucle (≤ 2 outils par tour), prompt système, sortie structurée fr/darija, sous-agent juridique, CLI `python -m sawti.cli`. `ClaudeLLM` plus tard. | `api/sawti/agent/` (sauf `verifier.py`, `safety.py`), `api/sawti/cli.py` | ✅ fait (phase 3) | contrats B (§5.2, §5.3) | non (Ollama) | |
 | **B** | **Vérificateur et sécurité** (phase 3) : `verifier.py` (4 contrôles du §3.8), `safety.py` (phrase d'urgence, « efface tout »), tests | `api/sawti/agent/verifier.py`, `api/sawti/agent/safety.py`, `tests/test_verifier.py`, `tests/test_safety.py` | ✅ fait (avec le lot A) | rien | non | |
 | **C** | **Voix** (phase 4, côté serveur) : `asr.py` (LinTO via Vosk), `vad.py` (Silero), `tts/` (edge, silma), clip d'attente, `scripts/download_models.sh`, `metrics.py` | `api/sawti/voice/`, `api/sawti/metrics.py`, `scripts/download_models.sh` | maintenant (testable sur fichiers WAV) | contrat §5.5 | non | |
 | **D** | **Front** (phases 4 et 6) : `Phone.tsx` (micro, raccrocher, touches 1/2/3/0), `AgentPanel.tsx`, `Dashboard.tsx` | `web/` | ✅ fait (phase 6 ; `Phone.tsx` en phase 4) | contrats §5.4, §5.6 | non | |
