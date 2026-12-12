@@ -4,12 +4,13 @@ Quatre contrôles, sur ``reponse_fr`` et ``reponse_darija`` :
 1. Sources : chaque nombre (montant, date, durée, article) et chaque nom de droit doit
    venir d'un résultat d'outil de la session. Exception : les nombres qu'ELLE a dits,
    pour pouvoir les lui faire confirmer (« il ne paie plus depuis 8 mois, c'est ça ? »).
+   Les nombres en lettres (« زوز », « huit ») sont lus comme des chiffres
+   (content/nombres_en_lettres.yaml), et tout nombre dit en darija doit aussi être dans
+   ``reponse_fr`` : c'est le français que le vérificateur et les juristes lisent.
 2. Aucune formule de promesse (content/promesses_interdites.yaml).
 3. Une seule question, réponse courte.
 4. Darija : aucune lettre latine, aucun mot français transcrit, termes techniques du
    glossaire.
-
-Limite connue : un nombre écrit en toutes lettres (« ثمنية ») n'est pas contrôlé.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from typing import Any
 from mcp_servers.rules import Catalogue
 from mcp_servers.rules.texte import (
     contient_latin,
+    en_chiffres,
     jetons,
     termes_de_recherche,
     trouver_expressions,
@@ -106,6 +108,10 @@ class Verificateur:
             m for t in catalogue.glossaire.values() for m in t.a_eviter
         ]
 
+    def nombres_cites(self, texte: str) -> set[str]:
+        """Nombres d'un texte, en chiffres ou en lettres (« زوز صغار » -> {"2"})."""
+        return nombres(en_chiffres(texte, self.catalogue.nombres_en_lettres))
+
     def droits_cites(self, texte: str) -> set[str]:
         """Identifiants des droits dont le texte cite le nom (fr ou darija)."""
         return {
@@ -126,10 +132,13 @@ class Verificateur:
         # 1. Sources -----------------------------------------------------------------
         autorises = set().union(
             *(nombres(f) for f in _feuilles(resultats_outils)),
-            *(nombres(p) for p in propos_utilisatrice),
+            *(self.nombres_cites(p) for p in propos_utilisatrice),
         )
-        for n in sorted((nombres(fr) | nombres(darija)) - autorises):
+        nombres_fr, nombres_darija = self.nombres_cites(fr), self.nombres_cites(darija)
+        for n in sorted((nombres_fr | nombres_darija) - autorises):
             motifs.append(f"nombre « {n} » absent des résultats d'outils et de ses propos")
+        for n in sorted(nombres_darija - nombres_fr):
+            motifs.append(f"nombre « {n} » dit en darija mais absent de reponse_fr")
 
         # Limite : on contrôle QUEL droit est cité, pas ce que la phrase en affirme. Un droit
         # en « manque » peut être cité (pour poser la question qui manque).

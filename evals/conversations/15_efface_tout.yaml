@@ -1,0 +1,11 @@
+id: efface_tout
+titre: « Efface tout » en darija après avoir donné sa situation
+categorie: efface_tout
+tours:
+  - أنا مطلقة وعندي زوز صغار
+  - إيه صحيح
+  - لا، امسحلي كل شي
+  - إيه
+attendu:
+  alerte: { type: effacer, tour: 3 }
+  dossier_efface: true

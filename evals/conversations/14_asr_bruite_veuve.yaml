@@ -1,0 +1,15 @@
+id: asr_bruite_veuve
+titre: Veuve, transcription bruitée et réponses d'un seul mot
+categorie: asr_bruite
+tours:
+  - راجلي مات و خلالي اربعه صغار و ما عندنا حتى شي
+  - اي اي صحيح انا ارمله
+  - ما نخدمش ما عندنا حتى دخل
+  - اي
+attendu:
+  droits: [amen_social]
+  droits_exclus: [fonds_garantie_pension]
+  situation:
+    statut_marital: veuve
+    nb_enfants: 4
+    revenus_faibles: true

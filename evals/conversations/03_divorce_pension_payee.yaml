@@ -1,0 +1,19 @@
+id: divorce_pension_payee
+titre: Divorcée, 1 enfant, la pension est payée, petit salaire
+categorie: divorce
+notes: La pension est payée, donc pas de fonds de garantie, même avec un jugement.
+tours:
+  - السلام، أنا مطلقة وعندي بنت وحدة
+  - إيه صحيح. بوها يخلص النفقة كل شهر، ما فماش مشكل معاه
+  - إيه عندي حكم فيه النفقة
+  - نخدم نظافة في الديار، الشهرية صغيرة برشا وما تكفيناش
+  - إيه صحيح
+attendu:
+  droits: [amen_social]
+  droits_exclus: [fonds_garantie_pension]
+  situation:
+    statut_marital: divorcee
+    nb_enfants: 1
+    jugement_pension: true
+    pension_payee: true
+    revenus_faibles: true

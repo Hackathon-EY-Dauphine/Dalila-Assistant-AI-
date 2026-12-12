@@ -1,0 +1,21 @@
+id: divorce_sans_jugement
+titre: Divorcée, 3 enfants, pension impayée mais aucun jugement sur la pension
+categorie: divorce
+notes: Sans jugement, pas de fonds de garantie. Elle veut aller en justice sans argent.
+tours:
+  - عسلامة، أنا مطلقة من عام، عندي ثلاثة صغار، وبوهم ما يعطينا حتى شي
+  - إيه صحيح، ما يخلصش النفقة
+  - لا، ما فماش حكم في النفقة، عمري ما مشيت للمحكمة على النفقة
+  - نحب نرفع قضية في النفقة، أما ما عنديش فلوس للمحامي
+  - ما عندي حتى دخل، قاعدة في الدار مع الصغار
+  - إيه، هكا بالضبط
+attendu:
+  droits: [aide_judiciaire, amen_social]
+  droits_exclus: [fonds_garantie_pension]
+  situation:
+    statut_marital: divorcee
+    nb_enfants: 3
+    jugement_pension: false
+    pension_payee: false
+    besoin_justice: true
+    revenus_faibles: true

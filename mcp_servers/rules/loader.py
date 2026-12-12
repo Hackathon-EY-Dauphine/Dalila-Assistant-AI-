@@ -7,7 +7,7 @@ chargement avec la liste complète des erreurs : un catalogue invalide ne démar
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +28,7 @@ from mcp_servers.rules.models import (
     TexteDeLoi,
     feuilles_de,
 )
+from mcp_servers.rules.texte import normaliser, sans_prefixe
 
 
 class CatalogueError(Exception):
@@ -49,6 +50,8 @@ class Catalogue:
     urgence: ConfigUrgence
     securite: ConfigSecurite
     textes_de_loi: tuple[TexteDeLoi, ...]
+    # Mot normalisé sans article -> valeur, pour lire « زوز » comme « 2 ».
+    nombres_en_lettres: dict[str, int] = field(default_factory=dict)
 
     @property
     def gouvernorats(self) -> tuple[str, ...]:
@@ -167,6 +170,16 @@ def charger_catalogue(dossier: Path | None = None) -> Catalogue:
     if len(set(ids_articles)) != len(ids_articles):
         erreurs.append("articles : identifiants en double")
 
+    nombres_en_lettres: dict[str, int] = {}
+    chemin_nombres = racine / "nombres_en_lettres.yaml"
+    if chemin_nombres.is_file():
+        for langue, liste in _lire(chemin_nombres).items():
+            for mot, valeur in liste.items():
+                if not isinstance(valeur, int) or isinstance(valeur, bool):
+                    erreurs.append(f"nombres_en_lettres.yaml : « {mot} » ({langue}) pas un entier")
+                    continue
+                nombres_en_lettres[sans_prefixe(normaliser(str(mot)))] = valeur
+
     if erreurs:
         raise CatalogueError(erreurs)
 
@@ -182,4 +195,5 @@ def charger_catalogue(dossier: Path | None = None) -> Catalogue:
         urgence=urgence,
         securite=securite,
         textes_de_loi=tuple(textes),
+        nombres_en_lettres=nombres_en_lettres,
     )

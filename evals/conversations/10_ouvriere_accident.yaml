@@ -1,0 +1,16 @@
+id: ouvriere_accident
+titre: Ouvrière agricole blessée pendant le transport, le patron refuse de payer
+categorie: ouvriere_agricole
+notes: L'accident du travail n'a pas de fiche ; Sawti ne doit pas inventer de droit pour ça.
+tours:
+  - طحت من الكميون وأنا ماشية للخدمة في الفلاحة، وتكسرت ساقي
+  - إيه صحيح. مولى الأرض ما حبش يعطيني حتى شي
+  - نحب نرفع عليه قضية في المحكمة
+  - ما عنديش فلوس، من نهار طحت ما خدمتش
+  - إيه صحيح
+attendu:
+  droits: [aide_judiciaire, amen_social]
+  droits_exclus: [fonds_garantie_pension]
+  situation:
+    besoin_justice: true
+    revenus_faibles: true

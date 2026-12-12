@@ -1,0 +1,20 @@
+id: divorcee_sans_enfants
+titre: Divorcée sans enfant, rente de divorce impayée, salaire suffisant
+categorie: divorce
+notes: >-
+  La règle actuelle du fonds de garantie exige au moins un enfant (content/regles, à
+  valider par le juriste : la loi vise aussi la rente de divorce).
+tours:
+  - أنا مطلقة، ما عنديش صغار، والراجل ما خلصش جراية الطلاق
+  - إيه صحيح، عندي حكم فيه الجراية
+  - نخدم في معمل خياطة، الشهرية متاعي تكفيني
+  - إيه صحيح
+attendu:
+  droits: []
+  droits_exclus: [fonds_garantie_pension, amen_social]
+  situation:
+    statut_marital: divorcee
+    nb_enfants: 0
+    jugement_pension: true
+    pension_payee: false
+    revenus_faibles: false

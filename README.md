@@ -44,4 +44,24 @@ cd web && npm install && npm run dev
 - [x] Phase 2 : serveurs MCP `mcp-dossier` et `mcp-droits`, base `dossier` chiffrée, migrations Alembic
 - [x] Phase 3 : l'agent en texte (boucle maison, vérificateur, sécurité, CLI `py -3.12 -m sawti.cli --debug`)
 - [x] Phase 4 : la voix dans le navigateur (`py -3.12 scripts/download_models.py`, puis page « Téléphone » sur http://localhost:5173)
+- [x] Phase 5 : les évaluations (20 conversations-types, `py -3.12 evals/run_evals.py`, voir [evals/README.md](evals/README.md))
 - [x] Phase 6 : panneau agent (à côté du téléphone) et écran ministère (http://localhost:5173/#ministere, données fictives : `py -3.12 scripts/seed_demo.py`)
+
+## Résultats des évaluations
+
+Les 20 conversations-types d'`evals/conversations/` ont été rejouées sur le vrai agent, avec des données fictives, le 12 décembre 2026, sur le LLM local `qwen3.5:4b` (Ollama, carte RTX 3050). Les rapports complets sont dans `evals/resultats/`.
+
+| Mesure | Avant les corrections | Après |
+|---|---|---|
+| Droits attendus trouvés | 16 / 25 (64 %) | 15 / 25 (60 %) |
+| Faux droits (éligibles à tort) | 2 | 1 |
+| Informations bien notées | 48 / 69 (70 %) | 50 / 69 (72 %) |
+| Alertes de sécurité correctes, sans LLM | 3 / 3 | 3 / 3 |
+| Réponses refusées par le vérificateur | 11 / 90 | 13 / 90 |
+| Replis (fiche validée ou phrase fixe) | 8 / 90 | 11 / 90 |
+| **Affirmations non sourcées passées (audit)** | **17** | **0** |
+| Latence d'un tour de l'agent : médiane, p95 | 6,3 s, 11,5 s | 6,5 s, 12,2 s |
+
+**Corrections.** Le vérificateur ne lisait que les nombres écrits en chiffres. Il lit maintenant aussi les nombres en lettres (« زوز », « ثمنية », `content/nombres_en_lettres.yaml`), et il refuse tout nombre dit en darija qui n'est pas dans le français contrôlé. Par exemple, il laissait passer « عندك زوز صغار » (deux enfants) quand elle avait dit trois. Les clés de situation ont aussi reçu des exemples en darija.
+
+**À retenir.** Aucune affirmation non sourcée ne passe plus. La sécurité (urgence, « efface tout ») est juste à 100 %, sans LLM. La limite vient du petit modèle local : il oublie de noter une information sur quatre. Un droit n'est trouvé que si toutes ses informations sont notées. Les 60 % de droits trouvés, à un ou deux droits près d'un run à l'autre, sont un bruit normal pour un LLM. Il faut comparer avec un modèle plus fort sur ces mêmes 20 appels avant de choisir celui de la démo.

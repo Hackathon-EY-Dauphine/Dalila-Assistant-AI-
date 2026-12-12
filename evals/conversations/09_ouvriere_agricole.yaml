@@ -1,0 +1,17 @@
+id: ouvriere_agricole
+titre: Ouvrière agricole à la journée, mari malade, 3 enfants, Kairouan
+categorie: ouvriere_agricole
+tours:
+  - أنا نخدم في الفلاحة بالنهار، نلقطو في الزيتون
+  - إيه صحيح. مزوجة وعندي ثلاثة صغار
+  - راجلي مريض ما يخدمش، والخدمة متاعي ما تجيش كل يوم، الدخل قليل برشا
+  - إيه صحيح
+  - نسكن في القيروان
+attendu:
+  droits: [amen_social]
+  droits_exclus: [fonds_garantie_pension]
+  situation:
+    statut_marital: mariee
+    nb_enfants: 3
+    revenus_faibles: true
+    gouvernorat: kairouan
