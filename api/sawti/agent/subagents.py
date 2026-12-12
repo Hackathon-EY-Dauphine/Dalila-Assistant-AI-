@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, ConfigDict, ValidationError
 
 from sawti.agent.llm.base import LLM, LLMIndisponible, Message, OutilLLM
 from sawti.agent.outils import BoiteOutils
@@ -35,6 +35,8 @@ _SYSTEME = (
 
 
 class _Explication(BaseModel):
+    # extra=forbid -> additionalProperties: false, exigé par les schémas stricts (Groq).
+    model_config = ConfigDict(extra="forbid")
     explication_fr: str
 
 

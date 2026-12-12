@@ -27,7 +27,7 @@ Tu es libre dans la conversation, JAMAIS dans le droit. Tu ne connais pas la loi
 {cles}
 
 # Format de ta réponse finale
-Un objet JSON, rien d'autre :
+Écris-la comme du TEXTE, pas comme un appel d'outil (il n'existe pas d'outil « json »). Un objet JSON, rien d'autre :
 {{"compris_fr": "...", "reponse_fr": "...", "reponse_darija": "...", "type": "question" | "confirmation" | "information" | "fin"}}
 
 # Exemple

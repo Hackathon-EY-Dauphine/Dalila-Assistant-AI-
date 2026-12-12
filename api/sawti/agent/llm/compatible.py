@@ -6,7 +6,9 @@ impose le SDK officiel ``anthropic`` (futur ``claude.py``), pas ce backend.
 
 from __future__ import annotations
 
+import asyncio
 import json
+import re
 import time
 from collections.abc import Sequence
 from typing import Any
@@ -51,6 +53,43 @@ def _lire_appel(brut: dict[str, Any], i: int) -> AppelOutil:
         )
 
 
+def _recuperer_generation(r: httpx.Response, outils: Sequence[OutilLLM]) -> dict[str, Any] | None:
+    """Groq : un modèle qui « appelle » un outil inexistant (ex. gpt-oss écrit sa réponse finale
+    comme un appel à ``json``) fait échouer la requête (400 ``tool_use_failed``), mais l'erreur
+    contient ce qu'il a généré. On le rend à la boucle comme une réponse ordinaire :
+    - outil connu : un appel d'outil normal ;
+    - outil inconnu : ses arguments deviennent le texte de la réponse (le JSON final attendu),
+      qui passe ensuite par lire_reponse et le vérificateur comme toute réponse.
+    Renvoie un ``message`` au format de l'API, ou None si l'erreur est d'une autre nature.
+    """
+    try:
+        erreur = r.json().get("error", {})
+        if erreur.get("code") != "tool_use_failed":
+            return None
+        gen = json.loads(erreur["failed_generation"])
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None
+    if not isinstance(gen, dict) or not isinstance(gen.get("name"), str):
+        return None
+    arguments = gen.get("arguments", {})
+    if gen["name"] in {o.nom for o in outils}:
+        return {"content": "", "tool_calls": [{"function": gen}]}
+    texte = arguments if isinstance(arguments, str) else json.dumps(arguments, ensure_ascii=False)
+    return {"content": texte}
+
+
+def _attente_demandee(r: httpx.Response) -> float | None:
+    """Secondes à attendre après un 429 : en-tête retry-after, sinon « try again in 19.7s »."""
+    try:
+        return float(r.headers["retry-after"])
+    except (KeyError, ValueError):
+        pass
+    m = re.search(r"try again in (?:(\d+)m)?([\d.]+)s", r.text)
+    if m:
+        return int(m.group(1) or 0) * 60 + float(m.group(2))
+    return None
+
+
 class LLMCompatible:
     def __init__(
         self,
@@ -58,15 +97,19 @@ class LLMCompatible:
         modele: str,
         cle_api: str | None = None,
         reflexion: bool = False,
+        effort_sans_reflexion: str = "none",
         temperature: float = 0.2,
         timeout_s: float = 300.0,
+        attente_max_s: float = 0.0,
         client: httpx.AsyncClient | None = None,
     ) -> None:
         self.nom = modele
         self._url = url.rstrip("/") + "/chat/completions"
         self._modele = modele
         self._reflexion = reflexion
+        self._effort = effort_sans_reflexion.strip()
         self._temperature = temperature
+        self._attente_max_s = attente_max_s  # 429 : on attend si le fournisseur le demande
         entetes = {"Authorization": f"Bearer {cle_api}"} if cle_api else {}
         self._client = client or httpx.AsyncClient(timeout=timeout_s, headers=entetes)
 
@@ -83,8 +126,10 @@ class LLMCompatible:
             + [_message_vers_api(m) for m in messages],
             "temperature": self._temperature,
         }
-        if not self._reflexion:
-            corps["reasoning_effort"] = "none"  # réflexion coupée : ~6x plus rapide en local
+        if not self._reflexion and self._effort:
+            # Réflexion coupée (« none » : ~6x plus rapide sous Ollama). Groq n'accepte que
+            # low | medium | high : SAWTI_LLM_EFFORT=low. Vide : paramètre non envoyé.
+            corps["reasoning_effort"] = self._effort
         if outils:
             corps["tools"] = [
                 {
@@ -104,10 +149,22 @@ class LLMCompatible:
             }
 
         debut = time.perf_counter()
+        donnees: dict[str, Any]
         try:
             r = await self._client.post(self._url, json=corps)
-            r.raise_for_status()
-            donnees = r.json()
+            for _ in range(2):  # quota par minute dépassé (offres gratuites) : attendre et rejouer
+                attente = _attente_demandee(r) if r.status_code == 429 else None
+                if attente is None or attente > self._attente_max_s:
+                    break
+                await asyncio.sleep(attente + 0.5)
+                r = await self._client.post(self._url, json=corps)
+            if r.status_code == 400 and (message_recupere := _recuperer_generation(r, outils)):
+                donnees = {"choices": [{"message": message_recupere, "finish_reason": "stop"}]}
+            elif r.is_error:
+                # Le message du fournisseur dit la cause (paramètre refusé, modèle inconnu…).
+                raise LLMIndisponible(f"{self._modele} : HTTP {r.status_code} {r.text[:300]}")
+            else:
+                donnees = r.json()
         except (httpx.HTTPError, ValueError) as e:
             raise LLMIndisponible(f"{self._modele} : {e.__class__.__name__} {e}") from e
         duree = (time.perf_counter() - debut) * 1000
