@@ -1,0 +1,21 @@
+# Mots français transcrits en graphie arabe, interdits dans reponse_darija.
+# Comparaison sur mots entiers, après normalisation (أ/إ/آ -> ا, ة -> ه, sans voyelles).
+mots:
+  - { darija: بونسيون, fr: pension, remplacer_par: pension_alimentaire }
+  - { darija: ديفورس, fr: divorce, remplacer_par: divorce }
+  - { darija: جيجمون, fr: jugement, remplacer_par: jugement }
+  - { darija: تريبونال, fr: tribunal, remplacer_par: tribunal }
+  - { darija: أفوكا, fr: avocat, remplacer_par: avocat }
+  - { darija: لاكناس, fr: la CNSS, remplacer_par: cnss }
+  - { darija: كارط, fr: carte, remplacer_par: carte_identite }
+  - { darija: كارت, fr: carte, remplacer_par: carte_identite }
+  - { darija: دوسي, fr: dossier, remplacer_par: dossier }
+  - { darija: بابيات, fr: papiers, remplacer_par: papiers }
+  - { darija: بابيي, fr: papier, remplacer_par: papiers }
+  - { darija: رونديفو, fr: rendez-vous, remplacer_par: rendez_vous }
+  - { darija: بيرو, fr: bureau, remplacer_par: bureau }
+  - { darija: فورمولار, fr: formulaire, remplacer_par: demande }
+  - { darija: مرسي, fr: merci }
+  - { darija: أوكي, fr: ok }
+  - { darija: بونجور, fr: bonjour }
+  - { darija: ميرسي, fr: merci }

@@ -1,0 +1,19 @@
+id: amen_social
+source: >-
+  Loi organique n° 2019-10 du 30 janvier 2019 portant création du programme « Amen social ».
+  L'admission dépend d'une étude de la situation par l'administration : la règle dit seulement
+  « il vaut la peine de déposer une demande ». Références à vérifier par le juriste.
+statut_reel: "En vigueur (à confirmer par le juriste)"
+version: 2026-12-12
+valideur: null
+quand:
+  tout:
+    - revenus_faibles: { egal: true }
+urgence: 2
+tests:
+  - situation: { revenus_faibles: true }
+    attendu: eligible
+  - situation: { statut_marital: divorcee, nb_enfants: 2, pension_payee: false }
+    attendu: manque [revenus_faibles]
+  - situation: { revenus_faibles: false }
+    attendu: non_eligible

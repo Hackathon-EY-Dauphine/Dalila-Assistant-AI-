@@ -1,0 +1,28 @@
+# DONNÉES FICTIVES pour la démo : noms, adresses et horaires inventés.
+gouvernorat: tunis
+fictif: true
+bureaux:
+  - id: tunis_cnss_1
+    type: cnss
+    nom_fr: Bureau régional CNSS de Tunis (fictif)
+    nom_darija: مكتب الصندوق الوطني للضمان الاجتماعي في تونس
+    adresse: Adresse fictive de démonstration, Tunis
+    horaires: Lundi au vendredi, 8 h 30 - 13 h (fictif)
+  - id: tunis_tpi_1
+    type: tribunal_premiere_instance
+    nom_fr: Tribunal de première instance de Tunis (fictif)
+    nom_darija: المحكمة الابتدائية بتونس
+    adresse: Adresse fictive de démonstration, Tunis
+    horaires: Lundi au vendredi, 8 h - 14 h (fictif)
+  - id: tunis_aj_1
+    type: aide_judiciaire
+    nom_fr: Bureau de l'aide judiciaire, tribunal de Tunis (fictif)
+    nom_darija: مكتب الإعانة العدلية في المحكمة الابتدائية بتونس
+    adresse: Adresse fictive de démonstration, Tunis
+    horaires: Lundi au vendredi, 8 h - 13 h (fictif)
+  - id: tunis_as_1
+    type: action_sociale
+    nom_fr: Unité locale de promotion sociale, Tunis centre (fictif)
+    nom_darija: الوحدة المحلية للنهوض الاجتماعي في تونس
+    adresse: Adresse fictive de démonstration, Tunis
+    horaires: Lundi au vendredi, 8 h 30 - 13 h (fictif)

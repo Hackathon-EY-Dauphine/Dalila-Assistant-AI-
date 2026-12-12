@@ -1,0 +1,10 @@
+# Liste blanche de la recherche hors catalogue (chercher_sources_officielles).
+# a_verifier: true = domaine à confirmer par l'équipe avant la phase 7.
+sites:
+  - { domaine: iort.gov.tn, nom: "Imprimerie officielle (JORT)", a_verifier: false }
+  - { domaine: cnss.tn, nom: "Caisse nationale de sécurité sociale", a_verifier: false }
+  - { domaine: cnam.nat.tn, nom: "Caisse nationale d'assurance maladie", a_verifier: false }
+  - { domaine: social.gov.tn, nom: "Ministère des Affaires sociales", a_verifier: true }
+  - { domaine: justice.gov.tn, nom: "Ministère de la Justice", a_verifier: true }
+  - { domaine: femmes.gov.tn, nom: "Ministère de la Famille, de la Femme, de l'Enfance et des Seniors", a_verifier: true }
+  - { domaine: inpdp.tn, nom: "Instance nationale de protection des données personnelles", a_verifier: false }

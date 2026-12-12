@@ -1,0 +1,80 @@
+# Notion -> mot darija imposé (graphie arabe). Sawti utilise toujours ce mot.
+# À valider par des locutrices de plusieurs régions.
+termes:
+  - notion: pension_alimentaire
+    fr: pension alimentaire
+    darija: النفقة
+    a_eviter: [بونسيون]
+  - notion: rente_divorce
+    fr: rente de divorce
+    darija: جراية الطلاق
+  - notion: fonds_garantie
+    fr: Fonds de garantie de la pension alimentaire et de la rente de divorce
+    darija: صندوق ضمان النفقة وجراية الطلاق
+  - notion: aide_judiciaire
+    fr: aide judiciaire
+    darija: الإعانة العدلية
+  - notion: amen_social
+    fr: Amen social
+    darija: الأمان الاجتماعي
+  - notion: divorce
+    fr: divorce
+    darija: الطلاق
+    a_eviter: [ديفورس]
+  - notion: jugement
+    fr: jugement
+    darija: حكم
+    a_eviter: [جيجمون]
+  - notion: tribunal
+    fr: tribunal
+    darija: المحكمة
+    a_eviter: [تريبونال]
+  - notion: tribunal_premiere_instance
+    fr: tribunal de première instance
+    darija: المحكمة الابتدائية
+  - notion: avocat
+    fr: avocat
+    darija: محامي
+    a_eviter: [أفوكا]
+  - notion: cnss
+    fr: Caisse nationale de sécurité sociale (CNSS)
+    darija: الصندوق الوطني للضمان الاجتماعي
+    a_eviter: [لاكناس]
+  - notion: carte_identite
+    fr: carte d'identité
+    darija: بطاقة التعريف
+    a_eviter: [كارط]
+  - notion: dossier
+    fr: dossier
+    darija: الملف
+    a_eviter: [دوسي]
+  - notion: papiers
+    fr: papiers, documents
+    darija: الأوراق
+    a_eviter: [بابيات]
+  - notion: demande
+    fr: demande écrite
+    darija: مطلب
+  - notion: rendez_vous
+    fr: rendez-vous
+    darija: موعد
+    a_eviter: [رونديفو]
+  - notion: bureau
+    fr: bureau
+    darija: مكتب
+    a_eviter: [بيرو]
+  - notion: gouvernorat
+    fr: gouvernorat
+    darija: الولاية
+  - notion: delegation
+    fr: délégation
+    darija: المعتمدية
+  - notion: unite_promotion_sociale
+    fr: unité locale de promotion sociale
+    darija: الوحدة المحلية للنهوض الاجتماعي
+  - notion: revenu
+    fr: revenu
+    darija: الدخل
+  - notion: huissier
+    fr: huissier de justice
+    darija: عدل منفذ

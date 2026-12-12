@@ -1,0 +1,44 @@
+# Fiche lue telle quelle par Sawti. À VALIDER par un juriste (fond) et par des locutrices
+# de plusieurs régions (darija). Aucun montant ni délai tant qu'ils ne sont pas validés.
+id: aide_judiciaire
+nom_fr: Aide judiciaire et assistance juridique gratuites
+nom_darija: الإعانة العدلية
+statut_reel: "En vigueur (à confirmer par le juriste)"
+version: 2026-12-12
+valideur: null
+a_valider: true
+parties:
+  c_est_quoi:
+    fr: >-
+      L'État peut payer l'avocat et les frais du tribunal pour une personne qui n'a pas
+      les moyens de les payer.
+    darija: >-
+      الدولة تنجم تخلّص المحامي ومصاريف المحكمة لواحد ما عندوش باش يخلّصهم.
+  es_tu_concernee:
+    fr: >-
+      Tu es peut-être concernée si tu as une affaire en justice, ou si tu dois en lancer
+      une, et si tes revenus sont faibles. C'est un bureau du tribunal qui décide.
+    darija: >-
+      يمكن تنجم تستفاد كان عندك قضية في المحكمة ولا لازمك تفتح قضية، والدخل متاعك ضعيف.
+      مكتب في المحكمة هو اللي يقرّر.
+  pieces:
+    fr: >-
+      Liste à confirmer par une personne spécialisée. En général : une demande écrite,
+      ta carte d'identité, et des papiers qui montrent tes revenus.
+    darija: >-
+      القائمة لازمها تتثبّت من عند مختص. في العادة: مطلب مكتوب، بطاقة التعريف متاعك،
+      وأوراق تبيّن الدخل متاعك.
+  ou_aller:
+    fr: Au bureau de l'aide judiciaire du tribunal de première instance de ton gouvernorat.
+    darija: لمكتب الإعانة العدلية في المحكمة الابتدائية متاع الولاية متاعك.
+  delai:
+    fr: >-
+      Je n'ai pas encore d'information validée sur le temps que ça prend. Je ne peux pas
+      te donner de délai.
+    darija: >-
+      ما عنديش معلومة متثبّت منها على الوقت اللي ياخذو. ما نجمش نقلّك قدّاش.
+  ensuite:
+    fr: >-
+      Si tu veux, je peux t'aider à préparer la demande et t'appeler pour te le rappeler.
+    darija: >-
+      كان تحب، نعاونك تحضّر المطلب ونكلّمك باش نفكّرك.

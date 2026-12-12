@@ -1,0 +1,45 @@
+# Fiche lue telle quelle par Sawti. À VALIDER par un juriste (fond) et par des locutrices
+# de plusieurs régions (darija). Aucun montant ni délai tant qu'ils ne sont pas validés.
+id: amen_social
+nom_fr: Programme Amen social
+nom_darija: الأمان الاجتماعي
+statut_reel: "En vigueur (à confirmer par le juriste)"
+version: 2026-12-12
+valideur: null
+a_valider: true
+parties:
+  c_est_quoi:
+    fr: >-
+      Un programme de l'État pour les familles pauvres ou à revenu faible. Il peut donner
+      des aides et une couverture santé, selon la situation de la famille.
+    darija: >-
+      برنامج متاع الدولة للعايلات الفقيرة ولا اللي الدخل متاعها ضعيف. ينجم يعطي إعانات
+      وتغطية صحية، حسب حالة العايلة.
+  es_tu_concernee:
+    fr: >-
+      Tu es peut-être concernée si ton foyer n'a pas de revenu ou un revenu faible.
+      L'administration étudie ta situation et c'est elle qui décide.
+    darija: >-
+      يمكن تنجم تستفاد كان العايلة متاعك ما عندهاش دخل ولا الدخل متاعها ضعيف. الإدارة
+      تدرس حالتك وهي اللي تقرّر.
+  pieces:
+    fr: >-
+      Liste à confirmer par une personne spécialisée. En général : ta carte d'identité
+      et des papiers sur ta famille et vos revenus.
+    darija: >-
+      القائمة لازمها تتثبّت من عند مختص. في العادة: بطاقة التعريف متاعك، وأوراق على
+      العايلة والدخل متاعكم.
+  ou_aller:
+    fr: À l'unité locale de promotion sociale de ta délégation.
+    darija: للوحدة المحلية للنهوض الاجتماعي في المعتمدية متاعك.
+  delai:
+    fr: >-
+      Je n'ai pas encore d'information validée sur le temps que ça prend. Je ne peux pas
+      te donner de délai.
+    darija: >-
+      ما عنديش معلومة متثبّت منها على الوقت اللي ياخذو. ما نجمش نقلّك قدّاش.
+  ensuite:
+    fr: >-
+      Si tu veux, je peux t'aider à préparer les papiers et t'appeler pour te le rappeler.
+    darija: >-
+      كان تحب، نعاونك تحضّر الأوراق ونكلّمك باش نفكّرك.

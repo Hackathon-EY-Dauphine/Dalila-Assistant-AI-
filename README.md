@@ -38,4 +38,5 @@ cd web && npm install && npm run dev
 ## État
 
 - [x] Phase 0 : fondations (API `/health`, Compose, CI)
-- [ ] Phase 1 : le savoir juridique
+- [x] Phase 1 : le savoir juridique (3 droits, moteur de règles, listes de contrôle — contenu « à valider »)
+- [ ] Phase 2 : les serveurs MCP

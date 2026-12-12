@@ -1,0 +1,47 @@
+# Fiche lue telle quelle par Sawti. À VALIDER par un juriste (fond) et par des locutrices
+# de plusieurs régions (darija). Aucun montant ni délai tant qu'ils ne sont pas validés.
+id: fonds_garantie_pension
+nom_fr: Fonds de garantie de la pension alimentaire et de la rente de divorce
+nom_darija: صندوق ضمان النفقة وجراية الطلاق
+statut_reel: "En vigueur, réforme en concertation (à confirmer par le juriste)"
+version: 2026-12-12
+valideur: null
+a_valider: true
+parties:
+  c_est_quoi:
+    fr: >-
+      Quand un jugement oblige le père à payer la pension des enfants et qu'il ne paie pas,
+      un fonds de l'État peut payer à sa place. Ensuite, c'est le fonds qui se fait rembourser
+      par lui.
+    darija: >-
+      كي يكون فما حكم يلزم بو الصغار يخلّص النفقة وهو ما يخلّصش، فما صندوق متاع الدولة
+      ينجم يخلّص عوضو. ومن بعد، الصندوق هو اللي يرجّع الفلوس منو.
+  es_tu_concernee:
+    fr: >-
+      Tu es peut-être concernée si tu es divorcée, si un jugement fixe la pension de tes
+      enfants ou ta rente de divorce, et si elle n'est pas payée. C'est l'administration
+      qui décide.
+    darija: >-
+      يمكن تنجم تستفاد كان انتي مطلّقة، وعندك حكم فيه النفقة متاع صغارك ولا جراية الطلاق،
+      والنفقة ما تتخلّصش. الإدارة هي اللي تقرّر.
+  pieces:
+    fr: >-
+      Liste à confirmer par une personne spécialisée. En général : ta carte d'identité,
+      une copie du jugement qui fixe la pension, et une preuve que la pension n'est pas payée.
+    darija: >-
+      القائمة لازمها تتثبّت من عند مختص. في العادة: بطاقة التعريف متاعك، نسخة من الحكم
+      اللي فيه النفقة، وحاجة تثبت اللي النفقة ما تخلّصتش.
+  ou_aller:
+    fr: Au bureau régional de la Caisse nationale de sécurité sociale (CNSS) le plus proche.
+    darija: لمكتب الصندوق الوطني للضمان الاجتماعي الأقرب ليك في الجهة.
+  delai:
+    fr: >-
+      Je n'ai pas encore d'information validée sur le temps que ça prend. Je ne peux pas
+      te donner de délai.
+    darija: >-
+      ما عنديش معلومة متثبّت منها على الوقت اللي ياخذو. ما نجمش نقلّك قدّاش.
+  ensuite:
+    fr: >-
+      Si tu veux, je peux t'aider à préparer les papiers et t'appeler pour te le rappeler.
+    darija: >-
+      كان تحب، نعاونك تحضّر الأوراق ونكلّمك باش نفكّرك.

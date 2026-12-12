@@ -1,0 +1,69 @@
+# Liste fermée des informations qu'on peut noter sur une situation.
+# Une règle ne peut utiliser que ces clés ; enregistrer_situation n'accepte que ces clés.
+# À valider par un juriste.
+
+statut_marital:
+  type: enum
+  description: Situation conjugale actuelle
+  valeurs: [celibataire, mariee, separee, divorcee, veuve]
+
+nb_enfants:
+  type: int
+  description: Nombre d'enfants à charge
+  min: 0
+  max: 20
+
+jugement_pension:
+  type: bool
+  description: Un jugement fixe la pension des enfants ou la rente de divorce
+
+pension_payee:
+  type: bool
+  description: La pension ou la rente fixée est payée normalement
+
+besoin_justice:
+  type: bool
+  description: Elle a une affaire en justice, ou doit en lancer une
+
+revenus_faibles:
+  type: bool
+  description: Le foyer n'a pas de revenu, ou un revenu faible
+
+victime_violence:
+  type: bool
+  description: Elle subit ou a subi des violences
+
+age:
+  type: int
+  description: Âge en années
+  min: 0
+  max: 120
+
+gouvernorat:
+  type: enum
+  description: Gouvernorat de résidence
+  valeurs:
+    - ariana
+    - beja
+    - ben_arous
+    - bizerte
+    - gabes
+    - gafsa
+    - jendouba
+    - kairouan
+    - kasserine
+    - kebili
+    - kef
+    - mahdia
+    - manouba
+    - medenine
+    - monastir
+    - nabeul
+    - sfax
+    - sidi_bouzid
+    - siliana
+    - sousse
+    - tataouine
+    - tozeur
+    - tunis
+    - zaghouan

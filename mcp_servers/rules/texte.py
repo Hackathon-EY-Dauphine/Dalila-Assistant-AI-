@@ -1,0 +1,58 @@
+"""Normalisation de texte (arabe et français) pour les contrôles par liste.
+
+Sert aux tests du contenu, et plus tard au vérificateur et au contrôle de sécurité.
+"""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from collections.abc import Iterable
+
+_TASHKEEL = re.compile(r"[ً-ٰٟۖ-ۭـ]")  # voyelles, tatweel
+_LATIN = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ]")
+_JETON = re.compile(r"[^\W_]+", re.UNICODE)
+
+_ARABE_EQUIV = str.maketrans(
+    {
+        "أ": "ا",
+        "إ": "ا",
+        "آ": "ا",
+        "ٱ": "ا",
+        "ى": "ي",
+        "ئ": "ي",
+        "ؤ": "و",
+        "ة": "ه",
+        "پ": "ب",
+        "ڨ": "ق",
+        "ڤ": "ف",
+    }
+)
+
+
+def normaliser(texte: str) -> str:
+    """Minuscules, sans accents latins, sans voyelles arabes, variantes de lettres unifiées."""
+    texte = _TASHKEEL.sub("", texte)
+    texte = texte.translate(_ARABE_EQUIV)
+    texte = unicodedata.normalize("NFKD", texte.lower())
+    texte = "".join(c for c in texte if not unicodedata.combining(c))
+    return unicodedata.normalize("NFC", texte.replace("’", "'"))
+
+
+def jetons(texte: str) -> list[str]:
+    return _JETON.findall(normaliser(texte))
+
+
+def contient_latin(texte: str) -> bool:
+    return bool(_LATIN.search(texte))
+
+
+def trouver_expressions(texte: str, expressions: Iterable[str]) -> list[str]:
+    """Expressions présentes dans le texte, mot pour mot (suite de jetons entiers)."""
+    j = jetons(texte)
+    trouvees: list[str] = []
+    for expr in expressions:
+        e = jetons(expr)
+        if e and any(j[i : i + len(e)] == e for i in range(len(j) - len(e) + 1)):
+            trouvees.append(expr)
+    return trouvees

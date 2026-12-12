@@ -1,0 +1,23 @@
+id: aide_judiciaire
+source: >-
+  Loi n° 2002-52 du 3 juin 2002 relative à l'octroi de l'aide judiciaire (modifiée).
+  Références et critères de ressources à vérifier par le juriste.
+statut_reel: "En vigueur (à confirmer par le juriste)"
+version: 2026-12-12
+valideur: null
+quand:
+  tout:
+    - besoin_justice: { egal: true }
+    - revenus_faibles: { egal: true }
+urgence: 1
+tests:
+  - situation: { besoin_justice: true, revenus_faibles: true }
+    attendu: eligible
+  - situation: { besoin_justice: true }
+    attendu: manque [revenus_faibles]
+  - situation: { statut_marital: divorcee, pension_payee: false }
+    attendu: manque [besoin_justice, revenus_faibles]
+  - situation: { besoin_justice: false, revenus_faibles: true }
+    attendu: non_eligible
+  - situation: { besoin_justice: true, revenus_faibles: false }
+    attendu: non_eligible

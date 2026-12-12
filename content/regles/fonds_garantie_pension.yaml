@@ -1,0 +1,31 @@
+id: fonds_garantie_pension
+source: >-
+  Loi n° 93-65 du 5 juillet 1993 portant création d'un fonds de garantie de la pension
+  alimentaire et de la rente de divorce (géré par la CNSS), et Code du statut personnel.
+  Références à vérifier par le juriste.
+statut_reel: "En vigueur, réforme en concertation (à confirmer par le juriste)"
+version: 2026-12-12
+valideur: null           # rempli par le juriste
+quand:
+  tout:
+    - statut_marital: { egal: divorcee }
+    - nb_enfants: { min: 1 }
+    - jugement_pension: { egal: true }
+    - pension_payee: { egal: false }
+urgence: 1
+tests:
+  - situation: { statut_marital: divorcee, nb_enfants: 2, jugement_pension: true, pension_payee: false }
+    attendu: eligible
+  - situation: { statut_marital: divorcee, nb_enfants: 2, jugement_pension: true }
+    attendu: manque [pension_payee]
+  # Scénario de référence de la phase 3 : on ne sait pas encore s'il y a un jugement.
+  - situation: { statut_marital: divorcee, nb_enfants: 2, pension_payee: false }
+    attendu: manque [jugement_pension]
+  - situation: { statut_marital: divorcee }
+    attendu: manque [jugement_pension, nb_enfants, pension_payee]
+  - situation: { statut_marital: mariee, nb_enfants: 2, pension_payee: false }
+    attendu: non_eligible
+  - situation: { statut_marital: divorcee, nb_enfants: 2, jugement_pension: true, pension_payee: true }
+    attendu: non_eligible
+  - situation: { statut_marital: divorcee, nb_enfants: 0, jugement_pension: true, pension_payee: false }
+    attendu: non_eligible
