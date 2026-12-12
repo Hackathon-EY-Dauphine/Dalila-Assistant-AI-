@@ -1,22 +1,28 @@
 # Notion -> mot darija imposé (graphie arabe). Sawti utilise toujours ce mot.
+# obligatoire: true = terme technique contrôlé par le vérificateur.
 # À valider par des locutrices de plusieurs régions.
 termes:
   - notion: pension_alimentaire
     fr: pension alimentaire
     darija: النفقة
+    obligatoire: true
     a_eviter: [بونسيون]
   - notion: rente_divorce
     fr: rente de divorce
     darija: جراية الطلاق
+    obligatoire: true
   - notion: fonds_garantie
     fr: Fonds de garantie de la pension alimentaire et de la rente de divorce
     darija: صندوق ضمان النفقة وجراية الطلاق
+    obligatoire: true
   - notion: aide_judiciaire
     fr: aide judiciaire
     darija: الإعانة العدلية
+    obligatoire: true
   - notion: amen_social
     fr: Amen social
     darija: الأمان الاجتماعي
+    obligatoire: true
   - notion: divorce
     fr: divorce
     darija: الطلاق
@@ -24,10 +30,12 @@ termes:
   - notion: jugement
     fr: jugement
     darija: حكم
+    obligatoire: true
     a_eviter: [جيجمون]
   - notion: tribunal
     fr: tribunal
     darija: المحكمة
+    obligatoire: true
     a_eviter: [تريبونال]
   - notion: tribunal_premiere_instance
     fr: tribunal de première instance
@@ -35,10 +43,12 @@ termes:
   - notion: avocat
     fr: avocat
     darija: محامي
+    obligatoire: true
     a_eviter: [أفوكا]
   - notion: cnss
     fr: Caisse nationale de sécurité sociale (CNSS)
     darija: الصندوق الوطني للضمان الاجتماعي
+    obligatoire: true
     a_eviter: [لاكناس]
   - notion: carte_identite
     fr: carte d'identité

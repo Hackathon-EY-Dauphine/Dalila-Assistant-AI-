@@ -1,6 +1,6 @@
 # Sawti : avancement et travail en équipe
 
-> État au 12 décembre 2026, après la phase 2. Ce document dit ce qui existe, comment démarrer, et comment se répartir la suite sans se marcher dessus.
+> État au 12 décembre 2026, après la phase 2. Phase 3 en cours, sur un LLM local (Ollama). Ce document dit ce qui existe, comment démarrer, et comment se répartir la suite sans se marcher dessus.
 > Le plan complet est dans [PLAN_SAWTI.md](../PLAN_SAWTI.md), les règles de code dans [CLAUDE.md](../CLAUDE.md).
 
 ---
@@ -12,7 +12,7 @@
 | 0 | Fondations : FastAPI `/health`, Docker Compose, CI GitHub Actions | ✅ fait |
 | 1 | Savoir juridique : 3 droits (règles, fiches fr/darija, cas de test), moteur de règles, glossaire, listes de contrôle | ✅ fait, contenu **à valider** |
 | 2 | Serveurs MCP `mcp-dossier` et `mcp-droits`, base `dossier` chiffrée, migrations Alembic | ✅ fait |
-| 3 | Agent en texte : boucle LLM, prompt, vérificateur, sécurité, sous-agent juridique, CLI | ⏳ à faire, **chemin critique** |
+| 3 | Agent en texte : boucle LLM, prompt, vérificateur, sécurité, sous-agent juridique, CLI | 🔄 en cours (LLM local : Ollama + `qwen3.5:4b`), **chemin critique** |
 | 4 | Voix : ASR LinTO/Vosk, VAD Silero, TTS edge-tts/silma, WebSocket d'appel, page « téléphone » | ⏳ à faire |
 | 5 | Évaluations : 20 conversations-types et `run_evals.py` | ⏳ à faire |
 | 6 | Panneau agent et écran ministère, schéma `stats` | ⏳ à faire |
@@ -50,6 +50,7 @@ tests/                        test_rules, test_content, test_tools, test_health
 - **SDK MCP 2.x.** `FastMCP` s'appelle maintenant `MCPServer` (`from mcp.server.mcpserver import MCPServer`). Un refus prévu passe par `Refus` → `ToolError`, sinon le message est masqué.
 - **`mcp-droits` n'a aucun accès à la base.** `chercher_droits(situation)` reçoit la situation, que la boucle d'agent lit avec `mcp-dossier.lire_situation`.
 - **Le `session_id` est injecté par la boucle d'agent**, jamais choisi par le LLM.
+- **LLM : local d'abord, gratuit.** L'équipe n'a pas de clé API payante. La phase 3 se fait avec **Ollama + `qwen3.5:4b`** en local (gratuit, rien ne sort de la machine). Le code passe par l'interface `LLM` et un backend « compatible OpenAI » : on pourra basculer plus tard vers une API gratuite plus forte (Groq, Gemini…) ou vers Claude, en changeant seulement `.env`. Voir §2bis.
 - **Contenu juridique à vérifier.** Les fonds de garantie demandent un jugement (`jugement_pension`). Aucun article de loi n'a été recopié de mémoire. Tout est marqué « à valider ».
 
 ---
@@ -83,9 +84,54 @@ python scripts/demo_mcp.py               # appelle chaque outil MCP
 - Serveurs MCP : http://127.0.0.1:8101/mcp (dossier), http://127.0.0.1:8102/mcp (droits)
 - Si le port 5433, 8000 ou 5173 est déjà pris, le changer dans `.env` (`SAWTI_*_PORT`).
 
-**Clé Anthropic (phases 3, 5, 7).** Chacun crée **sa propre clé** dans la Console (platform.claude.com, même organisation si possible), avec une **limite de dépenses**. On ne partage jamais une clé, et on ne la commite jamais.
-
 **Données fictives uniquement.** Tant que le LLM, l'ASR ou le TTS passent par le cloud, aucune vraie situation, aucun vrai numéro (loi 2004-63).
+
+---
+
+## 2bis. Le LLM : Ollama en local, et comment changer plus tard
+
+### Pourquoi un LLM ?
+
+Le moteur de règles et les outils MCP sont du code : ils répondent juste, mais ils ne savent pas *parler*. Le LLM comprend la darija, choisit la question suivante, fait confirmer, décide quel outil appeler et formule la réponse. Il ne décide jamais du droit : le moteur de règles décide, et le vérificateur bloque toute invention.
+
+### Installation (gratuite, sans compte)
+
+1. Installer Ollama : https://ollama.com/download
+2. Télécharger le modèle (≈ 3,3 Go) : `ollama pull qwen3.5:4b`
+3. Vérifier : `ollama list`, puis `curl http://localhost:11434/api/version`
+
+Une carte graphique NVIDIA accélère beaucoup, mais ce n'est pas obligatoire (plus lent sur CPU). Prévoir environ 8 Go de RAM libre.
+
+### Réglages dans `.env`
+
+```dotenv
+SAWTI_LLM_BACKEND=compatible              # compatible (Ollama, Groq, Gemini…) | claude (plus tard)
+SAWTI_LLM_URL=http://localhost:11434/v1   # Ollama local
+SAWTI_LLM_MODEL=qwen3.5:4b
+SAWTI_LLM_API_KEY=                        # vide pour Ollama
+```
+
+Depuis un conteneur Docker, Ollama sur la machine hôte se joint par `http://host.docker.internal:11434/v1`.
+
+### Limites connues du modèle local
+
+- **La darija est faible.** Un modèle de 4 milliards de paramètres glisse vers l'arabe standard ou le français. Le vérificateur bloquera plus souvent, et Sawti lira alors la fiche validée.
+- **Il est lent** sur une petite carte graphique, souvent au-delà des 2 à 3 s visées par tour.
+- **Ses appels d'outils sont moins fiables.**
+
+C'est suffisant pour **construire et tester** la boucle, le vérificateur et la sécurité. Pour la **démo devant le jury**, viser un modèle plus fort.
+
+### Passer plus tard à un modèle plus fort (seulement `.env` change)
+
+| Option | Coût | Remarque |
+|---|---|---|
+| Groq (modèles ouverts) | gratuit, sans carte (à vérifier sur leur site) | très rapide ; environ 1 000 requêtes/jour par modèle selon des sources tierces |
+| Google Gemini (AI Studio) | gratuit, sans carte (à vérifier) | le plus fort des gratuits ; quotas journaliers parfois très bas |
+| Claude (Anthropic) | payant à l'usage, carte ou crédits | meilleure darija ; à demander aux organisateurs du hackathon (crédits) |
+
+Attention : avec les offres gratuites, les données envoyées peuvent servir à entraîner les modèles du fournisseur. C'est acceptable **seulement** parce que tout est fictif. Une clé API se crée chacun pour soi, ne se partage pas et ne se commite jamais.
+
+Pour choisir, on mesure au lieu de deviner : la phase 5 rejoue 20 conversations-types et compare les modèles (droits trouvés, réponses bloquées, nombre de tours, latence).
 
 ---
 
@@ -118,13 +164,13 @@ Chaque lot peut démarrer **dès maintenant** grâce aux contrats de la section 
 
 | Lot | Contenu | Dossiers | Peut démarrer | Dépend de | Clé API ? | Responsable |
 |---|---|---|---|---|---|---|
-| **A** | **Boucle d'agent** (phase 3) : interface `LLM`, `ClaudeLLM`, boucle (≤ 2 outils par tour), prompt système, sortie structurée fr/darija, sous-agent juridique, CLI `python -m sawti.cli` | `api/sawti/agent/` (sauf `verifier.py`, `safety.py`), `api/sawti/cli.py` | maintenant | contrats B (§5.2, §5.3) | oui | |
+| **A** | **Boucle d'agent** (phase 3) : interface `LLM`, backend « compatible » (Ollama), boucle (≤ 2 outils par tour), prompt système, sortie structurée fr/darija, sous-agent juridique, CLI `python -m sawti.cli`. `ClaudeLLM` plus tard. | `api/sawti/agent/` (sauf `verifier.py`, `safety.py`), `api/sawti/cli.py` | **en cours** | contrats B (§5.2, §5.3) | non (Ollama) | |
 | **B** | **Vérificateur et sécurité** (phase 3) : `verifier.py` (4 contrôles du §3.8), `safety.py` (phrase d'urgence, « efface tout »), tests | `api/sawti/agent/verifier.py`, `api/sawti/agent/safety.py`, `tests/test_verifier.py`, `tests/test_safety.py` | maintenant | rien | non | |
 | **C** | **Voix** (phase 4, côté serveur) : `asr.py` (LinTO via Vosk), `vad.py` (Silero), `tts/` (edge, silma), clip d'attente, `scripts/download_models.sh`, `metrics.py` | `api/sawti/voice/`, `api/sawti/metrics.py`, `scripts/download_models.sh` | maintenant (testable sur fichiers WAV) | contrat §5.5 | non | |
 | **D** | **Front** (phases 4 et 6) : `Phone.tsx` (micro, raccrocher, touches 1/2/3/0), `AgentPanel.tsx`, `Dashboard.tsx` | `web/` | maintenant, sur un faux serveur WebSocket | contrats §5.4, §5.6 | non | |
 | **E** | **Statistiques** (phase 6, côté serveur) : événements anonymes, agrégats quotidiens, masquage des cases < 5, `GET /api/stats/agregats`, `scripts/seed_demo.py` | `api/sawti/stats/`, `scripts/seed_demo.py` | maintenant (schéma `stats` déjà créé) | contrat §5.6 | non | |
 | **F** | **Contenu et évaluations** (phases 1 et 5) : 20 conversations-types en darija avec droits attendus, relecture de la darija des fiches et du glossaire, extension aux 13 droits | `content/`, `evals/conversations/` | maintenant, **sans coder** | rien | non | |
-| **G** | **Recherche et documents** (phase 7) : `mcp-recherche` (liste blanche), `mcp-documents` (vision sur courriers fictifs), file « questions sans fiche » | `mcp_servers/recherche/`, `mcp_servers/documents/` | maintenant (même modèle que `mcp_servers/droits/`) | rien | oui | |
+| **G** | **Recherche et documents** (phase 7) : `mcp-recherche` (liste blanche), `mcp-documents` (vision sur courriers fictifs), file « questions sans fiche » | `mcp_servers/recherche/`, `mcp_servers/documents/` | maintenant (même modèle que `mcp_servers/droits/`) | rien | non (Ollama : `qwen3.5:4b` sait lire les images) ; clé gratuite pour plus de qualité | |
 | **H** | **Conformité** (phase 8) : consentement oral horodaté, purge à 24 h, rôles et rôle SQL `stats` sans accès à `dossier`, journal des accès, dossier INPDP | `api/sawti/dossier/` (nouveaux fichiers), `docs/conformite/` | maintenant (docs), code après les lots A et E | A, E | non | |
 
 **Ensuite**, une fois le lot A fini : **intégration voix** (`WS /ws/call`, lots A + C + D), `run_evals.py` (lots A + F), agent « démarches » (phase 9).
@@ -213,7 +259,8 @@ Le choix entre `edge`, `silma` et `azure` se fait par `SAWTI_TTS_BACKEND`, sans 
 - Quel juriste ou quelle association relit les fiches et fournit les articles officiels ? (lot F)
 - Qui relit la darija ? Il faut des locutrices de plusieurs régions. (lot F)
 - Licence exacte de silma-tts-derja, à vérifier sur Hugging Face. (lot C)
-- Modèle de l'orchestrateur, Opus ou Haiku : décision sur des chiffres en phase 4. (lots A et C)
+- Quel modèle pour la démo : `qwen3.5:4b` local, une API gratuite (Groq, Gemini) ou Claude avec des crédits du hackathon ? Décision sur les chiffres de la phase 5. (lots A et F)
+- Peut-on obtenir des crédits API (Anthropic ou autre) auprès des organisateurs du hackathon ? (tous)
 - Le numéro 1899 et son libellé sont à confirmer avec le ministère. (lot H)
 
 ---

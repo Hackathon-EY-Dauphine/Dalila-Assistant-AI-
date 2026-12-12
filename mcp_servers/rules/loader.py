@@ -17,6 +17,7 @@ from pydantic import ValidationError
 from mcp_servers.rules.models import (
     Bureau,
     CleSituation,
+    ConfigSecurite,
     ConfigUrgence,
     Fiche,
     MotFrancais,
@@ -46,6 +47,7 @@ class Catalogue:
     sites: tuple[SiteOfficiel, ...]
     bureaux: tuple[Bureau, ...]
     urgence: ConfigUrgence
+    securite: ConfigSecurite
     textes_de_loi: tuple[TexteDeLoi, ...]
 
     @property
@@ -151,6 +153,7 @@ def charger_catalogue(dossier: Path | None = None) -> Catalogue:
         erreurs.append("bureaux : identifiants en double")
 
     urgence = ConfigUrgence(**_lire(racine / "urgence.yaml"))
+    securite = ConfigSecurite(**_lire(racine / "securite.yaml"))
 
     textes: list[TexteDeLoi] = []
     dossier_articles = racine / "articles"
@@ -177,5 +180,6 @@ def charger_catalogue(dossier: Path | None = None) -> Catalogue:
         sites=sites,
         bureaux=tuple(bureaux),
         urgence=urgence,
+        securite=securite,
         textes_de_loi=tuple(textes),
     )

@@ -237,6 +237,8 @@ class TermeGlossaire(_Strict):
     fr: str
     darija: str
     a_eviter: tuple[str, ...] = ()
+    # Terme technique : si reponse_fr le cite, reponse_darija doit utiliser ce mot-là.
+    obligatoire: bool = False
 
 
 class MotFrancais(_Strict):
@@ -254,6 +256,22 @@ class SiteOfficiel(_Strict):
     domaine: str = Field(pattern=r"^[a-z0-9.-]+\.[a-z]{2,}$")
     nom: str
     a_verifier: bool = False
+
+
+class ExpressionsFrDarija(_Strict):
+    fr: tuple[str, ...]
+    darija: tuple[str, ...]
+
+
+class ReponsesFixes(_Strict):
+    urgence: Texte
+    effacement: Texte
+    repli: Texte
+
+
+class ConfigSecurite(_Strict):
+    expressions_effacer: ExpressionsFrDarija
+    reponses: ReponsesFixes
 
 
 class ConfigUrgence(_Strict):

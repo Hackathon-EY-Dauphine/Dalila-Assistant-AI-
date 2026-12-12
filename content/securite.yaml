@@ -1,0 +1,33 @@
+# Contrôle de sécurité, appliqué par le code AVANT tout appel au LLM.
+# Comparaison sur mots entiers, après normalisation (voir mcp_servers/rules/texte.py).
+# À valider par l'équipe et par des locutrices de plusieurs régions.
+
+# « Efface tout » : suppression immédiate du dossier.
+expressions_effacer:
+  fr:
+    - efface tout
+    - supprime tout
+    - efface mes données
+    - supprime mes données
+    - efface mon dossier
+  darija:
+    - امسح كل شي
+    - امسحلي كل شي
+    - فسخ كل شي
+    - فسخلي كل شي
+    - نحي كل شي
+    - امحي كل شي
+
+# Réponses fixes, dites sans passer par le LLM.
+reponses:
+  # Urgence : transfert SANS changer le ton (quelqu'un peut écouter à côté).
+  urgence:
+    fr: D'accord, un instant.
+    darija: باهي، لحظة برك.
+  effacement:
+    fr: C'est fait, tout est effacé. Au revoir.
+    darija: تفسخ كل شي. بالسلامة.
+  # Repli quand le vérificateur refuse deux fois et qu'aucune fiche n'est disponible.
+  repli:
+    fr: Pardon, je n'ai pas bien compris. Tu peux le redire autrement ?
+    darija: سامحني، ما فهمتكش مليح. تنجم تعاودها بطريقة أخرى؟
