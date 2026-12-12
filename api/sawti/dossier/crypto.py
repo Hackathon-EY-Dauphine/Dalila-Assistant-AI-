@@ -5,7 +5,7 @@
   ne se déchiffre plus.
 - Numéro de téléphone : seule son empreinte HMAC-SHA256 est stockée.
 - Code à 4 chiffres : scrypt + sel + poivre (le secret HMAC). 10 000 codes possibles :
-  le hachage ne suffit pas seul, il faudra limiter les essais (phase 8).
+  le hachage ne suffit pas seul, les essais sont limités (DossierService.lire_dossier).
 """
 
 from __future__ import annotations

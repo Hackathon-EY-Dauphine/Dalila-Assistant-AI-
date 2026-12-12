@@ -2,6 +2,9 @@
 
 Les valeurs sensibles sont chiffrées avant d'entrer en base. Le ``session_id`` est fourni
 par la boucle d'agent, jamais choisi par le LLM.
+
+Hors outils MCP (appelé par le code de l'API, jamais par le LLM) : ouverture de session,
+consentement, code à 4 chiffres, lecture du dossier par l'utilisatrice (journalisée).
 """
 
 from __future__ import annotations
@@ -18,8 +21,10 @@ from sqlalchemy.orm import Session, sessionmaker
 from mcp_servers.common import Refus
 from mcp_servers.rules import Catalogue
 from mcp_servers.rules.models import Valeur
-from sawti.dossier.crypto import Chiffreur, hmac_telephone
+from sawti.dossier.crypto import Chiffreur, hacher_code, hmac_telephone, verifier_code
 from sawti.dossier.models import (
+    Consentement,
+    DroitTrouve,
     JournalAudit,
     Rappel,
     SessionAppel,
@@ -65,6 +70,47 @@ class DossierEfface(BaseModel):
     efface: bool
 
 
+class ConsentementLu(BaseModel):
+    version_texte: str
+    horodatage: dt.datetime
+
+
+class DroitLu(BaseModel):
+    droit_id: str
+    statut: str
+    regle_version: dt.date
+
+
+class RappelLu(BaseModel):
+    date: dt.date
+    motif: str
+    etat: str
+
+
+class DossierLu(BaseModel):
+    """Ce que l'utilisatrice voit de son dossier, après son code."""
+
+    situation: dict[str, bool | int | str]
+    droits: list[DroitLu]
+    rappels: list[RappelLu]
+    consentement: ConsentementLu | None
+
+
+class EntreeJournal(BaseModel):
+    action: str
+    role: str | None
+    cible: str | None
+    horodatage: dt.datetime
+
+
+class CodeRefuse(Exception):
+    """Numéro inconnu ou code faux : même réponse dans les deux cas."""
+
+
+class CodeBloque(Exception):
+    """Trop d'essais faux d'affilée : réessayer plus tard."""
+
+
 # ----------------------------------------------------------------------------- service
 
 
@@ -76,12 +122,17 @@ class DossierService:
         hmac_secret: str | None,
         catalogue: Catalogue,
         aujourd_hui: Callable[[], dt.date] = dt.date.today,
+        essais_code_max: int = 5,
+        blocage_code: dt.timedelta = dt.timedelta(minutes=15),
     ) -> None:
         self._sessions = sessions
         self._chiffreur = chiffreur
         self._hmac_secret = hmac_secret
         self._catalogue = catalogue
         self._aujourd_hui = aujourd_hui
+        self._essais_max = essais_code_max
+        self._blocage = blocage_code
+        self._leurre: str | None = None  # empreinte d'un code factice (temps constant)
 
     # -- hors outils (appelé par l'API au début d'un appel) --------------------------------
 
@@ -100,7 +151,117 @@ class DossierService:
             db.flush()
             return str(s.id)
 
+    def consentement_a_jour(self, session_id: str, version: str) -> bool:
+        """A-t-elle déjà accepté CETTE version du texte de consentement ?"""
+        with self._sessions() as db:
+            uid = self._session(db, session_id).utilisatrice_id
+            trouve = db.scalar(
+                select(Consentement.id).where(
+                    Consentement.utilisatrice_id == uid, Consentement.version_texte == version
+                )
+            )
+            return trouve is not None
+
+    def enregistrer_consentement(self, session_id: str, version: str) -> ConsentementLu:
+        """Oui oral, horodaté avec la version du texte lu. Aucun audio n'est gardé."""
+        with self._sessions.begin() as db:
+            uid = self._session(db, session_id).utilisatrice_id
+            c = Consentement(utilisatrice_id=uid, version_texte=version, audio_ref=None)
+            db.add(c)
+            db.flush()
+            return ConsentementLu(version_texte=c.version_texte, horodatage=c.horodatage)
+
+    def definir_code(self, session_id: str, code: str) -> None:
+        """Code à 4 chiffres choisi par l'utilisatrice (haché, jamais gardé en clair)."""
+        empreinte = hacher_code(code, self._hmac_secret)  # ValueError si pas 4 chiffres
+        with self._sessions.begin() as db:
+            u = db.get(Utilisatrice, self._session(db, session_id).utilisatrice_id)
+            if u is None:
+                raise Refus("session inconnue")
+            u.code_hash, u.essais_code, u.bloque_jusqua = empreinte, 0, None
+
+    def lire_dossier(self, telephone: str, code: str, role: str = "utilisatrice") -> DossierLu:
+        """Son dossier, en clair, après son code. Chaque lecture et chaque échec est journalisé.
+
+        Après ``essais_code_max`` codes faux d'affilée, le dossier est bloqué ``blocage_code``.
+        """
+        maintenant = dt.datetime.now(dt.UTC)
+        try:
+            empreinte = hmac_telephone(telephone, self._hmac_secret)
+        except ValueError:
+            raise CodeRefuse from None
+        with self._sessions.begin() as db:
+            u = db.scalar(select(Utilisatrice).where(Utilisatrice.hmac_telephone == empreinte))
+            if u is None or u.code_hash is None:
+                # Même travail qu'un vrai essai : la réponse ne trahit pas un numéro inconnu.
+                verifier_code(code, self._empreinte_leurre(), self._hmac_secret)
+                raise CodeRefuse
+            if u.bloque_jusqua is not None and u.bloque_jusqua > maintenant:
+                raise CodeBloque
+            if verifier_code(code, u.code_hash, self._hmac_secret):
+                u.essais_code, u.bloque_jusqua = 0, None
+                u.derniere_activite = maintenant
+                db.add(JournalAudit(action="lecture_dossier", role=role, cible=str(u.id)))
+                return self._dossier(db, u.id)
+            u.essais_code += 1
+            if u.essais_code >= self._essais_max:
+                u.essais_code, u.bloque_jusqua = 0, maintenant + self._blocage
+            db.add(JournalAudit(action="echec_code", role=role, cible=str(u.id)))
+        raise CodeRefuse  # après le commit : l'essai faux reste compté
+
+    def journal(self, limite: int = 200) -> list[EntreeJournal]:
+        with self._sessions() as db:
+            lignes = db.scalars(
+                select(JournalAudit).order_by(JournalAudit.horodatage.desc()).limit(limite)
+            )
+            return [
+                EntreeJournal(action=j.action, role=j.role, cible=j.cible, horodatage=j.horodatage)
+                for j in lignes
+            ]
+
     # -- aides ------------------------------------------------------------------------
+
+    def _empreinte_leurre(self) -> str:
+        if self._leurre is None:
+            self._leurre = hacher_code("0000", self._hmac_secret)
+        return self._leurre
+
+    def _dossier(self, db: Session, uid: uuid.UUID) -> DossierLu:
+        situation = {
+            ligne.cle: self._chiffreur.dechiffrer(
+                ligne.valeur_chiffre, self._contexte(uid, f"situation:{ligne.cle}")
+            )
+            for ligne in db.scalars(select(Situation).where(Situation.utilisatrice_id == uid))
+            if ligne.confirmee
+        }
+        droits = [
+            DroitLu(droit_id=d.droit_id, statut=d.statut, regle_version=d.regle_version)
+            for d in db.scalars(select(DroitTrouve).where(DroitTrouve.utilisatrice_id == uid))
+        ]
+        rappels = [
+            RappelLu(
+                date=r.a_faire_le,
+                motif=self._chiffreur.dechiffrer(
+                    r.motif_chiffre, self._contexte(uid, f"rappel:{r.id}")
+                ),
+                etat=r.etat,
+            )
+            for r in db.scalars(
+                select(Rappel).where(Rappel.utilisatrice_id == uid).order_by(Rappel.a_faire_le)
+            )
+        ]
+        c = db.scalar(
+            select(Consentement)
+            .where(Consentement.utilisatrice_id == uid)
+            .order_by(Consentement.horodatage.desc())
+            .limit(1)
+        )
+        consentement = (
+            ConsentementLu(version_texte=c.version_texte, horodatage=c.horodatage) if c else None
+        )
+        return DossierLu(
+            situation=situation, droits=droits, rappels=rappels, consentement=consentement
+        )
 
     @staticmethod
     def _session(db: Session, session_id: str) -> SessionAppel:
@@ -210,5 +371,6 @@ class DossierService:
         with self._sessions.begin() as db:
             uid = self._session(db, session_id).utilisatrice_id
             db.execute(delete(Utilisatrice).where(Utilisatrice.id == uid))  # cascade en base
-            db.add(JournalAudit(action="effacement_dossier"))
+            # Trace sans cible : rien ne dit QUI a été effacé.
+            db.add(JournalAudit(action="effacement_dossier", role="utilisatrice"))
         return DossierEfface(efface=True)

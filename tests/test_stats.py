@@ -14,6 +14,7 @@ from sqlalchemy import inspect
 from sqlalchemy.orm import Session, sessionmaker
 
 from mcp_servers.rules import Catalogue
+from sawti.config import Settings
 from sawti.dossier.models import Evenement
 from sawti.main import app
 from sawti.stats.agregats import PeriodeInvalide, agreger, masquer_groupe, verifier_periode
@@ -26,7 +27,7 @@ from sawti.stats.evenements import (
     charger_config_stats,
 )
 from sawti.stats.routes import sessions_stats
-from tests.conftest import AUJOURD_HUI
+from tests.conftest import AUJOURD_HUI, entete
 
 
 @pytest.fixture(scope="module")
@@ -189,13 +190,15 @@ def test_donnees_de_demo(config: ConfigStats, catalogue: Catalogue) -> None:
             assert (e.gouvernorat, e.tranche_age) == (None, None)
 
 
-def test_route_periode_invalide(config: ConfigStats) -> None:
+def test_route_periode_invalide(config: ConfigStats, roles: Settings) -> None:
     app.dependency_overrides[sessions_stats] = lambda: None
     try:
-        r = TestClient(app).get("/api/stats/agregats?du=2026-12-10&au=2026-12-01")
+        r = TestClient(app).get(
+            "/api/stats/agregats?du=2026-12-10&au=2026-12-01", headers=entete("ministere")
+        )
         assert r.status_code == 422
     finally:
-        app.dependency_overrides.clear()
+        app.dependency_overrides.pop(sessions_stats, None)
 
 
 # ----------------------------------------------------------------------------- avec base
@@ -264,13 +267,16 @@ def test_agregats_masques(sessions: sessionmaker[Session], config: ConfigStats) 
         assert all(c.nombre is None or c.nombre >= config.seuil_masquage for c in groupe)
 
 
-def test_route_agregats(sessions: sessionmaker[Session]) -> None:
+def test_route_agregats(sessions: sessionmaker[Session], roles: Settings) -> None:
     _remplir(sessions, [(AUJOURD_HUI, EvenementAnonyme("appel"))] * 7)
     app.dependency_overrides[sessions_stats] = lambda: sessions
     try:
-        r = TestClient(app).get(f"/api/stats/agregats?du={AUJOURD_HUI}&au={AUJOURD_HUI}")
+        r = TestClient(app).get(
+            f"/api/stats/agregats?du={AUJOURD_HUI}&au={AUJOURD_HUI}",
+            headers=entete("ministere"),
+        )
     finally:
-        app.dependency_overrides.clear()
+        app.dependency_overrides.pop(sessions_stats, None)
     assert r.status_code == 200
     corps = r.json()
     assert corps["seuil_masquage"] == 5
@@ -336,16 +342,17 @@ def test_collecteur_questions_sans_fiche(config: ConfigStats) -> None:
     assert c.questions_sans_fiche(traces) == []  # une fois par appel
 
 
-def test_questions_sans_fiche_route(sessions: sessionmaker[Session]) -> None:
+def test_questions_sans_fiche_route(sessions: sessionmaker[Session], roles: Settings) -> None:
     ecrivain = EcrivainStats(sessions, aujourd_hui=lambda: AUJOURD_HUI)
     assert ecrivain.ecrire_questions(["logement social", "logement social", "permis"]) == 3
     app.dependency_overrides[sessions_stats] = lambda: sessions
     try:
         r = TestClient(app).get(
-            f"/api/stats/questions-sans-fiche?du={AUJOURD_HUI}&au={AUJOURD_HUI}"
+            f"/api/stats/questions-sans-fiche?du={AUJOURD_HUI}&au={AUJOURD_HUI}",
+            headers=entete("juriste"),
         )
     finally:
-        app.dependency_overrides.clear()
+        app.dependency_overrides.pop(sessions_stats, None)
     assert r.status_code == 200
     assert r.json()["questions"] == [
         {"question_fr": "logement social", "nombre": 2, "dernier_jour": AUJOURD_HUI.isoformat()},

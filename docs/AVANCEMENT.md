@@ -17,11 +17,11 @@
 | 5 | Évaluations : 20 conversations-types et `run_evals.py` | ✅ fait (branche `phase-5/evaluations`) : audit = 0 affirmation non sourcée, sécurité 100 %, droits trouvés 60 % avec `qwen3.5:4b` (il oublie de noter une information sur quatre). Le vérificateur lit maintenant les nombres en lettres. Résultats dans le README |
 | 6 | Panneau agent et écran ministère, schéma `stats` | ✅ fait (branche `phase-6/panneau-stats`) |
 | 7 | `mcp-recherche` (sites officiels) et `mcp-documents` (OCR de courriers) | ✅ fait (branche `phase-7/documents-recherche`) : index local des sites de la liste blanche (3 sites sur 7 joignables le 13/12/2026), réponse prudente contrôlée par le vérificateur, photo d'un courrier lue par un modèle de vision (type et dates seulement), file « questions sans fiche » |
-| 8 | Sécurité et conformité : consentement, purge 24 h, rôles, dossier INPDP | ⏳ à faire |
+| 8 | Sécurité et conformité : consentement, purge 24 h, rôles, dossier INPDP | ✅ fait (branche `phase-8/securite-conformite`) : consentement oral demandé par le code avant l'agent, rôles par jeton + rôle SQL `sawti_stats_lecture`, `GET /api/me/dossier` (numéro + code, blocage après 5 essais), journal des accès, purge horaire, « efface tout » qui efface aussi les photos. Dossier : [CONFORMITE_INPDP.md](CONFORMITE_INPDP.md) (écarts restants au §7) |
 | 9 | Agent « démarches » après l'appel | ⏳ à faire, après la phase 3 |
 | 10 | Vers le pilote : LLM local, voix sous licence, téléphonie | plus tard |
 
-Aujourd'hui : 64 tests verts, ruff et mypy stricts sans erreur, `docker compose up` lance la base, les migrations, l'API, les deux serveurs MCP et le front.
+Aujourd'hui : 234 tests verts (phase 8), ruff et mypy stricts sans erreur, `docker compose up` lance la base, les migrations, l'API, les deux serveurs MCP et le front.
 
 ### Ce qui existe déjà dans le code
 
@@ -171,7 +171,7 @@ Chaque lot peut démarrer **dès maintenant** grâce aux contrats de la section 
 | **E** | **Statistiques** (phase 6, côté serveur) : événements anonymes, agrégats quotidiens, masquage des cases < 5, `GET /api/stats/agregats`, `scripts/seed_demo.py` | `api/sawti/stats/`, `scripts/seed_demo.py` | ✅ fait (phase 6) | contrat §5.6 | non | |
 | **F** | **Contenu et évaluations** (phases 1 et 5) : 20 conversations-types en darija avec droits attendus, relecture de la darija des fiches et du glossaire, extension aux 13 droits | `content/`, `evals/conversations/` | maintenant, **sans coder** | rien | non | |
 | **G** | **Recherche et documents** (phase 7) : `mcp-recherche` (liste blanche), `mcp-documents` (vision sur courriers fictifs), file « questions sans fiche » | `mcp_servers/recherche/`, `mcp_servers/documents/`, `api/sawti/documents.py` | ✅ fait (phase 7) | §5.7 | non (Ollama : `qwen3.5:4b` sait lire les images) ; Groq `qwen/qwen3.8-27b` testé | |
-| **H** | **Conformité** (phase 8) : consentement oral horodaté, purge à 24 h, rôles et rôle SQL `stats` sans accès à `dossier`, journal des accès, dossier INPDP | `api/sawti/dossier/` (nouveaux fichiers), `docs/conformite/` | maintenant (docs), code après les lots A et E | A, E | non | |
+| **H** | **Conformité** (phase 8) : consentement oral horodaté, purge à 24 h, rôles et rôle SQL `stats` sans accès à `dossier`, journal des accès, dossier INPDP | `api/sawti/dossier/`, `api/sawti/acces.py`, `docs/CONFORMITE_INPDP.md` | ✅ fait (phase 8) | A, E | non | |
 
 **Ensuite**, une fois le lot A fini : **intégration voix** (`WS /ws/call`, lots A + C + D), `run_evals.py` (lots A + F), agent « démarches » (phase 9).
 
@@ -255,6 +255,8 @@ Du serveur vers le navigateur : trames **binaires** contenant l'audio de Sawti (
 {"type": "etat", "valeur": "ecoute" }        // ecoute | reflechit | parle | fin
 ```
 
+Phase 8 : tant qu'elle n'a pas accepté la version courante de `content/consentement.yaml`, le serveur envoie au décroché le texte de consentement (un message `reponse`, `compris_fr` = `"(consentement)"`) au lieu de l'accueil. Ses réponses sont comprises par le code (oui/non, touches 1/2), sans LLM ; l'urgence et « efface tout » restent détectés avant. Une photo envoyée avant le consentement est effacée tout de suite.
+
 ### 5.5 Voix (lot C)
 
 ```python
@@ -287,9 +289,9 @@ Le choix entre `edge`, `silma` et `azure` se fait par `SAWTI_TTS_BACKEND`, sans 
  "par_tranche_age": [{"tranche_age": "30_44", "type": "droit_eligible", "nombre": 346}]}
 ```
 
-Toute case inférieure à 5 vaut `null` (« masqué »). Masquage secondaire : si une seule case d'un groupe est masquée, la plus petite autre l'est aussi (sinon on la retrouve par soustraction du total). Pas encore de rôle « ministère » sur cette route : phase 8 (lot H).
+Toute case inférieure à 5 vaut `null` (« masqué »). Masquage secondaire : si une seule case d'un groupe est masquée, la plus petite autre l'est aussi (sinon on la retrouve par soustraction du total). Rôles `ministere` ou `admin` (en-tête `Authorization: Bearer …`, phase 8) ; lecture sous le rôle SQL `sawti_stats_lecture`, sans droit sur `dossier`.
 
-`GET /api/stats/questions-sans-fiche?du=…&au=…` (phase 7) : `{"du", "au", "questions": [{"question_fr", "nombre", "dernier_jour"}]}`, les questions que l'agent a cherchées sur les sites officiels (reformulées en français, acceptées par `mcp-recherche`, donc sans numéro ni e-mail). File des juristes, affichée sous l'écran ministère.
+`GET /api/stats/questions-sans-fiche?du=…&au=…` (phase 7) : `{"du", "au", "questions": [{"question_fr", "nombre", "dernier_jour"}]}`, les questions que l'agent a cherchées sur les sites officiels (reformulées en français, acceptées par `mcp-recherche`, donc sans numéro ni e-mail). File des juristes, affichée sous l'écran ministère. Rôles `juriste` ou `admin`.
 
 ### 5.7 Recherche et documents (lot G)
 
@@ -298,6 +300,15 @@ Toute case inférieure à 5 vaut `null` (« masqué »). Masquage secondaire : s
 - `chercher_sources_officielles(question)` → `{"statut": "trouve" | "rien", "sources": [{"titre", "url", "nom_site", "extrait"}], "source_non_validee", "avertissement": {"fr", "darija"}, "index_du"}`. Refus si la question contient un numéro (8 chiffres ou plus), un e-mail ou +216. Aucune requête réseau à la question : index local `data/index_sources.json` construit par `py -3.12 scripts/indexer_sources.py` (domaines de `content/sites_officiels.yaml` seulement, robots.txt respecté).
 - `POST /api/documents` (corps = l'image brute, PNG ou JPEG, 8 Mo au plus) → `201 {"image_id"}` ; `413` trop lourde ; `415` autre format. Les métadonnées (EXIF, GPS, textes PNG) sont retirées avant stockage, les photos sont effacées après `SAWTI_DOCUMENTS_RETENTION_H` heures.
 - `analyser_document(image_id)` (l'identifiant est injecté par le code, jamais choisi par le LLM ; l'outil n'est proposé au LLM qu'après l'envoi d'une photo) → `{"lisible", "type_document" (id de content/documents/types.yaml ou "inconnu"), "nom_fr", "nom_darija", "explication": {"fr", "darija"}, "dates": [{"date", "role", "jours_restants"}], "urgent", "raison_urgence", "droits_lies": [...], "avertissement"}`. Le modèle de vision ne renvoie que le type (liste fermée) et les dates ; l'explication vient du contenu, l'urgence est calculée par le code, aucun nom ni texte libre ne sort de l'outil.
+
+### 5.8 Accès au dossier et rôles (lot H)
+
+✅ écrit en phase 8 (`api/sawti/acces.py`, `api/sawti/dossier/routes.py`, migration `0002`).
+
+- Personnel : `Authorization: Bearer <jeton>`, un jeton par rôle dans `.env` (`SAWTI_JETON_RELAIS`, `_JURISTE`, `_MINISTERE`, `_ADMIN`). Jeton absent ou faux : `401` ; rôle non autorisé : `403` ; rôle sans jeton configuré : fermé.
+- `GET /api/me/dossier`, en-têtes `X-Telephone` et `X-Code` (jamais dans l'URL) → `{"situation": {...}, "droits": [{"droit_id", "statut", "regle_version"}], "rappels": [{"date", "motif", "etat"}], "consentement": {"version_texte", "horodatage"} | null}`. `401` numéro inconnu ou code faux (même réponse), `429` après `SAWTI_CODE_ESSAIS_MAX` essais faux (blocage `SAWTI_CODE_BLOCAGE_MIN` minutes). Aucun jeton du personnel n'ouvre un dossier.
+- `GET /api/admin/journal?limite=200` (admin) → `[{"action", "role", "cible", "horodatage"}]`. Actions : `lecture_dossier`, `echec_code` (cible = id du dossier), `effacement_dossier` (sans cible), `purge_textes_asr`. Aucun contenu.
+- Code à 4 chiffres : pas encore d'inscription à la voix ; en démo, `/code 1234` dans la CLI.
 
 ---
 
@@ -309,6 +320,7 @@ Toute case inférieure à 5 vaut `null` (« masqué »). Masquage secondaire : s
 - Quel modèle pour la démo : `qwen3.5:4b` local, une API gratuite (Groq, Gemini) ou Claude avec des crédits du hackathon ? Décision sur les chiffres de la phase 5. (lots A et F)
 - Peut-on obtenir des crédits API (Anthropic ou autre) auprès des organisateurs du hackathon ? (tous)
 - Le numéro 1899 et son libellé sont à confirmer avec le ministère. (lot H)
+- Durées de conservation du journal des accès, des questions sans fiche, et délai d'inactivité avant suppression d'un dossier : à fixer avec l'INPDP (lot H, voir CONFORMITE_INPDP.md §7).
 
 ---
 

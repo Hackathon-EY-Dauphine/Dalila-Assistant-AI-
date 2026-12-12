@@ -18,6 +18,7 @@ from fastapi.testclient import TestClient
 from starlette.testclient import WebSocketTestSession
 
 from mcp_servers.rules import Catalogue
+from mcp_servers.rules.models import Texte
 from mcp_servers.rules.texte import contient_latin, trouver_expressions
 from sawti.metrics import Chrono
 from sawti.voice.appel import routeur
@@ -73,9 +74,13 @@ class FausseConversation:
     def __init__(self, delai: float = 0.0, termine: bool = False) -> None:
         self.delai, self.termine, self.recus = delai, termine, []
         self.documents: list[str] = []
+        self.texte_annonce: Texte | None = None
 
     def joindre_document(self, image_id: str) -> None:
         self.documents.append(image_id)
+
+    def annonce(self) -> Texte | None:
+        return self.texte_annonce
 
     async def repondre(self, texte: str) -> TourVocal:
         self.recus.append(texte)

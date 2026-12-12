@@ -60,6 +60,9 @@ class Utilisatrice(Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     hmac_telephone: Mapped[str] = mapped_column(String(64), unique=True)
     code_hash: Mapped[str | None] = mapped_column(String(200))
+    # Code à 4 chiffres : essais faux d'affilée, et blocage temporaire au-delà du maximum.
+    essais_code: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    bloque_jusqua: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     cree_le: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_maintenant)
     derniere_activite: Mapped[dt.datetime] = mapped_column(
         DateTime(timezone=True), default=_maintenant
@@ -161,13 +164,20 @@ class Transfert(Base):
 
 
 class JournalAudit(Base):
-    """Trace sans contenu ni identité (ex. « un dossier a été effacé tel jour »)."""
+    """Journal des accès, sans contenu.
+
+    ``role`` : qui a agi (utilisatrice, relais, juriste, ministere, admin, systeme).
+    ``cible`` : id du dossier lu, pour une lecture ; vide pour un effacement (il ne reste
+    alors aucune trace de qui a été effacé). Pas de clé étrangère : la trace survit au dossier.
+    """
 
     __tablename__ = "journal_audit"
     __table_args__ = {"schema": "dossier"}  # noqa: RUF012
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     action: Mapped[str] = mapped_column(String(50))
+    role: Mapped[str | None] = mapped_column(String(20))
+    cible: Mapped[str | None] = mapped_column(String(36))
     horodatage: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_maintenant)
 
 

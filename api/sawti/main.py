@@ -13,8 +13,28 @@ from sqlalchemy import create_engine, text
 from sawti import __version__
 from sawti.config import Settings, get_settings
 from sawti.documents import routeur as routeur_documents
+from sawti.dossier.routes import routeur as routeur_dossier
 from sawti.stats.routes import routeur as routeur_stats
 from sawti.voice.appel import routeur as routeur_appel
+
+PURGE_TOUTES_LES_S = 3600
+
+
+async def purge_periodique(settings: Settings) -> None:
+    """Purge des textes ASR et des photos au-delà de leur durée de conservation."""
+    from sawti.dossier.db import fabrique_sessions
+    from sawti.dossier.purge import purger
+
+    log = logging.getLogger("sawti.purge")
+    sessions = fabrique_sessions(settings.database_url) if settings.database_url else None
+    while True:
+        try:
+            r = await asyncio.to_thread(purger, settings, sessions)
+            if r.textes_asr or r.photos:
+                log.info("purge : %d texte(s) ASR, %d photo(s)", r.textes_asr, r.photos)
+        except Exception:
+            log.exception("purge en échec, nouvel essai dans une heure")
+        await asyncio.sleep(PURGE_TOUTES_LES_S)
 
 
 @asynccontextmanager
@@ -23,15 +43,21 @@ async def demarrage(app: FastAPI) -> AsyncIterator[None]:
     from sawti.voice.services import demarrer_voix
 
     logging.basicConfig(level=logging.INFO)
-    async with AsyncExitStack() as pile:
-        app.state.voix = await demarrer_voix(get_settings(), pile)
-        yield
+    settings = get_settings()
+    purge = asyncio.create_task(purge_periodique(settings))
+    try:
+        async with AsyncExitStack() as pile:
+            app.state.voix = await demarrer_voix(settings, pile)
+            yield
+    finally:
+        purge.cancel()
 
 
 app = FastAPI(title="Sawti", version=__version__, lifespan=demarrage)
 app.include_router(routeur_appel)
 app.include_router(routeur_stats)
 app.include_router(routeur_documents)
+app.include_router(routeur_dossier)
 
 ComponentState = Literal["ok", "error", "not_configured", "not_loaded"]
 

@@ -101,6 +101,17 @@ class DepotDocuments:
                 return chemin.read_bytes(), mime
         raise Refus("document introuvable ou déjà effacé (les photos sont gardées 24 h)")
 
+    def supprimer(self, image_id: str) -> bool:
+        """« Efface tout » : la photo part tout de suite, sans attendre la purge."""
+        image_id = image_id_valide(image_id)
+        trouve = False
+        for ext in _EXT.values():
+            chemin = self.dossier / f"{image_id}.{ext}"
+            if chemin.is_file():
+                chemin.unlink(missing_ok=True)
+                trouve = True
+        return trouve
+
     def purger(self) -> int:
         if not self.dossier.is_dir():
             return 0

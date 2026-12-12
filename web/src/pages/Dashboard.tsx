@@ -1,5 +1,7 @@
 // Écran ministère : statistiques anonymes (GET /api/stats/agregats, contrat AVANCEMENT §5.6).
 // Jamais de dossier individuel ; toute case < seuil arrive « masquée » (null) depuis le serveur.
+// Accès par rôle (phase 8) : jeton ministère ou admin pour les agrégats, juriste ou admin pour la
+// file des questions sans fiche. Le jeton reste dans l'onglet (sessionStorage), jamais dans l'URL.
 import { useEffect, useMemo, useState } from "react";
 import Barres from "../components/Barres";
 
@@ -133,29 +135,57 @@ function SerieJours({ a }: { a: Agregats }) {
 
 type QuestionFrequente = { question_fr: string; nombre: number; dernier_jour: string };
 
+const CLE_JETON = "sawti_jeton";
+
+function messageAcces(statut: number): string {
+  if (statut === 401) return "jeton d'accès manquant ou invalide";
+  if (statut === 403) return "ce rôle n'a pas accès à ces statistiques";
+  return `erreur ${statut}`;
+}
+
 export default function Dashboard() {
   const [periode, setPeriode] = useState<(typeof PERIODES)[number]>(30);
   const [a, setA] = useState<Agregats | null>(null);
   const [questions, setQuestions] = useState<QuestionFrequente[] | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [jeton, setJeton] = useState(() => sessionStorage.getItem(CLE_JETON) ?? "");
+  const [saisie, setSaisie] = useState(jeton);
+  const [questionsRefusees, setQuestionsRefusees] = useState(false);
+
+  function valider(e: React.FormEvent) {
+    e.preventDefault();
+    sessionStorage.setItem(CLE_JETON, saisie.trim());
+    setJeton(saisie.trim());
+  }
 
   useEffect(() => {
+    setA(null);
+    setQuestions(null);
+    if (!jeton) {
+      setErreur("saisir un jeton d'accès");
+      return;
+    }
+    const entetes = { Authorization: `Bearer ${jeton}` };
     const au = new Date();
     const du = new Date();
     du.setDate(au.getDate() - (periode - 1));
     setErreur(null);
-    fetch(`/api/stats/agregats?du=${isoLocal(du)}&au=${isoLocal(au)}`)
+    fetch(`/api/stats/agregats?du=${isoLocal(du)}&au=${isoLocal(au)}`, { headers: entetes })
       .then(async (r) => {
+        if (r.status === 401 || r.status === 403) throw new Error(messageAcces(r.status));
         if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`);
         return r.json() as Promise<Agregats>;
       })
       .then(setA)
       .catch((e: unknown) => setErreur(String(e)));
-    fetch(`/api/stats/questions-sans-fiche?du=${isoLocal(du)}&au=${isoLocal(au)}`)
-      .then((r) => (r.ok ? (r.json() as Promise<{ questions: QuestionFrequente[] }>) : null))
+    fetch(`/api/stats/questions-sans-fiche?du=${isoLocal(du)}&au=${isoLocal(au)}`, { headers: entetes })
+      .then((r) => {
+        setQuestionsRefusees(r.status === 401 || r.status === 403);
+        return r.ok ? (r.json() as Promise<{ questions: QuestionFrequente[] }>) : null;
+      })
       .then((q) => setQuestions(q?.questions ?? null))
       .catch(() => setQuestions(null));
-  }, [periode]);
+  }, [periode, jeton]);
 
   const gouvernorats = useMemo(() => {
     if (!a) return [];
@@ -185,6 +215,19 @@ export default function Dashboard() {
 
       <div className="filtres">
         <h2>Écran ministère</h2>
+        <form className="jeton" onSubmit={valider}>
+          <label>
+            Jeton d'accès{" "}
+            <input
+              type="password"
+              autoComplete="off"
+              value={saisie}
+              onChange={(e) => setSaisie(e.target.value)}
+              placeholder="ministère, juriste ou admin"
+            />
+          </label>
+          <button type="submit">Valider</button>
+        </form>
         <div className="segmente" role="group" aria-label="Période">
           {PERIODES.map((p) => (
             <button key={p} className={p === periode ? "actif" : ""} onClick={() => setPeriode(p)}>
@@ -267,6 +310,9 @@ export default function Dashboard() {
             </table>
           </section>
 
+          {questionsRefusees && (
+            <p className="petit">Questions sans fiche : réservées aux rôles juriste et admin.</p>
+          )}
           {questions && (
             <section className="carte">
               <h3>Questions sans fiche (pour les juristes)</h3>

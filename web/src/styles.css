@@ -501,3 +501,17 @@ button.lien {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* Jeton d'accès de l'écran ministère (phase 8) */
+.jeton {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-size: 0.9rem;
+}
+.jeton input {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  min-width: 14rem;
+}

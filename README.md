@@ -47,6 +47,7 @@ cd web && npm install && npm run dev
 - [x] Phase 5 : les évaluations (20 conversations-types, `py -3.12 evals/run_evals.py`, voir [evals/README.md](evals/README.md))
 - [x] Phase 6 : panneau agent (à côté du téléphone) et écran ministère (http://localhost:5173/#ministere, données fictives : `py -3.12 scripts/seed_demo.py`)
 - [x] Phase 7 : recherche sur les sites officiels (index local : `py -3.12 scripts/indexer_sources.py`) et photo d'un courrier (bouton « Photo » du téléphone, ou `/photo CHEMIN` dans la CLI)
+- [x] Phase 8 : sécurité et conformité (consentement oral, rôles par jeton, `GET /api/me/dossier` par code, journal des accès, purge à 24 h) ; dossier INPDP dans [docs/CONFORMITE_INPDP.md](docs/CONFORMITE_INPDP.md)
 
 ## Résultats des évaluations
 

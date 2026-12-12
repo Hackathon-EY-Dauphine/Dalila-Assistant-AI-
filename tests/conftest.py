@@ -22,6 +22,34 @@ HMAC_TEST = "secret-hmac-de-test"
 AUJOURD_HUI = dt.date(2026, 12, 12)
 
 
+JETONS = {
+    "relais": "jeton-relais-test",
+    "juriste": "jeton-juriste-test",
+    "ministere": "jeton-ministere-test",
+    "admin": "jeton-admin-test",
+}
+
+
+def entete(role: str) -> dict[str, str]:
+    """En-tête d'un membre du personnel (jetons de test ci-dessus)."""
+    return {"Authorization": f"Bearer {JETONS[role]}"}
+
+
+@pytest.fixture
+def roles() -> Iterator[Settings]:
+    """L'API de test reconnaît les jetons de JETONS (aucune base configurée)."""
+    from sawti.config import get_settings
+    from sawti.main import app
+
+    settings = Settings(
+        _env_file=None,  # type: ignore[call-arg]
+        **{f"sawti_jeton_{r}": j for r, j in JETONS.items()},  # type: ignore[arg-type]
+    )
+    app.dependency_overrides[get_settings] = lambda: settings
+    yield settings
+    app.dependency_overrides.pop(get_settings, None)
+
+
 @pytest.fixture(scope="session")
 def catalogue() -> Catalogue:
     return charger_catalogue()

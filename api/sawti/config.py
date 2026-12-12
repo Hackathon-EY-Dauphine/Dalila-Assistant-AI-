@@ -69,7 +69,18 @@ class Settings(BaseSettings):
     sawti_vision_effort: str = "none"  # vide pour Groq
     sawti_vision_attente_max_s: float = 0.0
     sawti_wait_clip_after_ms: int = 1500
+    # Rien d'audio n'est écrit sur disque ; les textes ASR gardés en base sont vidés après N h.
     sawti_audio_retention_hours: int = 24
+
+    # Rôles (phase 8) : un jeton par rôle, envoyé en « Authorization: Bearer … ».
+    # Un rôle sans jeton défini est fermé. L'utilisatrice, elle, entre par son code à 4 chiffres.
+    sawti_jeton_relais: SecretStr | None = None
+    sawti_jeton_juriste: SecretStr | None = None
+    sawti_jeton_ministere: SecretStr | None = None
+    sawti_jeton_admin: SecretStr | None = None
+    # Code à 4 chiffres : blocage après N essais faux, pendant M minutes
+    sawti_code_essais_max: int = 5
+    sawti_code_blocage_min: int = 15
 
 
 @lru_cache

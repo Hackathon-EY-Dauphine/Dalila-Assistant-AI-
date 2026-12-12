@@ -84,6 +84,8 @@ def service_depuis_env() -> DossierService:
         ),
         hmac_secret=s.sawti_hmac_secret.get_secret_value() if s.sawti_hmac_secret else None,
         catalogue=charger_catalogue(),
+        essais_code_max=s.sawti_code_essais_max,
+        blocage_code=dt.timedelta(minutes=s.sawti_code_blocage_min),
     )
 
 

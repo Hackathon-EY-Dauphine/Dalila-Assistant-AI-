@@ -1,0 +1,42 @@
+# Consentement oral (point INPDP, loi 2004-63) : lu au premier appel, et de nouveau quand
+# la version change. La réponse est horodatée avec la version du texte lu.
+# À valider par un juriste et par des locutrices de plusieurs régions.
+
+version: "2026-12-v1"
+
+# Lu à la place de l'accueil tant qu'elle n'a pas accepté cette version.
+texte:
+  fr: >-
+    Bonjour, je suis Sawti. Avant de commencer : je garde ce que tu me racontes dans un
+    dossier protégé, seulement pour t'aider dans tes démarches. Ta voix n'est pas gardée.
+    Tu peux tout effacer quand tu veux en disant « efface tout ». Tu es d'accord ?
+    Dis oui, ou appuie sur 1. Sinon dis non, ou appuie sur 2.
+  darija: >-
+    عسلامة، أنا صوتي. قبل ما نبداو: اللي تحكيهولي نحفظو في ملف محمي، كان باش نعاونك.
+    صوتك ما يتحفظش. وقتلي تحب تنجم تفسخ كل شي كي تقول «امسح كل شي». موافقة؟
+    قول إيه، ولا انزل على واحد. وإلا قول لا، ولا انزل على زوز.
+
+# Réponses reconnues (mots entiers, après normalisation). « non » est testé en premier.
+accepte:
+  fr: [oui, d'accord, ok]
+  darija: [إيه, ايه, اي, نعم, موافقة, باهي, ماشي]
+refuse:
+  fr: [non, pas d'accord]
+  darija: [لا, لالا, مش موافقة, موش موافقة]
+touche_oui: "1"
+touche_non: "2"
+
+# Après un « oui ».
+merci:
+  fr: Merci. Je t'écoute, raconte-moi.
+  darija: يعيشك. نسمع فيك، احكيلي.
+
+# Après un « non » : rien n'est gardé, l'appel se termine.
+refus:
+  fr: D'accord, je ne garde rien. Au revoir.
+  darija: باهي، ما نحفظ شي. بالسلامة.
+
+# Réponse pas claire : on redemande.
+redemander:
+  fr: Je n'ai pas compris. Tu es d'accord ? Dis oui ou non, ou appuie sur 1 ou 2.
+  darija: ما فهمتكش. موافقة؟ قول إيه ولا لا، ولا انزل على واحد ولا زوز.

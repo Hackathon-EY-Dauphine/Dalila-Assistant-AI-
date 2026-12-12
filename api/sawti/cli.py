@@ -10,6 +10,9 @@ Options :
 
 Pendant la conversation : « /photo CHEMIN » envoie la photo d'un courrier (PNG ou JPEG),
 ex. /photo content/documents/exemples/jugement_fictif.png
+« /code 1234 » choisit le code à 4 chiffres du dossier (pour tester GET /api/me/dossier).
+
+Outil de test : la CLI ne lit pas le consentement oral (la passerelle voix, elle, le demande).
 """
 
 from __future__ import annotations
@@ -84,6 +87,13 @@ async def main() -> None:
                     break
                 if not texte:
                     continue
+            if texte.startswith("/code "):
+                try:
+                    agent.service_dossier.definir_code(etat.session_id, texte[6:].strip())
+                    print("  code enregistré (haché)")
+                except (ValueError, Refus) as e:
+                    print(f"  code refusé : {e}")
+                continue
             if texte.startswith("/photo "):
                 try:
                     image_id = depot_depuis_env().deposer(Path(texte[7:].strip()).read_bytes())

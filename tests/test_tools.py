@@ -264,7 +264,9 @@ async def test_effacer_dossier_cascade_et_audit_sans_contenu(
                 "WHERE table_schema = 'dossier' AND table_name = 'journal_audit'"
             )
         ).scalars()
-        assert set(colonnes) == {"id", "action", "horodatage"}
+        # Aucune colonne de contenu ; pour un effacement, ni cible ni identité.
+        assert set(colonnes) == {"id", "action", "role", "cible", "horodatage"}
+        assert (audit.role, audit.cible) == ("utilisatrice", None)
     assert dossier.lire_situation(autre).situation == {"statut_marital": "veuve"}
 
 

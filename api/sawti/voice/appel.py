@@ -85,7 +85,20 @@ class SessionAppel:
                 except Exception:
                     log.exception("ouverture de session impossible")
             await self.json(type="etat", valeur="parle")
-            self.parole = self._lancer(self._dire_fixe("accueil"))
+            annonce = self.conv.annonce() if self.conv is not None else None
+            if annonce is not None:  # consentement à demander : remplace l'accueil
+                await self.json(
+                    type="reponse",
+                    darija=annonce.darija,
+                    fr=annonce.fr,
+                    nature="question",
+                    compris_fr="(consentement)",
+                    alerte=None,
+                    repli=False,
+                )
+                self.parole = self._lancer(self._dire(annonce.darija))
+            else:
+                self.parole = self._lancer(self._dire_fixe("accueil"))
             recepteur = asyncio.create_task(self._recevoir())
             fin = asyncio.create_task(self.fini.wait())
             await asyncio.wait({recepteur, fin}, return_when=asyncio.FIRST_COMPLETED)

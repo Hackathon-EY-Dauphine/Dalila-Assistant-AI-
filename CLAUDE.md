@@ -70,7 +70,8 @@ py -3.12 -m sawti.cli --debug --script scripts/scenario_reference.txt
 py -3.12 evals/run_evals.py             # rejoue les 20 conversations-types (base + LLM lancés)
 py -3.12 scripts/seed_demo.py --effacer  # statistiques FICTIVES pour l'écran ministère
 py -3.12 scripts/indexer_sources.py      # index local des sites officiels (data/index_sources.json)
-# dans la CLI : /photo content/documents/exemples/jugement_fictif.png
+# dans la CLI : /photo content/documents/exemples/jugement_fictif.png   /code 1234
+py -3.12 -m sawti.dossier.purge          # purge à la main (l'API la lance toutes les heures)
 alembic -c api/alembic.ini revision --autogenerate -m "..."   # nouvelle migration
 ```
 
@@ -88,5 +89,10 @@ alembic -c api/alembic.ini revision --autogenerate -m "..."   # nouvelle migrati
 - `mcp-droits` n'a ni base ni secret : la situation lui est passée par la boucle d'agent.
 - `mcp-recherche` ne fait aucun appel réseau à la question (index local) ; `mcp-documents` ne renvoie
   que le type (liste fermée) et les dates lus par la vision, `image_id` est injecté comme `session_id`.
+- Rôles du personnel : jeton par rôle (`api/sawti/acces.py`) ; aucun n'ouvre un dossier (seul
+  numéro + code, `GET /api/me/dossier`). L'écran ministère lit sous le rôle SQL `sawti_stats_lecture`.
+  Toute nouvelle route HTTP doit être classée dans `tests/test_safety.py` (ROUTES_PERSONNEL ou ouvertes).
+- Consentement oral : géré par la passerelle voix (`voice/services.py`), sans LLM, après le
+  contrôle de sécurité ; la CLI ne le demande pas.
 - Les tests de base utilisent `sawti_test` (dérivée de `DATABASE_URL`) ; sans base ils sont
   ignorés en local, obligatoires en CI (`SAWTI_REQUIRE_DB=1`).
