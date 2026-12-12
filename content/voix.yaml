@@ -1,0 +1,24 @@
+# Phrases dites par la passerelle voix elle-même (pas par l'agent).
+# À valider par des locutrices de plusieurs régions.
+
+# Au décroché.
+accueil:
+  fr: Bonjour, je suis Sawti. Je t'écoute, raconte-moi.
+  darija: عسلامة، أنا صوتي. نسمع فيك، احكيلي.
+
+# Clip d'attente : part si l'agent n'a pas répondu après SAWTI_WAIT_CLIP_AFTER_MS.
+attente:
+  fr: Je regarde, un instant.
+  darija: نشوف، لحظة.
+
+# Quand l'agent ne peut pas répondre (LLM ou base injoignable).
+indisponible:
+  fr: Pardon, je ne peux pas répondre maintenant. Rappelle un peu plus tard.
+  darija: سامحني، ما نجمش نجاوبك توا. عاود كلّمني بعد شوية.
+
+# Touches du téléphone : ce que l'agent reçoit quand elle appuie (pas dit à voix haute).
+touches:
+  "1": "(elle a appuyé sur la touche 1 : oui)"
+  "2": "(elle a appuyé sur la touche 2 : non)"
+  "3": "(elle a appuyé sur la touche 3 : répète, je n'ai pas compris)"
+  "0": "(elle a appuyé sur la touche 0 : je veux parler à une personne)"

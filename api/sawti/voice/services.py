@@ -1,0 +1,175 @@
+"""Services de la passerelle voix, chargés une fois au démarrage de l'API.
+
+Chaque brique est facultative : sans modèle ASR, l'appel marche au clavier ; sans TTS,
+les réponses s'affichent sans voix ; sans agent (base ou LLM injoignable), Sawti dit
+qu'elle ne peut pas répondre. Rien ne fait tomber l'API.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from contextlib import AsyncExitStack
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Protocol
+
+import yaml
+from pydantic import BaseModel, ConfigDict
+
+from mcp_servers.rules.loader import dossier_content_par_defaut
+from mcp_servers.rules.models import Texte
+from sawti.config import Settings
+from sawti.voice.asr import ModeleASR
+from sawti.voice.tts import TTS
+from sawti.voice.vad import ModeleVAD
+
+log = logging.getLogger("sawti.voix")
+
+# ----------------------------------------------------------------------------- textes
+
+
+class TextesVoix(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    accueil: Texte
+    attente: Texte
+    indisponible: Texte
+    touches: dict[str, str]
+
+
+def charger_textes(dossier: Path | None = None) -> TextesVoix:
+    chemin = (dossier or dossier_content_par_defaut()) / "voix.yaml"
+    with chemin.open(encoding="utf-8") as f:
+        return TextesVoix(**yaml.safe_load(f))
+
+
+# ----------------------------------------------------------------------------- agent
+
+
+@dataclass
+class TourVocal:
+    """Ce qu'un tour d'agent renvoie à la passerelle voix."""
+
+    darija: str
+    fr: str
+    nature: str
+    compris_fr: str = ""
+    outils: list[dict[str, Any]] = field(default_factory=list)  # {nom, duree_ms, resume}
+    verdicts: list[dict[str, Any]] = field(default_factory=list)  # {accepte, motifs}
+    latences_ms: dict[str, float] = field(default_factory=dict)
+    termine: bool = False
+
+
+class Conversation(Protocol):
+    async def repondre(self, texte: str) -> TourVocal: ...
+
+
+class Repondeur(Protocol):
+    async def ouvrir(self, telephone: str, canal: str) -> Conversation: ...
+
+
+class _ConversationAgent:
+    def __init__(self, agent: Any, etat: Any, boite: Any) -> None:
+        self._agent, self._etat, self._boite = agent, etat, boite
+
+    async def repondre(self, texte: str) -> TourVocal:
+        res = await self._agent.orchestrateur.tour(self._etat, self._boite, texte)
+        r = res.reponse
+        return TourVocal(
+            darija=r.reponse_darija,
+            fr=r.reponse_fr,
+            nature=r.type,
+            compris_fr=r.compris_fr,
+            outils=[
+                {
+                    "nom": o.nom,
+                    "duree_ms": round(o.duree_ms),
+                    "resume": f"{o.arguments} -> {'erreur : ' + o.erreur if o.erreur else 'ok'}",
+                }
+                for o in res.outils
+            ],
+            verdicts=[v.model_dump() for v in res.verdicts],
+            latences_ms=dict(res.latences_ms),
+            termine=bool(self._etat.termine),
+        )
+
+
+class RepondeurAgent:
+    """Branche l'agent de la phase 3 (sawti.agent) sur l'appel vocal."""
+
+    def __init__(self, agent: Any) -> None:
+        self._agent = agent
+
+    async def ouvrir(self, telephone: str, canal: str) -> Conversation:
+        etat, boite = await self._agent.nouvelle_session(telephone, None, canal=canal)
+        return _ConversationAgent(self._agent, etat, boite)
+
+
+# ----------------------------------------------------------------------------- services
+
+
+@dataclass
+class ServicesVoix:
+    textes: TextesVoix
+    repondeur: Repondeur | None = None
+    vad: ModeleVAD | None = None
+    asr: ModeleASR | None = None
+    tts: TTS | None = None
+    attente_ms: int = 1500
+    silence_fin_ms: int = 600
+    _cache: dict[str, list[bytes]] = field(default_factory=dict)
+    _verrou: asyncio.Lock = field(default_factory=asyncio.Lock)
+
+    async def audio_fixe(self, cle: str) -> list[bytes]:
+        """Audio d'une phrase fixe (accueil, attente…), synthétisé une seule fois."""
+        if self.tts is None:
+            return []
+        async with self._verrou:
+            if cle not in self._cache:
+                texte: Texte = getattr(self.textes, cle)
+                self._cache[cle] = [a async for a in self.tts.parler(texte.darija)]
+            return self._cache[cle]
+
+
+async def demarrer_voix(settings: Settings, pile: AsyncExitStack) -> ServicesVoix:
+    """Charge ce qui est disponible ; journalise ce qui manque."""
+    sv = ServicesVoix(
+        textes=charger_textes(),
+        attente_ms=settings.sawti_wait_clip_after_ms,
+        silence_fin_ms=settings.sawti_vad_silence_ms,
+    )
+
+    vad_chemin = Path(settings.sawti_vad_model)
+    asr_dossier = Path(settings.linto_model_dir)
+    if vad_chemin.exists() and asr_dossier.is_dir():
+        from sawti.voice.asr import LintoVosk
+        from sawti.voice.vad import SileroVAD
+
+        try:
+            sv.vad = SileroVAD(vad_chemin)
+            sv.asr = await asyncio.to_thread(LintoVosk, asr_dossier)
+            log.info("ASR LinTO et VAD Silero chargés")
+        except Exception:
+            log.exception("échec du chargement ASR/VAD : appel au clavier seulement")
+            sv.vad = sv.asr = None
+    else:
+        log.warning("modèles vocaux absents (py -3.12 scripts/download_models.py)")
+
+    try:
+        from sawti.voice.tts import creer_tts
+
+        sv.tts = creer_tts(settings)
+    except Exception:
+        log.exception("TTS indisponible : réponses sans voix")
+
+    try:
+        from sawti.agent.session import ouvrir_agent
+
+        agent = await pile.enter_async_context(ouvrir_agent(settings))
+        sv.repondeur = RepondeurAgent(agent)
+        log.info("agent prêt (%s)", agent.llm.nom)
+    except Exception:
+        log.exception("agent indisponible (base, SAWTI_HMAC_SECRET ou LLM)")
+
+    return sv
