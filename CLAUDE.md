@@ -65,6 +65,8 @@ uvicorn sawti.main:app --reload --app-dir api   # API locale sur :8000
 cd web && npm install && npm run dev    # front sur :5173
 docker compose up --build               # tout (db, migrate, api, mcp-dossier, mcp-droits, web)
 py -3.12 scripts/demo_mcp.py            # appelle chaque outil MCP par HTTP
+py -3.12 -m sawti.cli --debug          # parler à Sawti au clavier (Ollama + base lancés)
+py -3.12 -m sawti.cli --debug --script scripts/scenario_reference.txt
 alembic -c api/alembic.ini revision --autogenerate -m "..."   # nouvelle migration
 ```
 
@@ -73,6 +75,10 @@ alembic -c api/alembic.ini revision --autogenerate -m "..."   # nouvelle migrati
 - SDK MCP **2.x** : `FastMCP` s'appelle `MCPServer` (`mcp.server.mcpserver`). Un refus prévu se
   signale par `ToolError` (via `Refus` + `refus_en_erreur_outil`), sinon le message est masqué.
 - `session_id` est injecté par la boucle d'agent, jamais choisi par le LLM.
+- LLM : interface `LLM` (`api/sawti/agent/llm/`), backend `compatible` (Ollama `qwen3.5:4b` par défaut,
+  réflexion coupée). `ClaudeLLM` pas encore écrit. Les tests de la boucle utilisent un faux LLM.
+- Dans un tour, les outils d'écriture passent avant les lectures (sinon chercher_droits lit une
+  situation périmée).
 - `mcp-droits` n'a ni base ni secret : la situation lui est passée par la boucle d'agent.
 - Les tests de base utilisent `sawti_test` (dérivée de `DATABASE_URL`) ; sans base ils sont
   ignorés en local, obligatoires en CI (`SAWTI_REQUIRE_DB=1`).

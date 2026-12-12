@@ -9,7 +9,7 @@ Plan complet : [PLAN_SAWTI.md](PLAN_SAWTI.md). Avancement et répartition du tra
 ## Démarrer
 
 ```bash
-cp .env.example .env        # remplir POSTGRES_PASSWORD (et ANTHROPIC_API_KEY dès la phase 3)
+cp .env.example .env        # remplir POSTGRES_PASSWORD (LLM : Ollama `qwen3.5:4b` par défaut, voir SAWTI_LLM_*)
 docker compose up --build
 ```
 
@@ -42,4 +42,4 @@ cd web && npm install && npm run dev
 - [x] Phase 0 : fondations (API `/health`, Compose, CI)
 - [x] Phase 1 : le savoir juridique (3 droits, moteur de règles, listes de contrôle — contenu « à valider »)
 - [x] Phase 2 : serveurs MCP `mcp-dossier` et `mcp-droits`, base `dossier` chiffrée, migrations Alembic
-- [ ] Phase 3 : l'agent en texte
+- [x] Phase 3 : l'agent en texte (boucle maison, vérificateur, sécurité, CLI `py -3.12 -m sawti.cli --debug`)

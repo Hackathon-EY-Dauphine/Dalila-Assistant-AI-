@@ -62,12 +62,22 @@ def contient_latin(texte: str) -> bool:
     return bool(_LATIN.search(texte))
 
 
-def trouver_expressions(texte: str, expressions: Iterable[str]) -> list[str]:
-    """Expressions présentes dans le texte, mot pour mot (suite de jetons entiers)."""
-    j = jetons(texte)
+def trouver_expressions(
+    texte: str, expressions: Iterable[str], *, sans_prefixes: bool = False
+) -> list[str]:
+    """Expressions présentes dans le texte, mot pour mot (suite de jetons entiers).
+
+    ``sans_prefixes`` : ignore l'article et les prépositions collées (الدوسي = دوسي).
+    """
+
+    def decouper(s: str) -> list[str]:
+        mots = jetons(s)
+        return [sans_prefixe(m) for m in mots] if sans_prefixes else mots
+
+    j = decouper(texte)
     trouvees: list[str] = []
     for expr in expressions:
-        e = jetons(expr)
+        e = decouper(expr)
         if e and any(j[i : i + len(e)] == e for i in range(len(j) - len(e) + 1)):
             trouvees.append(expr)
     return trouvees

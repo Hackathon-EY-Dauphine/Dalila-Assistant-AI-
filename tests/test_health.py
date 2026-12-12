@@ -10,7 +10,11 @@ def _client(settings: Settings) -> TestClient:
 
 
 def test_health_without_db_is_degraded() -> None:
-    client = _client(Settings(_env_file=None, database_url=None, anthropic_api_key=None))
+    client = _client(
+        Settings(
+            _env_file=None, database_url=None, sawti_llm_backend="claude", anthropic_api_key=None
+        )
+    )
     r = client.get("/health")
     assert r.status_code == 200
     body = r.json()

@@ -1,0 +1,174 @@
+"""Vérificateur déterministe (PLAN §3.8) : du code, pas un LLM, appliqué avant la voix.
+
+Quatre contrôles, sur ``reponse_fr`` et ``reponse_darija`` :
+1. Sources : chaque nombre (montant, date, durée, article) et chaque nom de droit doit
+   venir d'un résultat d'outil de la session. Exception : les nombres qu'ELLE a dits,
+   pour pouvoir les lui faire confirmer (« il ne paie plus depuis 8 mois, c'est ça ? »).
+2. Aucune formule de promesse (content/promesses_interdites.yaml).
+3. Une seule question, réponse courte.
+4. Darija : aucune lettre latine, aucun mot français transcrit, termes techniques du
+   glossaire.
+
+Limite connue : un nombre écrit en toutes lettres (« ثمنية ») n'est pas contrôlé.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable, Iterator
+from typing import Any
+
+from mcp_servers.rules import Catalogue
+from mcp_servers.rules.texte import (
+    contient_latin,
+    jetons,
+    termes_de_recherche,
+    trouver_expressions,
+)
+from sawti.agent.schemas import ReponseAgent, Verdict
+
+MAX_CARACTERES_DEFAUT = 400
+
+_CHIFFRES = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+_NOMBRE = re.compile(r"\d+(?:[.,]\d+)?")
+# Champs techniques des résultats d'outils : identifiants, pas des faits à citer.
+_CHAMPS_IGNORES = {"id", "session_id", "rappel_id", "transfert_id"}
+
+
+def nombres(texte: str) -> set[str]:
+    """Nombres d'un texte, chiffres arabes ou latins, sous forme normalisée (« 8 », « 1,5 »)."""
+    out = set()
+    for m in _NOMBRE.findall(texte.translate(_CHIFFRES)):
+        m = m.replace(",", ".")
+        out.add(m if "." in m else str(int(m)))
+    return out
+
+
+def _feuilles(valeur: Any, cle: str | None = None) -> Iterator[str]:
+    if cle in _CHAMPS_IGNORES:
+        return
+    if isinstance(valeur, dict):
+        for k, v in valeur.items():
+            yield from _feuilles(v, k)
+    elif isinstance(valeur, list | tuple):
+        for v in valeur:
+            yield from _feuilles(v, cle)
+    elif isinstance(valeur, bool):
+        return
+    elif valeur is not None:
+        yield str(valeur)
+
+
+def _droits_renvoyes(resultats: Iterable[Any]) -> dict[str, str | None]:
+    """Droits renvoyés par les outils, avec leur DERNIER statut connu (None si aucun statut,
+    ex. lire_fiche)."""
+    statuts: dict[str, str | None] = {}
+
+    def parcourir(v: Any) -> None:
+        if isinstance(v, dict):
+            droit_id = v.get("droit_id")
+            if isinstance(droit_id, str):
+                statut = v.get("statut")
+                if isinstance(statut, str):
+                    statuts[droit_id] = statut
+                else:
+                    statuts.setdefault(droit_id, None)
+            for x in v.values():
+                parcourir(x)
+        elif isinstance(v, list | tuple):
+            for x in v:
+                parcourir(x)
+
+    for r in resultats:
+        parcourir(r)
+    return statuts
+
+
+def _contient_terme(texte: str, terme: str) -> bool:
+    return termes_de_recherche(terme) <= termes_de_recherche(texte)
+
+
+class Verificateur:
+    def __init__(self, catalogue: Catalogue, max_caracteres: int = MAX_CARACTERES_DEFAUT) -> None:
+        self.catalogue = catalogue
+        self.max_caracteres = max_caracteres
+        # Noms de chaque droit (fiche + glossaire), en français et en darija.
+        self._noms_droits: dict[str, list[str]] = {}
+        for fiche in catalogue.fiches.values():
+            noms = [fiche.nom_fr, fiche.nom_darija]
+            noms += [
+                t.fr
+                for t in catalogue.glossaire.values()
+                if jetons(t.darija) == jetons(fiche.nom_darija)
+            ]
+            self._noms_droits[fiche.id] = noms
+        self._mots_francais = [m.darija for m in catalogue.mots_francais] + [
+            m for t in catalogue.glossaire.values() for m in t.a_eviter
+        ]
+
+    def droits_cites(self, texte: str) -> set[str]:
+        """Identifiants des droits dont le texte cite le nom (fr ou darija)."""
+        return {
+            droit_id
+            for droit_id, noms in self._noms_droits.items()
+            if any(_contient_terme(texte, n) for n in noms)
+        }
+
+    def verifier(
+        self,
+        reponse: ReponseAgent,
+        resultats_outils: list[Any],
+        propos_utilisatrice: Iterable[str] = (),
+    ) -> Verdict:
+        motifs: list[str] = []
+        fr, darija = reponse.reponse_fr, reponse.reponse_darija
+
+        # 1. Sources -----------------------------------------------------------------
+        autorises = set().union(
+            *(nombres(f) for f in _feuilles(resultats_outils)),
+            *(nombres(p) for p in propos_utilisatrice),
+        )
+        for n in sorted((nombres(fr) | nombres(darija)) - autorises):
+            motifs.append(f"nombre « {n} » absent des résultats d'outils et de ses propos")
+
+        # Limite : on contrôle QUEL droit est cité, pas ce que la phrase en affirme. Un droit
+        # en « manque » peut être cité (pour poser la question qui manque).
+        statuts = _droits_renvoyes(resultats_outils)
+        for droit_id in self.droits_cites(fr) | self.droits_cites(darija):
+            if droit_id not in statuts:
+                motifs.append(f"droit « {droit_id} » cité sans avoir été renvoyé par un outil")
+            elif statuts[droit_id] == "non_eligible":
+                motifs.append(f"droit « {droit_id} » cité alors que le moteur le juge non éligible")
+
+        # 2. Promesses ---------------------------------------------------------------
+        promesses = trouver_expressions(fr, self.catalogue.promesses.fr)
+        promesses += trouver_expressions(
+            darija, self.catalogue.promesses.darija, sans_prefixes=True
+        )
+        for p in promesses:
+            motifs.append(f"promesse interdite : « {p} »")
+
+        # 3. Forme -------------------------------------------------------------------
+        for nom, texte in (("reponse_fr", fr), ("reponse_darija", darija)):
+            nb = texte.count("?") + texte.count("؟")
+            if nb > 1:
+                motifs.append(f"{nom} : {nb} questions (une seule à la fois)")
+        if len(darija) > self.max_caracteres:
+            motifs.append(f"reponse_darija trop longue ({len(darija)} > {self.max_caracteres})")
+        if not darija.strip():
+            motifs.append("reponse_darija vide")
+
+        # 4. Darija ------------------------------------------------------------------
+        if contient_latin(darija):
+            motifs.append("reponse_darija contient des lettres latines")
+        for mot in trouver_expressions(darija, self._mots_francais, sans_prefixes=True):
+            motifs.append(f"mot français transcrit : « {mot} »")
+        for terme in self.catalogue.glossaire.values():
+            if (
+                terme.obligatoire
+                and trouver_expressions(fr, [terme.fr])
+                and not _contient_terme(darija, terme.darija)
+            ):
+                motifs.append(f"terme « {terme.fr} » : utiliser « {terme.darija} » en darija")
+
+        return Verdict(accepte=not motifs, motifs=motifs)

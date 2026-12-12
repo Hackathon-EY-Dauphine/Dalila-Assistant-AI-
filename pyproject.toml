@@ -33,6 +33,9 @@ dev = [
 where = ["api", "."]
 include = ["sawti*", "mcp_servers*"]
 
+[tool.setuptools.package-data]
+sawti = ["agent/prompts/*.md"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["api", "."]

@@ -165,7 +165,7 @@ Chaque lot peut démarrer **dès maintenant** grâce aux contrats de la section 
 | Lot | Contenu | Dossiers | Peut démarrer | Dépend de | Clé API ? | Responsable |
 |---|---|---|---|---|---|---|
 | **A** | **Boucle d'agent** (phase 3) : interface `LLM`, backend « compatible » (Ollama), boucle (≤ 2 outils par tour), prompt système, sortie structurée fr/darija, sous-agent juridique, CLI `python -m sawti.cli`. `ClaudeLLM` plus tard. | `api/sawti/agent/` (sauf `verifier.py`, `safety.py`), `api/sawti/cli.py` | **en cours** | contrats B (§5.2, §5.3) | non (Ollama) | |
-| **B** | **Vérificateur et sécurité** (phase 3) : `verifier.py` (4 contrôles du §3.8), `safety.py` (phrase d'urgence, « efface tout »), tests | `api/sawti/agent/verifier.py`, `api/sawti/agent/safety.py`, `tests/test_verifier.py`, `tests/test_safety.py` | maintenant | rien | non | |
+| **B** | **Vérificateur et sécurité** (phase 3) : `verifier.py` (4 contrôles du §3.8), `safety.py` (phrase d'urgence, « efface tout »), tests | `api/sawti/agent/verifier.py`, `api/sawti/agent/safety.py`, `tests/test_verifier.py`, `tests/test_safety.py` | ✅ fait (avec le lot A) | rien | non | |
 | **C** | **Voix** (phase 4, côté serveur) : `asr.py` (LinTO via Vosk), `vad.py` (Silero), `tts/` (edge, silma), clip d'attente, `scripts/download_models.sh`, `metrics.py` | `api/sawti/voice/`, `api/sawti/metrics.py`, `scripts/download_models.sh` | maintenant (testable sur fichiers WAV) | contrat §5.5 | non | |
 | **D** | **Front** (phases 4 et 6) : `Phone.tsx` (micro, raccrocher, touches 1/2/3/0), `AgentPanel.tsx`, `Dashboard.tsx` | `web/` | maintenant, sur un faux serveur WebSocket | contrats §5.4, §5.6 | non | |
 | **E** | **Statistiques** (phase 6, côté serveur) : événements anonymes, agrégats quotidiens, masquage des cases < 5, `GET /api/stats/agregats`, `scripts/seed_demo.py` | `api/sawti/stats/`, `scripts/seed_demo.py` | maintenant (schéma `stats` déjà créé) | contrat §5.6 | non | |
@@ -189,30 +189,41 @@ Ce sont des **propositions**. Une fois validées, on les écrit en code (modèle
 class ReponseAgent(BaseModel):
     compris_fr: str
     reponse_fr: str
-    reponse_darija: str          # la seule chose qu'elle entend
+    reponse_darija: str  # la seule chose qu'elle entend
     type: Literal["question", "confirmation", "information", "fin"]
 ```
 
-### 5.2 Vérificateur (lot B, utilisé par le lot A)
+### 5.2 Vérificateur (✅ écrit en phase 3)
 
 ```python
 # api/sawti/agent/verifier.py
 class Verdict(BaseModel):
     accepte: bool
-    motifs: list[str]            # ex. "montant '300' absent des résultats d'outils"
+    motifs: list[str]  # ex. "nombre « 300 » absent des résultats d'outils et de ses propos"
 
-def verifier(reponse: ReponseAgent, resultats_outils: list[dict], catalogue: Catalogue) -> Verdict: ...
+
+class Verificateur:
+    def __init__(self, catalogue: Catalogue, max_caracteres: int = 400): ...
+    def verifier(
+        self, reponse: ReponseAgent, resultats_outils: list, propos_utilisatrice=()
+    ) -> Verdict: ...
 ```
 
-`resultats_outils` contient les sorties JSON brutes des outils appelés pendant la session. La normalisation de l'arabe est déjà dans `mcp_servers/rules/texte.py` (`trouver_expressions`, `contient_latin`).
+`resultats_outils` contient les sorties JSON brutes des outils appelés pendant la session ; `propos_utilisatrice` ses messages, pour qu'elle puisse confirmer ses propres chiffres. Limite connue : il contrôle QUEL droit est cité (et refuse un droit jugé non éligible), pas ce que la phrase en affirme ; un nombre écrit en lettres n'est pas contrôlé.
 
-### 5.3 Contrôle de sécurité (lot B, appelé par le lot A avant le LLM)
+### 5.3 Contrôle de sécurité (✅ écrit en phase 3, appelé avant le LLM)
 
 ```python
 # api/sawti/agent/safety.py
 Alerte = Literal["urgence", "effacer"] | None
-def controler(texte: str, empreinte_phrase_urgence: str | None) -> Alerte: ...
-def empreinte_phrase(phrase: str, secret: str) -> str: ...   # stockée à l'inscription
+
+
+class ControleSecurite:  # expressions « efface tout » : content/securite.yaml
+    def __init__(self, config: ConfigSecurite, secret: str): ...
+    def controler(self, texte: str, empreinte_phrase_urgence: str | None = None) -> Alerte: ...
+
+
+def empreinte_phrase(phrase: str, secret: str) -> str: ...  # stockée à l'inscription
 ```
 
 ### 5.4 WebSocket `WS /ws/call` (lots A, C et D)
@@ -240,9 +251,13 @@ Du serveur vers le navigateur : trames **binaires** contenant l'audio de Sawti (
 
 ```python
 class ASR(Protocol):
-    def flux(self, audio: AsyncIterator[bytes]) -> AsyncIterator[Transcription]: ...   # partiel et final
+    def flux(
+        self, audio: AsyncIterator[bytes]
+    ) -> AsyncIterator[Transcription]: ...  # partiel et final
+
+
 class TTS(Protocol):
-    def parler(self, texte: str) -> AsyncIterator[bytes]: ...                         # phrase par phrase
+    def parler(self, texte: str) -> AsyncIterator[bytes]: ...  # phrase par phrase
 ```
 
 Le choix entre `edge`, `silma` et `azure` se fait par `SAWTI_TTS_BACKEND`, sans changer le code.

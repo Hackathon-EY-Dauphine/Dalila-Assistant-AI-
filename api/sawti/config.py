@@ -10,16 +10,22 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    # LLM
+    # LLM : « compatible » = API compatible OpenAI (Ollama local, Groq, Gemini…)
+    sawti_llm_backend: Literal["compatible", "claude"] = "compatible"
+    sawti_llm_url: str = "http://localhost:11434/v1"
+    sawti_llm_model: str = "qwen3.5:4b"
+    sawti_llm_api_key: SecretStr | None = None
+    sawti_llm_reflexion: bool = False  # « thinking » du modèle : plus lent
+    sawti_llm_timeout_s: float = 300.0
+
+    # Claude (plus tard, SAWTI_LLM_BACKEND=claude)
     anthropic_api_key: SecretStr | None = None
-    sawti_llm_backend: Literal["claude", "local"] = "claude"
     sawti_model_orchestrateur: str = "claude-opus-5-5"
     sawti_effort_orchestrateur: str = "low"
     sawti_model_juridique: str = "claude-opus-5-5"
     sawti_effort_juridique: str = "medium"
     sawti_model_documents: str = "claude-opus-5-5"
     sawti_model_demarches: str = "claude-haiku-5-5"
-    local_llm_url: str = "http://localhost:11434"
 
     # Voix
     sawti_tts_backend: Literal["edge", "silma", "azure"] = "edge"
@@ -36,6 +42,11 @@ class Settings(BaseSettings):
 
     # Comportement
     sawti_max_tool_calls_per_turn: int = 2
+    sawti_verif_max_caracteres: int = 400
+
+    # Serveurs MCP : URL (Docker) ou, si vide, serveurs lancés dans le même processus
+    sawti_mcp_dossier_url: str | None = None
+    sawti_mcp_droits_url: str | None = None
     sawti_wait_clip_after_ms: int = 1500
     sawti_audio_retention_hours: int = 24
 

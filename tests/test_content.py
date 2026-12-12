@@ -40,7 +40,7 @@ def test_darija_sans_mot_francais_transcrit(catalogue: Catalogue) -> None:
     fautifs = {
         ou: trouves
         for ou, texte in _textes_darija(catalogue)
-        if (trouves := trouver_expressions(texte, mots + a_eviter))
+        if (trouves := trouver_expressions(texte, mots + a_eviter, sans_prefixes=True))
     }
     assert not fautifs
 
@@ -50,7 +50,7 @@ def test_fiches_sans_promesse(catalogue: Catalogue) -> None:
     for fiche in catalogue.fiches.values():
         for partie, t in fiche.parties.items():
             trouves = trouver_expressions(t.fr, catalogue.promesses.fr)
-            trouves += trouver_expressions(t.darija, catalogue.promesses.darija)
+            trouves += trouver_expressions(t.darija, catalogue.promesses.darija, sans_prefixes=True)
             if trouves:
                 fautifs[f"{fiche.id}.{partie}"] = trouves
     assert not fautifs
@@ -81,7 +81,9 @@ def test_normalisation_arabe() -> None:
 
 
 def test_recherche_sur_mots_entiers() -> None:
-    assert trouver_expressions("نحب نمشي للبيرو", ["بيرو"]) == []  # « للبيرو » n'est pas « بيرو »
+    assert trouver_expressions("نحب نمشي للبيرو", ["بيرو"]) == []  # mot entier par défaut
+    assert trouver_expressions("نحب نمشي للبيرو", ["بيرو"], sans_prefixes=True) == ["بيرو"]
+    assert trouver_expressions("بيروت", ["بيرو"], sans_prefixes=True) == []
     assert trouver_expressions("نمشي للـ بيرو", ["بيرو"]) == ["بيرو"]
     assert trouver_expressions("C'est SÛR !", ["c'est sûr"]) == ["c'est sûr"]
     assert trouver_expressions("Fonds de garantie", ["garanti"]) == []

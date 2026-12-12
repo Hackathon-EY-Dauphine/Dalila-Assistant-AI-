@@ -37,8 +37,8 @@ def _check_db(url: str) -> ComponentState:
 
 def _check_llm(settings: Settings) -> ComponentState:
     # Phase 0 : on vérifie seulement la configuration, sans appel réseau.
-    if settings.sawti_llm_backend == "local":
-        return "ok" if settings.local_llm_url else "not_configured"
+    if settings.sawti_llm_backend == "compatible":
+        return "ok" if settings.sawti_llm_url and settings.sawti_llm_model else "not_configured"
     return "ok" if settings.anthropic_api_key else "not_configured"
 
 
