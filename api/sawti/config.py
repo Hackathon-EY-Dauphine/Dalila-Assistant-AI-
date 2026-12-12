@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     sawti_llm_model: str = "qwen3.5:4b"
     sawti_llm_api_key: SecretStr | None = None
     sawti_llm_reflexion: bool = False  # « thinking » du modèle : plus lent
+    # reasoning_effort envoyé quand la réflexion est coupée : none (Ollama), low (Groq), vide = rien
+    sawti_llm_effort: str = "none"
+    # 429 (quota par minute) : attendre au plus N s ce que demande le fournisseur, puis rejouer
+    sawti_llm_attente_max_s: float = 0.0
     sawti_llm_timeout_s: float = 300.0
 
     # Claude (plus tard, SAWTI_LLM_BACKEND=claude)

@@ -25,7 +25,9 @@ def creer_llm(s: Settings) -> LLMCompatible:
             modele=s.sawti_llm_model,
             cle_api=s.sawti_llm_api_key.get_secret_value() if s.sawti_llm_api_key else None,
             reflexion=s.sawti_llm_reflexion,
+            effort_sans_reflexion=s.sawti_llm_effort,
             timeout_s=s.sawti_llm_timeout_s,
+            attente_max_s=s.sawti_llm_attente_max_s,
         )
     raise NotImplementedError(
         "SAWTI_LLM_BACKEND=claude : ClaudeLLM (SDK anthropic) n'est pas encore écrit. "
