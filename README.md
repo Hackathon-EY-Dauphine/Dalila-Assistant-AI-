@@ -14,6 +14,8 @@ docker compose up --build
 ```
 
 - API : http://localhost:8000/health
+- Serveurs MCP (local uniquement) : http://127.0.0.1:8101/mcp (dossier), http://127.0.0.1:8102/mcp (droits)
+- Démo des outils : `py -3.12 scripts/demo_mcp.py`
 - Front : http://localhost:5173
 
 ## Développement (sans Docker)
@@ -39,4 +41,5 @@ cd web && npm install && npm run dev
 
 - [x] Phase 0 : fondations (API `/health`, Compose, CI)
 - [x] Phase 1 : le savoir juridique (3 droits, moteur de règles, listes de contrôle — contenu « à valider »)
-- [ ] Phase 2 : les serveurs MCP
+- [x] Phase 2 : serveurs MCP `mcp-dossier` et `mcp-droits`, base `dossier` chiffrée, migrations Alembic
+- [ ] Phase 3 : l'agent en texte

@@ -43,6 +43,21 @@ def jetons(texte: str) -> list[str]:
     return _JETON.findall(normaliser(texte))
 
 
+_PREFIXES = ("وال", "بال", "كال", "فال", "لل", "ال")
+
+
+def sans_prefixe(jeton: str) -> str:
+    """Retire l'article et les prépositions collées (النفقة -> نفقه) pour la recherche."""
+    for p in _PREFIXES:
+        if jeton.startswith(p) and len(jeton) - len(p) >= 2:
+            return jeton[len(p) :]
+    return jeton
+
+
+def termes_de_recherche(texte: str) -> set[str]:
+    return {sans_prefixe(j) for j in jetons(texte)}
+
+
 def contient_latin(texte: str) -> bool:
     return bool(_LATIN.search(texte))
 

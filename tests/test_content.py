@@ -123,3 +123,11 @@ def test_regle_sans_fiche_refusee(content_copie: Path) -> None:
     (content_copie / "droits" / "amen_social.yaml").unlink()
     with pytest.raises(CatalogueError, match="aucune fiche"):
         charger_catalogue(content_copie)
+
+
+def test_recherche_sans_article_defini() -> None:
+    from mcp_servers.rules.texte import termes_de_recherche
+
+    assert termes_de_recherche("النفقة") == termes_de_recherche("نفقة")
+    assert termes_de_recherche("للمحكمة") == termes_de_recherche("محكمة")
+    assert termes_de_recherche("ال") == {"ال"}  # trop court : inchangé

@@ -1,0 +1,6 @@
+# Transfert d'urgence (outil urgence(), aussi déclenché par le code sans LLM).
+# À valider par l'équipe et le ministère avant le pilote.
+numero: "1899"
+libelle_fr: Numéro vert pour les femmes victimes de violence (gratuit)
+libelle_darija: الرقم الأخضر للنساء ضحايا العنف (مجاني)
+a_valider: true

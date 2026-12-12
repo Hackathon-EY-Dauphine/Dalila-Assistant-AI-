@@ -17,12 +17,14 @@ from pydantic import ValidationError
 from mcp_servers.rules.models import (
     Bureau,
     CleSituation,
+    ConfigUrgence,
     Fiche,
     MotFrancais,
     PromessesInterdites,
     Regle,
     SiteOfficiel,
     TermeGlossaire,
+    TexteDeLoi,
     feuilles_de,
 )
 
@@ -43,6 +45,8 @@ class Catalogue:
     promesses: PromessesInterdites
     sites: tuple[SiteOfficiel, ...]
     bureaux: tuple[Bureau, ...]
+    urgence: ConfigUrgence
+    textes_de_loi: tuple[TexteDeLoi, ...]
 
     @property
     def gouvernorats(self) -> tuple[str, ...]:
@@ -146,6 +150,20 @@ def charger_catalogue(dossier: Path | None = None) -> Catalogue:
     if len(set(ids_bureaux)) != len(ids_bureaux):
         erreurs.append("bureaux : identifiants en double")
 
+    urgence = ConfigUrgence(**_lire(racine / "urgence.yaml"))
+
+    textes: list[TexteDeLoi] = []
+    dossier_articles = racine / "articles"
+    if dossier_articles.is_dir():
+        for chemin in sorted(dossier_articles.glob("*.yaml")):
+            try:
+                textes.append(TexteDeLoi(**_lire(chemin)))
+            except (ValidationError, TypeError) as e:
+                erreurs.append(f"articles/{chemin.name} : {e}")
+    ids_articles = [a.id for t in textes for a in t.articles]
+    if len(set(ids_articles)) != len(ids_articles):
+        erreurs.append("articles : identifiants en double")
+
     if erreurs:
         raise CatalogueError(erreurs)
 
@@ -158,4 +176,6 @@ def charger_catalogue(dossier: Path | None = None) -> Catalogue:
         promesses=promesses,
         sites=sites,
         bureaux=tuple(bureaux),
+        urgence=urgence,
+        textes_de_loi=tuple(textes),
     )

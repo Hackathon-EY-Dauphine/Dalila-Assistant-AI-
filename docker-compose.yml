@@ -1,5 +1,12 @@
 name: sawti
 
+# Même image pour l'API, les migrations et les serveurs MCP.
+x-app: &app
+  build:
+    context: .
+    dockerfile: api/Dockerfile
+  image: sawti-app:dev
+
 services:
   db:
     image: postgres:16
@@ -17,18 +24,28 @@ services:
       timeout: 3s
       retries: 10
 
-  api:
-    build:
-      context: .
-      dockerfile: api/Dockerfile
-    env_file:
-      - path: .env
-        required: false
+  # Applique les migrations Alembic puis s'arrête.
+  migrate:
+    <<: *app
+    command: ["alembic", "-c", "api/alembic.ini", "upgrade", "head"]
     environment:
       DATABASE_URL: postgresql+psycopg://sawti:${POSTGRES_PASSWORD}@db:5432/sawti
     depends_on:
       db:
         condition: service_healthy
+
+  api:
+    <<: *app
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://sawti:${POSTGRES_PASSWORD}@db:5432/sawti
+      SAWTI_MCP_DOSSIER_URL: http://mcp-dossier:8000/mcp
+      SAWTI_MCP_DROITS_URL: http://mcp-droits:8000/mcp
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     ports:
       - "${SAWTI_API_PORT:-8000}:8000"
     healthcheck:
@@ -36,6 +53,34 @@ services:
       interval: 10s
       timeout: 3s
       retries: 5
+
+  # Seul service qui touche au dossier : base + secrets de chiffrement.
+  mcp-dossier:
+    <<: *app
+    command: ["python", "-m", "mcp_servers.dossier.server"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://sawti:${POSTGRES_PASSWORD}@db:5432/sawti
+      SAWTI_HMAC_SECRET: ${SAWTI_HMAC_SECRET:?définir SAWTI_HMAC_SECRET dans .env}
+      SAWTI_DB_ENCRYPTION_KEY: ${SAWTI_DB_ENCRYPTION_KEY:?définir SAWTI_DB_ENCRYPTION_KEY dans .env}
+      SAWTI_MCP_TRANSPORT: streamable-http
+      SAWTI_MCP_HOST: 0.0.0.0
+      SAWTI_MCP_ALLOWED_HOSTS: mcp-dossier:8000,localhost:8101,127.0.0.1:8101
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${SAWTI_MCP_DOSSIER_PORT:-8101}:8000"
+
+  # Moindre privilège : ni base, ni secret, ni clé API. Seulement content/.
+  mcp-droits:
+    <<: *app
+    command: ["python", "-m", "mcp_servers.droits.server"]
+    environment:
+      SAWTI_MCP_TRANSPORT: streamable-http
+      SAWTI_MCP_HOST: 0.0.0.0
+      SAWTI_MCP_ALLOWED_HOSTS: mcp-droits:8000,localhost:8102,127.0.0.1:8102
+    ports:
+      - "127.0.0.1:${SAWTI_MCP_DROITS_PORT:-8102}:8000"
 
   web:
     build:

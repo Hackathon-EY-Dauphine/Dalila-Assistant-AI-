@@ -256,6 +256,37 @@ class SiteOfficiel(_Strict):
     a_verifier: bool = False
 
 
+class ConfigUrgence(_Strict):
+    numero: str = Field(pattern=r"^\d{3,15}$")
+    libelle_fr: str
+    libelle_darija: str
+    a_valider: bool
+
+
+class Article(_Strict):
+    """Article de loi cité mot pour mot, validé par un juriste."""
+
+    id: str
+    reference: str
+    texte_fr: str | None = None
+    texte_ar: str | None = None
+    mots_cles: tuple[str, ...] = ()
+    valideur: str
+    version: dt.date
+
+    @model_validator(mode="after")
+    def _un_texte(self) -> Article:
+        if not (self.texte_fr or self.texte_ar):
+            raise ValueError("un article doit avoir son texte (fr ou ar)")
+        return self
+
+
+class TexteDeLoi(_Strict):
+    texte: str
+    source: str
+    articles: tuple[Article, ...] = ()
+
+
 TypeBureau = Literal[
     "cnss", "tribunal_premiere_instance", "aide_judiciaire", "action_sociale", "association"
 ]

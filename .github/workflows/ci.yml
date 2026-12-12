@@ -7,6 +7,23 @@ on:
 jobs:
   python:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sawti
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: sawti
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sawti"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      SAWTI_TEST_DATABASE_URL: postgresql+psycopg://sawti:ci@localhost:5432/sawti_test
+      SAWTI_REQUIRE_DB: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -43,4 +60,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Valider docker-compose.yml
-        run: POSTGRES_PASSWORD=ci docker compose config --quiet
+        run: POSTGRES_PASSWORD=ci SAWTI_HMAC_SECRET=ci SAWTI_DB_ENCRYPTION_KEY=ci docker compose config --quiet
