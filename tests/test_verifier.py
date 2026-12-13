@@ -269,3 +269,98 @@ def test_reponse_fr_en_arabe_refusee(verif: Verificateur) -> None:
     # Un nom arabe cité dans une phrase française reste permis.
     r = _rep("Le droit s'appelle الإعانة العدلية en darija, d'accord ?", "باهي؟")
     assert not any("français" in m for m in verif.verifier(r, []).motifs)
+
+
+# ----------------------------------------------------------------- 6. articles cités
+
+
+def _art(num: str, texte: str, a_valider: bool = False, loi: str = "Code du statut personnel"):
+    return {
+        "id": f"x_{num}",
+        "texte_de_loi": loi,
+        "reference": f"{loi}, article {num}",
+        "texte_fr": texte,
+        "a_valider": a_valider,
+    }
+
+
+def _resultat(*articles: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "articles": list(articles),
+        "source_non_validee": any(a["a_valider"] for a in articles),
+    }
+
+
+def test_articles_cites() -> None:
+    from sawti.agent.verifier import articles_cites
+
+    assert articles_cites("Selon les articles 54 et 55 bis, puis l'article premier.") == {
+        "54",
+        "55bis",
+        "1",
+    }
+    assert articles_cites("الفصول 54 و55 والفصل ٥٦") == {"54", "55", "56"}
+    assert articles_cites("انفصلت 3 سنين") == set()  # « انفصلت » n'est pas « الفصل »
+
+
+def test_prudence_suit_larticle_aux_tours_suivants(verif: Verificateur) -> None:
+    """Tour 1 : article non relu renvoyé. Tour 2 : elle redemande, l'agent le reprend
+    SANS rappeler l'outil : la prudence reste exigée."""
+    session = [_resultat(_art("56", "Le père doit pourvoir au logement.", a_valider=True))]
+    r = _rep(
+        "Comme dit l'article 56, le père doit pourvoir au logement.",
+        "كيما قال الفصل 56، البو لازمو يوفّر السكنى.",
+        "information",
+    )
+    v = verif.verifier(r, session, resultats_du_tour=[])
+    assert any("pas vérifié" in m for m in v.motifs)
+    assert any("الإعانة العدلية" in m for m in v.motifs)
+
+
+def test_nombre_dun_autre_article_ne_prouve_rien(verif: Verificateur) -> None:
+    """« 17 ans » vient de l'article 5 ; il ne justifie pas une phrase sur l'article 56."""
+    session = [
+        _resultat(
+            _art("5", "La femme avant dix-sept ans révolus, 17 ans."),
+            _art("56", "Le père doit pourvoir au logement."),
+        )
+    ]
+    faux = _rep("Selon l'article 56, c'est à partir de 17 ans.", "الفصل 56 يقول من 17 عام.")
+    v = verif.verifier(faux, session)
+    assert "nombre « 17 » absent des résultats d'outils et de ses propos" in v.motifs
+    juste = _rep("Selon l'article 5, c'est 17 ans.", "الفصل 5 يقول 17 عام.")
+    assert verif.verifier(juste, session).accepte
+    # Sans citer d'article, un nombre lu dans un article n'est pas une preuve.
+    sans = _rep("C'est à partir de 17 ans.", "من 17 عام.")
+    assert not verif.verifier(sans, session).accepte
+
+
+def test_article_dun_autre_texte_de_loi(verif: Verificateur) -> None:
+    session = [_resultat(_art("56", "Texte.", loi="Code du travail"))]
+    r = _rep(
+        "Selon l'article 56 du Code du statut personnel, oui.",
+        "الفصل 56 من مجلة الأحوال الشخصية يقول إيه.",
+    )
+    v = verif.verifier(r, session)
+    # « Code du statut personnel » n'est pas un texte renvoyé : contrôle par numéro seul.
+    assert v.accepte, v.motifs
+    session.append(_resultat(_art("12", "Autre.")))  # le CSP est maintenant connu
+    v = verif.verifier(r, session)
+    assert "article « 56 » n'appartient pas au texte de loi nommé" in v.motifs
+
+
+def test_page_officielle_reprise_plus_tard_reste_prudente(verif: Verificateur) -> None:
+    recherche = {
+        "statut": "trouve",
+        "source_non_validee": True,
+        "sources": [
+            {"url": "https://www.social.gov.tn/x", "nom_site": "Ministère des Affaires sociales"}
+        ],
+    }
+    r = _rep(
+        "Le Ministère des Affaires sociales dit que la carte existe.",
+        "وزارة الشؤون الاجتماعية تقول الكرنيه موجود.",
+        "information",
+    )
+    v = verif.verifier(r, [recherche], resultats_du_tour=[])
+    assert any("pas vérifié" in m for m in v.motifs)

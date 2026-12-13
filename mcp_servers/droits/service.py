@@ -14,7 +14,13 @@ from pydantic import BaseModel
 
 from mcp_servers.common import Refus
 from mcp_servers.rules import Catalogue, chercher_droits
-from mcp_servers.rules.models import PARTIES_FICHE, Statut, TypeBureau, Valeur
+from mcp_servers.rules.models import (
+    PARTIES_FICHE,
+    Statut,
+    StatutValidation,
+    TypeBureau,
+    Valeur,
+)
 from mcp_servers.rules.texte import termes_de_recherche
 
 # Mots vides ignorés par la recherche d'articles (sinon « de », « la » matchent tout).
@@ -83,6 +89,7 @@ class ArticleCite(BaseModel):
     source: str
     valideur: str
     a_valider: bool = False  # texte officiel importé, pas encore relu par un juriste
+    statut_validation: str = "valide"  # a_valider | en_verification | valide (jamais obsolete)
 
 
 class ResultatChercherArticle(BaseModel):
@@ -194,6 +201,8 @@ class DroitsService:
         for texte, a, cles, corps in self._index:
             if a.a_valider and not self.articles_non_valides:
                 continue
+            if a.statut == StatutValidation.OBSOLETE:
+                continue  # abrogé ou remplacé : jamais présenté comme le droit en vigueur
             # Un mot rare pèse plus qu'un mot fréquent ; mots-clés et référence comptent double ;
             # un long article ne gagne pas juste parce qu'il contient beaucoup de mots.
             longueur = math.sqrt(max(1.0, len(corps) / self._taille_moyenne))
@@ -211,6 +220,7 @@ class DroitsService:
                     source=texte.source,
                     valideur=a.valideur,
                     a_valider=a.a_valider,
+                    statut_validation=a.statut.value,
                 )
                 notes.append((score, cite))
         notes.sort(key=lambda n: (-n[0], n[1].id))

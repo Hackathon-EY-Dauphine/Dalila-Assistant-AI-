@@ -15,7 +15,16 @@ Quatre contrôles, sur ``reponse_fr`` et ``reponse_darija`` :
    validée (``source_non_validee`` : recherche sur les sites officiels, ou article de loi
    importé que nul juriste n'a encore relu), la réponse doit dire
    que l'information n'est pas vérifiée (fr et darija) et proposer l'aide judiciaire
-   (content/recherche.yaml).
+   (content/recherche.yaml). La prudence SUIT la source dans toute la session : une réponse
+   d'un tour suivant qui cite un article non relu, ou une page trouvée par la recherche,
+   doit rester prudente.
+6. Articles cités : chaque « article N » / « الفصل N » doit avoir été renvoyé par un outil
+   pendant la session (et appartenir au texte de loi nommé, s'il est nommé). Les nombres
+   d'un article ne servent de preuve que si la réponse cite CET article : un nombre lu dans
+   l'article A ne justifie pas une phrase sur l'article B.
+
+Limite assumée : ce sont des contrôles de forme et de provenance. Le vérificateur ne sait pas
+si la phrase dit bien ce que dit l'article : seule la relecture d'un juriste le garantit.
 """
 
 from __future__ import annotations
@@ -54,8 +63,79 @@ def nombres(texte: str) -> set[str]:
     return out
 
 
+# « article 56 », « articles 54 et 55 bis », « article premier » ; « الفصل 56 », « الفصول 54 و55 ».
+_SUFFIXE = r"(?:\s*(?:bis|ter|quater|quinquies))?"
+_ARTICLES_FR = re.compile(
+    rf"\barticles?\s+((?:premier|1er|\d+){_SUFFIXE}(?:\s*(?:,|et)\s*\d+{_SUFFIXE})*)",
+    re.IGNORECASE,
+)
+# Pas de lettre arabe juste avant : « انفصلت 3 سنين » n'est pas une citation.
+_ARTICLES_AR = re.compile(r"(?<![\u0621-\u064A])(?:[وب]?ال)?فصو?ل\s*(\d+(?:\s*(?:و|،|,)\s*\d+)*)")
+_NUMERO = re.compile(rf"(premier|1er|\d+){_SUFFIXE}", re.IGNORECASE)
+
+
+def _cle_article(numero: str) -> str:
+    """« 53 bis » -> « 53bis », « premier » -> « 1 »."""
+    n = "".join(numero.lower().split())
+    return "1" if n in ("premier", "1er") else n
+
+
+def articles_cites(texte: str) -> set[str]:
+    """Numéros d'articles cités dans un texte français ou darija (« 56 », « 53bis »)."""
+    cles: set[str] = set()
+    for m in _ARTICLES_FR.finditer(texte):
+        cles |= {_cle_article(n.group(0)) for n in _NUMERO.finditer(m.group(1))}
+    for m in _ARTICLES_AR.finditer(texte.translate(_CHIFFRES)):
+        cles |= set(re.findall(r"\d+", m.group(1)))
+    return cles
+
+
+def _est_article(valeur: Any) -> bool:
+    return isinstance(valeur, dict) and isinstance(valeur.get("reference"), str)
+
+
+def _articles_renvoyes(resultats: Iterable[Any]) -> dict[str, list[tuple[dict[str, Any], bool]]]:
+    """Articles renvoyés pendant la session : numéro -> [(article, non_valide)].
+
+    Un article est « non validé » s'il porte a_valider, ou si le résultat qui l'a renvoyé
+    porte source_non_validee."""
+    trouves: dict[str, list[tuple[dict[str, Any], bool]]] = {}
+
+    def parcourir(v: Any, non_valide: bool) -> None:
+        if isinstance(v, dict):
+            non_valide = non_valide or v.get("source_non_validee") is True
+            if _est_article(v):
+                m = _ARTICLES_FR.search(v["reference"])
+                if m:
+                    cle = _cle_article(m.group(1))
+                    flag = non_valide or v.get("a_valider") is True
+                    trouves.setdefault(cle, []).append((v, flag))
+                return
+            for x in v.values():
+                parcourir(x, non_valide)
+        elif isinstance(v, list | tuple):
+            for x in v:
+                parcourir(x, non_valide)
+
+    for r in resultats:
+        parcourir(r, False)
+    return trouves
+
+
+def _sources_non_validees(resultats: Iterable[Any]) -> list[dict[str, Any]]:
+    """Pages officielles (url, nom_site) renvoyées par une recherche non validée."""
+    return [
+        s
+        for r in resultats
+        if isinstance(r, dict) and r.get("source_non_validee") is True
+        for s in r.get("sources") or []
+        if isinstance(s, dict)
+    ]
+
+
 def _feuilles(valeur: Any, cle: str | None = None) -> Iterator[str]:
-    if cle in _CHAMPS_IGNORES:
+    """Valeurs des résultats d'outils, SAUF les articles de loi (contrôlés article par article)."""
+    if cle in _CHAMPS_IGNORES or _est_article(valeur):
         return
     if isinstance(valeur, dict):
         for k, v in valeur.items():
@@ -141,10 +221,44 @@ class Verificateur:
             isinstance(r, dict) and r.get("source_non_validee") is True for r in resultats_du_tour
         )
 
+        # 6. Articles cités (avant les nombres : leurs nombres n'autorisent que leur article)
+        renvoyes = _articles_renvoyes(resultats_outils)
+        cites = articles_cites(fr) | articles_cites(darija)
+        textes_nommes = {
+            a["texte_de_loi"]
+            for liste in renvoyes.values()
+            for a, _ in liste
+            if isinstance(a.get("texte_de_loi"), str) and _contient_terme(fr, a["texte_de_loi"])
+        }
+        nombres_articles: set[str] = set()
+        for cle in sorted(cites):
+            candidats = [
+                (a, nv)
+                for a, nv in renvoyes.get(cle, [])
+                if not textes_nommes or a.get("texte_de_loi") in textes_nommes
+            ]
+            if not renvoyes.get(cle):
+                motifs.append(f"article « {cle} » cité sans avoir été renvoyé par un outil")
+                continue
+            if not candidats:
+                motifs.append(f"article « {cle} » n'appartient pas au texte de loi nommé")
+                continue
+            nombres_articles |= nombres(cle)
+            for a, non_valide in candidats:
+                nombres_articles |= nombres(f"{a.get('texte_fr') or ''} {a.get('texte_ar') or ''}")
+                prudence = prudence or non_valide
+
+        # Une page trouvée par la recherche, reprise à un tour suivant, reste non validée.
+        for source in _sources_non_validees(resultats_outils):
+            url, site = str(source.get("url") or ""), str(source.get("nom_site") or "")
+            if (url and url in fr) or (site and _contient_terme(fr, site)):
+                prudence = True
+
         # 1. Sources -----------------------------------------------------------------
         autorises = set().union(
             *(nombres(f) for f in _feuilles(resultats_outils)),
             *(self.nombres_cites(p) for p in propos_utilisatrice),
+            nombres_articles,
         )
         nombres_fr, nombres_darija = self.nombres_cites(fr), self.nombres_cites(darija)
         for n in sorted((nombres_fr | nombres_darija) - autorises):

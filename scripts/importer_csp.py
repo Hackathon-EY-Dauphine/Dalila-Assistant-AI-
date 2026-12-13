@@ -51,12 +51,44 @@ class _Article:
     lignes: list[str] = field(default_factory=list)
 
 
-def extraire_texte(pdf: Path) -> str:
+class ExtractionInvalide(Exception):
+    """Texte vide, illisible ou scanné : on n'écrit rien plutôt qu'un corpus faux."""
+
+
+# Une page qui a moins de caractères visibles que ça est considérée sans texte (scan, image).
+_MIN_CARACTERES_PAGE = 40
+
+
+def extraire_pages(pdf: Path) -> list[str]:
     from pypdf import PdfReader
 
-    texte = "\n".join(page.extract_text() or "" for page in PdfReader(str(pdf)).pages)
     # Le PDF code certains espaces en caractères de contrôle (U+0001) : on les rend en espaces.
-    return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", " ", texte)
+    return [
+        re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", " ", page.extract_text() or "")
+        for page in PdfReader(str(pdf)).pages
+    ]
+
+
+def verifier_extraction(pages: list[str]) -> list[int]:
+    """Lève ExtractionInvalide si le PDF n'a pas de texte exploitable ; renvoie les numéros
+    (à partir de 1) des pages sans texte, à signaler (pages scannées : OCR nécessaire)."""
+    if not pages:
+        raise ExtractionInvalide("PDF sans aucune page")
+    vides = [i for i, p in enumerate(pages, 1) if len("".join(p.split())) < _MIN_CARACTERES_PAGE]
+    if len(vides) * 2 > len(pages):
+        raise ExtractionInvalide(
+            f"{len(vides)} pages sur {len(pages)} sans texte : PDF scanné ? OCR nécessaire "
+            "(non fait par ce script)"
+        )
+    texte = "".join(pages)
+    illisibles = texte.count("\ufffd")
+    if illisibles > max(5, len(texte) // 1000):
+        raise ExtractionInvalide(f"{illisibles} caractères illisibles (U+FFFD) : encodage cassé")
+    return vides
+
+
+def extraire_texte(pdf: Path) -> str:
+    return "\n".join(extraire_pages(pdf))
 
 
 def _nettoyer(lignes: list[str]) -> str:
@@ -134,14 +166,44 @@ def _mots_cles(titres: list[str]) -> list[str]:
     return mots
 
 
-def vers_yaml(articles: list[_Article], source: str, aujourd_hui: dt.date) -> dict[str, object]:
+@dataclass
+class Rapport:
+    """Ce que l'import n'a pas pu faire proprement : à lire avant toute relecture juridique."""
+
+    articles: int = 0
+    doublons: list[str] = field(default_factory=list)  # numéro vu deux fois (1re gardée)
+    vides: list[str] = field(default_factory=list)  # marqueur d'article sans texte
+    numeros_manquants: list[int] = field(default_factory=list)  # trous dans 1..max
+    pages_sans_texte: list[int] = field(default_factory=list)
+
+    def lignes(self) -> list[str]:
+        sortie = [f"{self.articles} articles écrits"]
+        for titre, liste in (
+            ("numéros en double (première occurrence gardée)", self.doublons),
+            ("articles sans texte (ignorés)", self.vides),
+            ("numéros absents de la suite", self.numeros_manquants),
+            ("pages sans texte (OCR ?)", self.pages_sans_texte),
+        ):
+            if liste:
+                sortie.append(f"ATTENTION {titre} : {', '.join(map(str, liste))}")
+        return sortie
+
+
+def vers_yaml(
+    articles: list[_Article], source: str, aujourd_hui: dt.date, rapport: Rapport | None = None
+) -> dict[str, object]:
+    rapport = rapport if rapport is not None else Rapport()
     vus: set[str] = set()
     sortie: list[dict[str, object]] = []
     for a in articles:
         ident = f"csp_{a.numero}"
         texte = _nettoyer(a.lignes)
-        if ident in vus or not texte:
-            continue  # doublon d'extraction : on garde la première occurrence
+        if ident in vus:
+            rapport.doublons.append(a.numero)  # doublon d'extraction : on garde la première
+            continue
+        if not texte:
+            rapport.vides.append(a.numero)
+            continue
         vus.add(ident)
         num = a.numero
         suffixe = re.sub(r"^\d+", "", num)
@@ -151,18 +213,36 @@ def vers_yaml(articles: list[_Article], source: str, aujourd_hui: dt.date) -> di
             else f"Code du statut personnel, article {re.match(r'\d+', num).group(0)}"  # type: ignore[union-attr]
             + (f" {suffixe}" if suffixe else "")
         )
-        sortie.append(
-            {
-                "id": ident,
-                "reference": reference,
-                "texte_fr": texte,
-                "mots_cles": _mots_cles(a.titres),
-                "valideur": "À VALIDER (import automatique, non relu par un juriste)",
-                "version": aujourd_hui.isoformat(),
-                "a_valider": True,
-            }
-        )
-    return {"texte": "Code du statut personnel", "source": source, "articles": sortie}
+        livre, *sous_titres = a.titres or [""]
+        enregistrement: dict[str, object] = {
+            "id": ident,
+            "reference": reference,
+            "texte_fr": texte,
+            "mots_cles": _mots_cles(a.titres),
+            "valideur": "À VALIDER (import automatique, non relu par un juriste)",
+            "version": aujourd_hui.isoformat(),
+            "a_valider": True,
+            "statut_validation": "a_valider",
+            "numero": num,
+        }
+        if livre.strip():
+            enregistrement["chapitre"] = " ".join(livre.split())
+        if sous_titres:
+            enregistrement["section"] = " / ".join(" ".join(t.split()) for t in sous_titres)
+        sortie.append(enregistrement)
+    entiers = {int(re.match(r"\d+", a.numero).group(0)) for a in articles}  # type: ignore[union-attr]
+    if entiers:
+        rapport.numeros_manquants = sorted(set(range(1, max(entiers) + 1)) - entiers)
+    rapport.articles = len(sortie)
+    return {
+        "id": "csp",
+        "texte": "Code du statut personnel",
+        "source": source,
+        "publication": "Décret du 13 août 1956, JORT n°104 du 28 décembre 1956",
+        "a_jour_au": "1993-07-12",
+        "officiel": False,
+        "articles": sortie,
+    }
 
 
 def main() -> int:
@@ -177,8 +257,18 @@ def main() -> int:
         "PDF observatoire-enfance.tn (« code du statut personnel_fr.pdf », "
         f"sha256 {empreinte[:16]}…). Import automatique, démo seulement."
     )
-    articles = decouper(extraire_texte(args.pdf))
-    donnees = vers_yaml(articles, source, dt.date.today())
+    pages = extraire_pages(args.pdf)
+    try:
+        sans_texte = verifier_extraction(pages)
+    except ExtractionInvalide as e:
+        print(f"ERREUR : {e}. Rien n'a été écrit.", file=sys.stderr)
+        return 2
+    rapport = Rapport(pages_sans_texte=sans_texte)
+    articles = decouper("\n".join(pages))
+    donnees = vers_yaml(articles, source, dt.date.today(), rapport)
+    if not rapport.articles:
+        print("ERREUR : aucun article reconnu. Rien n'a été écrit.", file=sys.stderr)
+        return 2
     entete = (
         "# GÉNÉRÉ par scripts/importer_csp.py : ne pas modifier à la main, relancer le script.\n"
         "# Texte recopié mot pour mot du PDF ; NON À JOUR (1993) et NON RELU par un juriste.\n"
@@ -188,7 +278,8 @@ def main() -> int:
         entete + yaml.safe_dump(donnees, allow_unicode=True, sort_keys=False, width=100),
         encoding="utf-8",
     )
-    print(f"{len(donnees['articles'])} articles écrits dans {args.sortie}")  # type: ignore[arg-type]
+    print(f"Sortie : {args.sortie}")
+    print("\n".join(rapport.lignes()))
     return 0
 
 

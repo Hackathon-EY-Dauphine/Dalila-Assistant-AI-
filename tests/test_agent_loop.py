@@ -473,3 +473,13 @@ async def test_question_hors_catalogue_reponse_prudente(
     assert r.outils[0].resultat["statut"] == "trouve"
     assert [v.accepte for v in r.verdicts] == [False, True]
     assert any("pas vérifié" in m for m in r.verdicts[0].motifs)
+
+
+def test_prompt_annonce_le_vrai_budget_doutils(catalogue: Catalogue) -> None:
+    """Le prompt ne demande jamais plus d'appels que la boucle n'en permet."""
+    from sawti.agent.loop import construire_prompt
+
+    for n in (1, 2, 3):
+        prompt = construire_prompt(catalogue, n)
+        assert f"au plus {n} appels d'outils dans ce tour" in prompt
+        assert "{max_outils}" not in prompt

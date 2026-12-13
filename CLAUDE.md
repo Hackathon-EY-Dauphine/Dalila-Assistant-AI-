@@ -91,6 +91,10 @@ alembic -c api/alembic.ini revision --autogenerate -m "..."   # nouvelle migrati
 - `mcp-droits` n'a ni base ni secret : la situation lui est passée par la boucle d'agent.
 - Articles `a_valider` (CSP importé, 1993, non relu) : servis par `chercher_article` seulement si
   `SAWTI_ARTICLES_NON_VALIDES=true`. Le résultat porte alors `source_non_validee` et le vérificateur exige la prudence.
+  `statut_validation` (a_valider, en_verification, valide, obsolete) : « valide » exige `a_valider: false`,
+  un juriste nommé et `derniere_verification` ; un article `obsolete` n'est jamais servi.
+- Vérificateur : un article cité (« article N », « الفصل N ») doit avoir été renvoyé dans la session ;
+  ses nombres ne prouvent que les phrases qui le citent ; la prudence le suit aux tours suivants.
 - `mcp-recherche` ne fait aucun appel réseau à la question (index local) ; `mcp-documents` ne renvoie
   que le type (liste fermée) et les dates lus par la vision, `image_id` est injecté comme `session_id`.
 - Les tests de base utilisent `sawti_test` (dérivée de `DATABASE_URL`) ; sans base ils sont

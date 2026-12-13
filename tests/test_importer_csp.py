@@ -80,3 +80,37 @@ def test_csp_importe_jamais_servi_comme_valide() -> None:
     assert all(a["a_valider"] is True for a in donnees["articles"])
     ids = {a.id for t in charger_catalogue().textes_de_loi for a in t.articles}
     assert {"csp_1", "csp_53bis", "csp_56", "csp_213"} <= ids
+
+
+def test_extraction_vide_ou_scannee_refusee() -> None:
+    import pytest
+
+    m = _module()
+    with pytest.raises(m.ExtractionInvalide):
+        m.verifier_extraction([])
+    with pytest.raises(m.ExtractionInvalide, match="OCR"):
+        m.verifier_extraction(["", "  ", "Art. 1 : texte assez long pour compter comme du texte."])
+    with pytest.raises(m.ExtractionInvalide, match="illisibles"):
+        m.verifier_extraction(["\ufffd" * 50 + "x" * 100])
+    page = "Art. 1 : un texte assez long pour être une vraie page de texte."
+    assert m.verifier_extraction([page, "", page]) == [2]
+
+
+def test_rapport_signale_doublons_trous_et_vides() -> None:
+    m = _module()
+    texte = (
+        "LIVRE PREMIER DU MARIAGE\n"
+        "Art. 1 : Premier.\n"
+        "Art. 1 : Doublon.\n"
+        "Art. 3 : Troisième.\n"
+        "Art. 4 :\n"
+    )
+    rapport = m.Rapport()
+    donnees = m.vers_yaml(m.decouper(texte), "test", dt.date(2026, 1, 1), rapport)
+    assert rapport.doublons == ["1"]
+    assert rapport.vides == ["4"]
+    assert rapport.numeros_manquants == [2]
+    assert rapport.articles == 2
+    art = donnees["articles"][0]
+    assert art["numero"] == "1" and art["statut_validation"] == "a_valider"
+    assert art["chapitre"] == "LIVRE PREMIER DU MARIAGE"
