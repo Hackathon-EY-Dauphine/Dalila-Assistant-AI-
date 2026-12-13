@@ -27,7 +27,7 @@ SPEC_DELEGUER = OutilLLM(
 )
 
 _SYSTEME = (
-    "Tu es le sous-agent juridique de Sawti. On te donne le résultat du moteur de règles. "
+    "Tu es le sous-agent juridique de Dalila. On te donne le résultat du moteur de règles. "
     "Écris en français, en 2 phrases au plus, ce qui est possible et quelle information "
     "demander en priorité. N'ajoute AUCUN droit, nombre, montant ou délai absent du résultat. "
     'Réponds en JSON : {"explication_fr": "..."}'

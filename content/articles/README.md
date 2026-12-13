@@ -20,3 +20,23 @@ articles:
     valideur: "Nom du juriste"
     version: 2026-12-12
 ```
+
+## `csp.yaml` : import automatique (DÉMO seulement)
+
+`csp.yaml` est **généré** par `scripts/importer_csp.py` à partir du PDF du texte français
+publié par observatoire-enfance.tn (« code du statut personnel_fr.pdf »). Le script recopie
+chaque article mot pour mot. Il ne fait que recoller les lignes et retirer les notes de bas de
+page et les numéros de page. Il ne l'écrit jamais de mémoire.
+
+- Ce texte est **consolidé jusqu'en 1993 : il n'est pas à jour** (par exemple, l'âge du mariage
+  de l'article 5 a changé depuis).
+- Chaque article porte `a_valider: true`. `chercher_article` ne le sert que si
+  `SAWTI_ARTICLES_NON_VALIDES=true` (démo). Le résultat porte alors `source_non_validee`, et le
+  vérificateur exige que Dalila dise « pas encore vérifié » et propose l'aide judiciaire.
+- Pour valider un article : un juriste le compare au texte en vigueur (JORT, iort.gov.tn), le
+  corrige, remplit `valideur` et retire `a_valider`. Il faut alors le déplacer dans un fichier
+  tenu à la main, car `csp.yaml` est écrasé à chaque import.
+
+```bash
+py -3.12 -I scripts/importer_csp.py chemin/vers/csp_fr.pdf   # réécrit content/articles/csp.yaml
+```

@@ -5,6 +5,8 @@ Lancer : python -m mcp_servers.droits.server   (SAWTI_MCP_TRANSPORT=stdio|stream
 
 from __future__ import annotations
 
+import os
+
 from mcp.server.mcpserver import MCPServer
 
 from mcp_servers.common import lancer, refus_en_erreur_outil
@@ -23,7 +25,7 @@ def creer_serveur(service: DroitsService) -> MCPServer:
     mcp = MCPServer(
         "sawti-droits",
         instructions=(
-            "Savoir juridique validé de Sawti. Ces outils sont la seule source sur les droits, "
+            "Savoir juridique validé de Dalila. Ces outils sont la seule source sur les droits, "
             "les pièces, les bureaux et les articles de loi."
         ),
     )
@@ -49,7 +51,11 @@ def creer_serveur(service: DroitsService) -> MCPServer:
 
     @mcp.tool()
     def chercher_article(question: str) -> ResultatChercherArticle:
-        """Cite mot pour mot les articles de loi validés liés à la question. Ne conclut jamais."""
+        """Cite mot pour mot les articles de loi (Code du statut personnel…) liés à la question.
+
+        question : quelques mots-clés EN FRANÇAIS (« garde des enfants », « pension alimentaire »).
+        Ne conclut jamais sur un droit.
+        """
         with refus_en_erreur_outil():
             return service.chercher_article(question)
 
@@ -64,7 +70,8 @@ def creer_serveur(service: DroitsService) -> MCPServer:
 
 
 def main() -> None:
-    lancer(creer_serveur(DroitsService(charger_catalogue())))
+    demo = os.environ.get("SAWTI_ARTICLES_NON_VALIDES", "").lower() in ("1", "true", "oui")
+    lancer(creer_serveur(DroitsService(charger_catalogue(), articles_non_valides=demo)))
 
 
 if __name__ == "__main__":

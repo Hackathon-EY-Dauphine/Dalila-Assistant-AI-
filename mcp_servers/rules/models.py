@@ -322,7 +322,11 @@ class ConfigUrgence(_Strict):
 
 
 class Article(_Strict):
-    """Article de loi cité mot pour mot, validé par un juriste."""
+    """Article de loi cité mot pour mot, validé par un juriste.
+
+    ``a_valider`` : importé du texte officiel par script, pas encore relu par un juriste.
+    Servi seulement en mode démo (SAWTI_ARTICLES_NON_VALIDES), et signalé comme tel.
+    """
 
     id: str
     reference: str
@@ -331,6 +335,7 @@ class Article(_Strict):
     mots_cles: tuple[str, ...] = ()
     valideur: str
     version: dt.date
+    a_valider: bool = False
 
     @model_validator(mode="after")
     def _un_texte(self) -> Article:

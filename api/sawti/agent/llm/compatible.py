@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 import json
 import re
+import ssl
 import time
 from collections.abc import Sequence
 from typing import Any
@@ -16,6 +17,20 @@ from typing import Any
 import httpx
 
 from sawti.agent.llm.base import AppelOutil, LLMIndisponible, Message, OutilLLM, ReponseLLM
+
+
+def _contexte_tls() -> ssl.SSLContext | bool:
+    """Certificats du système (Windows, macOS, Linux) plutôt que certifi.
+
+    Un antivirus qui inspecte le HTTPS (Avast, Kaspersky…) met sa racine dans le magasin
+    de Windows, pas dans certifi : sans ça, Groq échoue en CERTIFICATE_VERIFY_FAILED.
+    La vérification reste entière. Sans truststore : comportement par défaut d'httpx.
+    """
+    try:
+        import truststore
+    except ImportError:
+        return True
+    return truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
 
 
 def _message_vers_api(m: Message) -> dict[str, Any]:
@@ -111,7 +126,9 @@ class LLMCompatible:
         self._temperature = temperature
         self._attente_max_s = attente_max_s  # 429 : on attend si le fournisseur le demande
         entetes = {"Authorization": f"Bearer {cle_api}"} if cle_api else {}
-        self._client = client or httpx.AsyncClient(timeout=timeout_s, headers=entetes)
+        self._client = client or httpx.AsyncClient(
+            timeout=timeout_s, headers=entetes, verify=_contexte_tls()
+        )
 
     async def chat(
         self,
@@ -152,11 +169,16 @@ class LLMCompatible:
         donnees: dict[str, Any]
         try:
             r = await self._client.post(self._url, json=corps)
-            for _ in range(2):  # quota par minute dépassé (offres gratuites) : attendre et rejouer
-                attente = _attente_demandee(r) if r.status_code == 429 else None
-                if attente is None or attente > self._attente_max_s:
+            # Quota par minute dépassé (offres gratuites) : attendre et rejouer, tant que
+            # l'attente TOTALE reste sous attente_max_s. Deux essais ne suffisaient pas avec
+            # Groq gratuit (8 000 tokens/min pour des prompts de 4 000 à 5 000).
+            attendu = 0.0
+            while r.status_code == 429:
+                attente = _attente_demandee(r)
+                if attente is None or attendu + attente > self._attente_max_s:
                     break
                 await asyncio.sleep(attente + 0.5)
+                attendu += attente + 0.5
                 r = await self._client.post(self._url, json=corps)
             if r.status_code == 400 and (message_recupere := _recuperer_generation(r, outils)):
                 donnees = {"choices": [{"message": message_recupere, "finish_reason": "stop"}]}

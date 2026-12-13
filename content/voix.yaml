@@ -3,8 +3,8 @@
 
 # Au décroché.
 accueil:
-  fr: Bonjour, je suis Sawti. Je t'écoute, raconte-moi.
-  darija: عسلامة، أنا صوتي. نسمع فيك، احكيلي.
+  fr: Bonjour, je suis Dalila. Je t'écoute, raconte-moi.
+  darija: عسلامة، أنا دليلة. نسمع فيك، احكيلي.
 
 # Clip d'attente : part si l'agent n'a pas répondu après SAWTI_WAIT_CLIP_AFTER_MS.
 attente:

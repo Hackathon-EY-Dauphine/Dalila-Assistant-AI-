@@ -28,7 +28,7 @@ async def demarrage(app: FastAPI) -> AsyncIterator[None]:
         yield
 
 
-app = FastAPI(title="Sawti", version=__version__, lifespan=demarrage)
+app = FastAPI(title="Dalila", version=__version__, lifespan=demarrage)
 app.include_router(routeur_appel)
 app.include_router(routeur_stats)
 app.include_router(routeur_documents)

@@ -1,4 +1,4 @@
-# Sawti : avancement et travail en équipe
+# Dalila : avancement et travail en équipe
 
 > État au 12 décembre 2026, après la phase 2. Phase 3 en cours, sur un LLM local (Ollama). Ce document dit ce qui existe, comment démarrer, et comment se répartir la suite sans se marcher dessus.
 > Le plan complet est dans [PLAN_SAWTI.md](../PLAN_SAWTI.md), les règles de code dans [CLAUDE.md](../CLAUDE.md).
@@ -115,7 +115,7 @@ Depuis un conteneur Docker, Ollama sur la machine hôte se joint par `http://hos
 
 ### Limites connues du modèle local
 
-- **La darija est faible.** Un modèle de 4 milliards de paramètres glisse vers l'arabe standard ou le français. Le vérificateur bloquera plus souvent, et Sawti lira alors la fiche validée.
+- **La darija est faible.** Un modèle de 4 milliards de paramètres glisse vers l'arabe standard ou le français. Le vérificateur bloquera plus souvent, et Dalila lira alors la fiche validée.
 - **Il est lent** sur une petite carte graphique, souvent au-delà des 2 à 3 s visées par tour.
 - **Ses appels d'outils sont moins fiables.**
 
@@ -243,7 +243,7 @@ Du navigateur vers le serveur : trames **binaires** en PCM 16 bits, 16 kHz, mono
 {"type": "document", "image_id": "..."}      // photo déjà déposée par POST /api/documents (phase 7)
 ```
 
-Du serveur vers le navigateur : trames **binaires** contenant l'audio de Sawti (format défini par le lot C), plus ces messages JSON :
+Du serveur vers le navigateur : trames **binaires** contenant l'audio de Dalila (format défini par le lot C), plus ces messages JSON :
 
 ```json
 {"type": "transcription", "texte": "...", "final": true}

@@ -34,6 +34,18 @@ dev = [
     "mypy>=1.10",
     "types-PyYAML",
 ]
+# ASR Whisper (TuniSpeech-AI/whisper-tunisian-dialect, CC-BY-NC-4.0 : démo/recherche seulement).
+# faster-whisper l'exécute ; transformers + torch ne servent qu'à la conversion en int8.
+whisper = [
+    "faster-whisper>=1.1",
+    "transformers>=4.40",
+    "torch>=2.2",
+]
+# Carte graphique NVIDIA sous Windows/Linux, sans installer le toolkit CUDA.
+whisper-gpu = [
+    "nvidia-cublas-cu12",
+    "nvidia-cudnn-cu12>=9,<10",
+]
 
 [tool.setuptools.packages.find]
 where = ["api", "."]
@@ -67,5 +79,5 @@ strict = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["vosk", "vosk.*", "onnxruntime", "onnxruntime.*", "edge_tts", "edge_tts.*"]
+module = ["vosk", "vosk.*", "onnxruntime", "onnxruntime.*", "edge_tts", "edge_tts.*", "torch", "torch.*", "transformers", "transformers.*", "faster_whisper", "faster_whisper.*", "ctranslate2", "ctranslate2.*"]
 ignore_missing_imports = true

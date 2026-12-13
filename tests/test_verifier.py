@@ -229,6 +229,33 @@ def test_aide_judiciaire_non_eligible_pas_proposee(verif: Verificateur) -> None:
     assert any("non éligible" in m for m in v.motifs)
 
 
+ARTICLE = {
+    "articles": [{"id": "csp_56", "reference": "Code du statut personnel, article 56"}],
+    "source_non_validee": True,
+}
+
+
+def test_article_non_relu_reponse_prudente(verif: Verificateur) -> None:
+    r = _rep(
+        "Selon l'article 56 du Code du statut personnel, le père doit loger l'enfant et la "
+        "mère qui le garde. Ce texte n'est pas encore vérifié : l'aide judiciaire peut t'aider.",
+        "الفصل 56 من مجلة الأحوال الشخصية يقول بو الصغير لازمو يسكّنو هو وأمو. "
+        "أما مازالت ما تثبتتش، الإعانة العدلية تنجم تعاونك.",
+        "information",
+    )
+    assert verif.verifier(r, [ARTICLE], resultats_du_tour=[ARTICLE]).accepte
+    sans = _rep(
+        "Selon l'article 56, le père doit loger l'enfant.",
+        "الفصل 56 يقول بو الصغير لازمو يسكّنو.",
+        "information",
+    )
+    v = verif.verifier(sans, [ARTICLE], resultats_du_tour=[ARTICLE])
+    assert any("pas vérifié" in m for m in v.motifs)
+    # Un numéro d'article qu'aucun outil n'a renvoyé reste bloqué.
+    autre = _rep("Selon l'article 57, ce n'est pas encore vérifié.", "الفصل 57، مازالت ما تثبتتش.")
+    assert any("« 57 »" in m for m in verif.verifier(autre, [ARTICLE]).motifs)
+
+
 def test_recherche_dun_tour_precedent_nimpose_rien(verif: Verificateur) -> None:
     r = _rep("Tu as des enfants ?", "عندك صغار؟")
     assert verif.verifier(r, [RECHERCHE], resultats_du_tour=[]).accepte

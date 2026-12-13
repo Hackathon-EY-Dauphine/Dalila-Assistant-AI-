@@ -1,10 +1,10 @@
-# CLAUDE.md — Sawti
+# CLAUDE.md — Dalila
 
 Le plan complet est dans `PLAN_SAWTI.md`. Ce fichier reprend ses sections 1, 2 et 11.
 
-## Sawti en une phrase et la règle d'or
+## Dalila en une phrase et la règle d'or
 
-Sawti est une assistante vocale qui parle uniquement en darija tunisienne. Elle mène un entretien avec une femme peu ou pas lettrée, découvre les droits qu'elle ignore (pension, aide juridique, Amen social…) et l'accompagne dans ses démarches.
+Dalila est une assistante vocale qui parle uniquement en darija tunisienne. Elle mène un entretien avec une femme peu ou pas lettrée, découvre les droits qu'elle ignore (pension, aide juridique, Amen social…) et l'accompagne dans ses démarches.
 
 **La règle d'or : « l'agent est libre dans la conversation, jamais dans le droit ».**
 
@@ -24,7 +24,7 @@ Sawti est une assistante vocale qui parle uniquement en darija tunisienne. Elle 
 | LLM (production) | Modèle ouvert avec appel d'outils (vLLM ou Ollama) en Tunisie, même interface `LLM.chat()` |
 | Outils | Serveurs MCP en Python (FastMCP) + Pydantic, un serveur par domaine, moindre privilège |
 | Règles | YAML versionné + moteur Python, chaque règle a sa source et ses cas de test |
-| ASR | LinTO ASR ar-tn 0.1 via Vosk, CPU, streaming (Whisper écarté) |
+| ASR | `TuniSpeech-AI/whisper-tunisian-dialect` (Whisper large-v2 affiné sur la darija), depuis **huggingface.co**, safetensors, converti localement en CTranslate2 int8 et exécuté par `faster-whisper` (GPU si disponible, sinon CPU) ; phrase entière à la fin (pas de streaming) ; CC-BY-NC-4.0 : démo/recherche seulement. LinTO ar-tn 0.1 (Vosk) reste en repli automatique si Whisper manque (`SAWTI_ASR_BACKEND=linto` pour le forcer) |
 | VAD | Silero VAD |
 | TTS (démo) | edge-tts, voix `ar-TN-ReemNeural` (non officiel, données fictives seulement) |
 | TTS (local) | silma-tts-derja (CC-BY-NC-4.0 : démo/recherche seulement) |
@@ -34,7 +34,8 @@ Sawti est une assistante vocale qui parle uniquement en darija tunisienne. Elle 
 | Livraison | Docker Compose (`api`, `mcp-*`, `db`, `web`) |
 | Agent « démarches » | Conservé, en dernière phase |
 
-Ne rien télécharger depuis `huggingpeers.co` (imitation de Hugging Face).
+Ne rien télécharger depuis `huggingpeers.co` (imitation de Hugging Face), même un modèle du même
+nom : TuniSpeech se prend uniquement sur `huggingface.co/TuniSpeech-AI/whisper-tunisian-dialect`.
 
 ## Règles pour Claude Code
 
@@ -57,7 +58,8 @@ Ne rien télécharger depuis `huggingpeers.co` (imitation de Hugging Face).
 ## Commandes
 
 ```bash
-pip install -e ".[dev]"                 # dépendances Python (sans venv)
+pip install -e ".[dev,whisper,whisper-gpu]"   # dépendances Python (sans venv), ASR Whisper + GPU NVIDIA
+py -3.12 scripts/download_models.py     # LinTO, Silero VAD et Whisper tunisien (huggingface.co)
 ruff check . && ruff format --check .   # lint
 mypy                                    # typage
 pytest                                  # tests
@@ -65,11 +67,12 @@ uvicorn sawti.main:app --reload --app-dir api   # API locale sur :8000
 cd web && npm install && npm run dev    # front sur :5173
 docker compose up --build               # tout (db, migrate, api, mcp-dossier, mcp-droits, mcp-recherche, mcp-documents, web)
 py -3.12 scripts/demo_mcp.py            # appelle chaque outil MCP par HTTP
-py -3.12 -m sawti.cli --debug          # parler à Sawti au clavier (Ollama + base lancés)
+py -3.12 -m sawti.cli --debug          # parler à Dalila au clavier (Ollama + base lancés)
 py -3.12 -m sawti.cli --debug --script scripts/scenario_reference.txt
 py -3.12 evals/run_evals.py             # rejoue les 20 conversations-types (base + LLM lancés)
 py -3.12 scripts/seed_demo.py --effacer  # statistiques FICTIVES pour l'écran ministère
 py -3.12 scripts/indexer_sources.py      # index local des sites officiels (data/index_sources.json)
+py -3.12 -I scripts/importer_csp.py <csp_fr.pdf>  # CSP 1993 -> content/articles/csp.yaml (a_valider, démo)
 # dans la CLI : /photo content/documents/exemples/jugement_fictif.png
 alembic -c api/alembic.ini revision --autogenerate -m "..."   # nouvelle migration
 ```
@@ -86,6 +89,8 @@ alembic -c api/alembic.ini revision --autogenerate -m "..."   # nouvelle migrati
 - Statistiques : événements anonymes écrits par la passerelle voix (`StatsAppel`), jamais par la
   boucle d'agent ; agrégats masqués (< 5, plus masquage secondaire) dans `api/sawti/stats/`.
 - `mcp-droits` n'a ni base ni secret : la situation lui est passée par la boucle d'agent.
+- Articles `a_valider` (CSP importé, 1993, non relu) : servis par `chercher_article` seulement si
+  `SAWTI_ARTICLES_NON_VALIDES=true`. Le résultat porte alors `source_non_validee` et le vérificateur exige la prudence.
 - `mcp-recherche` ne fait aucun appel réseau à la question (index local) ; `mcp-documents` ne renvoie
   que le type (liste fermée) et les dates lus par la vision, `image_id` est injecté comme `session_id`.
 - Les tests de base utilisent `sawti_test` (dérivée de `DATABASE_URL`) ; sans base ils sont

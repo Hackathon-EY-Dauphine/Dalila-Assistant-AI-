@@ -1,6 +1,7 @@
-// Page « téléphone » : un appel à Sawti dans le navigateur (contrat WS /ws/call, AVANCEMENT §5.4).
+// Page « téléphone » : un appel à Dalila dans le navigateur (contrat WS /ws/call, AVANCEMENT §5.4).
 // Elle entend seulement la darija ; le panneau agent à droite (français, outils, latences) est pour l'équipe.
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
+import { IconeAppareil, IconeEnvoyer, IconeTelephone } from "../components/Icones";
 import AgentPanel, { type Latences, type Outil, type TourPanneau, type Verdict } from "./AgentPanel";
 
 type Etat = "repos" | "connexion" | "ecoute" | "reflechit" | "parle" | "fin";
@@ -24,16 +25,38 @@ type MessageServeur =
   | { type: "couper" }
   | { type: "erreur"; message: string };
 
-type Ligne = { qui: "elle" | "sawti"; texte: string; fr?: string; image?: string };
+type Ligne = { qui: "elle" | "dalila"; texte: string; fr?: string; image?: string };
 
-const LIBELLES: Record<Etat, string> = {
-  repos: "Prête à appeler",
-  connexion: "Connexion…",
-  ecoute: "Sawti t'écoute",
-  reflechit: "Sawti réfléchit…",
-  parle: "Sawti parle",
-  fin: "Appel terminé",
+// Libellé français (équipe) + darija (elle) : l'état se lit aussi sur la pastille animée.
+const LIBELLES: Record<Etat, { fr: string; darija: string }> = {
+  repos: { fr: "Prête à répondre", darija: "حاضرة" },
+  connexion: { fr: "Connexion…", darija: "نستنّاو شوية" },
+  ecoute: { fr: "Dalila t'écoute", darija: "نسمع فيك" },
+  reflechit: { fr: "Dalila réfléchit…", darija: "نخمّم" },
+  parle: { fr: "Dalila parle", darija: "نحكي" },
+  fin: { fr: "Appel terminé", darija: "يعطيك الصحة" },
 };
+
+// Pastille centrale : couleur et mouvement selon l'état (lisible sans savoir lire).
+function Orbe({ etat }: { etat: Etat }) {
+  return (
+    <div className="orbe" data-etat={etat} aria-hidden>
+      <span className="orbe-anneau" />
+      <span className="orbe-anneau" />
+      <span className="orbe-anneau" />
+      <span className="orbe-coeur">د</span>
+    </div>
+  );
+}
+
+// Une bulle ne change jamais une fois affichée : memo évite de la redessiner à chaque mot transcrit.
+const Bulle = memo(function Bulle({ l }: { l: Ligne }) {
+  return (
+    <p className={`bulle ${l.qui}`}>
+      {l.image ? <img className="photo" src={l.image} alt="Photo envoyée" /> : l.texte}
+    </p>
+  );
+});
 
 // Lecture des phrases MP3 l'une après l'autre ; « couper » vide la file tout de suite.
 class Lecteur {
@@ -89,6 +112,7 @@ export default function Phone() {
   const ctx = useRef<AudioContext | null>(null);
   const lecteur = useRef<Lecteur | null>(null);
   const flux = useRef<MediaStream | null>(null);
+  const ctxMicro = useRef<AudioContext | null>(null);
   const finConv = useRef<HTMLDivElement | null>(null);
   const choixPhoto = useRef<HTMLInputElement | null>(null);
   const [envoiPhoto, setEnvoiPhoto] = useState(false);
@@ -125,7 +149,7 @@ export default function Phone() {
         } else setPartiel(m.texte);
         break;
       case "reponse":
-        setLignes((l) => [...l, { qui: "sawti", texte: m.darija, fr: m.fr }]);
+        setLignes((l) => [...l, { qui: "dalila", texte: m.darija, fr: m.fr }]);
         majTour((t) => ({
           ...t,
           compris: m.compris_fr,
@@ -171,6 +195,16 @@ export default function Phone() {
     const audio = new AudioContext();
     ctx.current = audio;
     lecteur.current = new Lecteur(audio);
+    // Contexte du micro à 16 kHz : le navigateur rééchantillonne avec un vrai filtre (meilleur
+    // pour l'ASR) ; la lecture de Dalila garde son contexte à pleine qualité. Créé ICI, pendant
+    // le clic, avant tout await : créé après, Chrome le laisse « suspendu » et le micro se tait.
+    let ctx16: AudioContext | null = null;
+    try {
+      ctx16 = new AudioContext({ sampleRate: 16000 });
+    } catch {
+      ctx16 = null;
+    }
+    ctxMicro.current = ctx16;
 
     const proto = location.protocol === "https:" ? "wss" : "ws";
     const socket = new WebSocket(`${proto}://${location.host}/ws/call`);
@@ -187,25 +221,47 @@ export default function Phone() {
     socket.onerror = () => setErreur("Connexion impossible à l'API (uvicorn lancé ?)");
 
     try {
-      // Annulation d'écho : sinon le micro entend la voix de Sawti et la coupe.
+      // Annulation d'écho : sinon le micro entend la voix de Dalila et la coupe.
       const micro = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
       });
       flux.current = micro;
-      await audio.audioWorklet.addModule("/micro-worklet.js");
-      const noeud = new AudioWorkletNode(audio, "micro-pcm");
+      let entree: AudioContext = audio;
+      let source: MediaStreamAudioSourceNode | null = null;
+      if (ctx16) {
+        try {
+          source = ctx16.createMediaStreamSource(micro);
+          entree = ctx16;
+        } catch {
+          // Firefox : refuse un taux différent de celui du micro.
+          void ctx16.close();
+          ctxMicro.current = null;
+        }
+      }
+      // Sinon : contexte de lecture, le worklet rééchantillonne lui-même.
+      source ??= audio.createMediaStreamSource(micro);
+      await entree.resume();
+      await entree.audioWorklet.addModule("/micro-worklet.js");
+      const noeud = new AudioWorkletNode(entree, "micro-pcm");
       noeud.port.onmessage = (e: MessageEvent<ArrayBuffer>) => {
         if (socket.readyState === WebSocket.OPEN) socket.send(e.data);
       };
-      audio.createMediaStreamSource(micro).connect(noeud);
-    } catch {
-      setErreur("Micro refusé ou absent : la saisie au clavier reste possible.");
+      source.connect(noeud);
+      // Relié à la sortie par un volume nul : garantit que le navigateur fait tourner le worklet.
+      const muet = entree.createGain();
+      muet.gain.value = 0;
+      noeud.connect(muet).connect(entree.destination);
+    } catch (e) {
+      console.error("micro", e);
+      setErreur(`Micro refusé ou absent (${String(e)}) : la saisie au clavier reste possible.`);
     }
   }
 
   function arreterMicro() {
     flux.current?.getTracks().forEach((t) => t.stop());
     flux.current = null;
+    void ctxMicro.current?.close();
+    ctxMicro.current = null;
   }
 
   function raccrocher() {
@@ -261,33 +317,73 @@ export default function Phone() {
 
   return (
     <div className="phone-page">
-      <section className="phone">
-        <header className="phone-etat" data-etat={etat}>
-          <span className="voyant" />
-          {LIBELLES[etat]}
-        </header>
+      <section className="phone" aria-label="Appel avec Dalila">
+        <span className="phone-encoche" />
 
-        <div className="conversation" dir="rtl">
-          {lignes.map((l, i) => (
-            <p key={i} className={`bulle ${l.qui}`}>
-              {l.image ? <img className="photo" src={l.image} alt="Photo envoyée" /> : l.texte}
+        <div className="scene">
+          <Orbe etat={etat} />
+          <p className="phone-etat" role="status" aria-live="polite">
+            {etat === "parle" && (
+              <span className="ondes" aria-hidden>
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
+            )}
+            {LIBELLES[etat].fr}
+            <span className="arabe" lang="ar">
+              · {LIBELLES[etat].darija}
+            </span>
+          </p>
+        </div>
+
+        <div className="conversation" dir="rtl" lang="ar">
+          {lignes.length === 0 && !partiel && (
+            <p className="conversation-vide" dir="ltr" lang="fr">
+              {enAppel
+                ? "Parlez en darija, Dalila vous écoute."
+                : "Appuyez sur le bouton vert : Dalila répond en darija et vous aide à connaître vos droits."}
             </p>
+          )}
+          {lignes.map((l, i) => (
+            <Bulle key={i} l={l} />
           ))}
           {partiel && <p className="bulle elle partiel">{partiel}</p>}
           <div ref={finConv} />
         </div>
 
-        {erreur && <p className="erreur">{erreur}</p>}
+        {erreur && (
+          <p className="erreur" role="alert">
+            {erreur}
+          </p>
+        )}
 
-        <div className="touches">
+        <div className="outils-appel">
           {["1", "2", "3", "0"].map((v) => (
-            <button key={v} disabled={!enAppel} onClick={() => {
+            <button
+              key={v}
+              className="touche"
+              disabled={!enAppel}
+              aria-label={`Touche ${v}`}
+              onClick={() => {
                 derniereElle.current = `(touche ${v})`;
                 envoyer({ type: "touche", valeur: v });
-              }}>
+              }}
+            >
               {v}
             </button>
           ))}
+          <button
+            className="icone-bouton"
+            disabled={!enAppel || envoiPhoto}
+            onClick={() => choixPhoto.current?.click()}
+            aria-label="Envoyer la photo d'un courrier"
+            title={envoiPhoto ? "Envoi…" : "Photo d'un courrier"}
+          >
+            <IconeAppareil />
+          </button>
         </div>
 
         <form
@@ -301,11 +397,12 @@ export default function Phone() {
             dir="auto"
             value={saisie}
             disabled={!enAppel}
-            placeholder="Saisie de secours au clavier"
+            placeholder="Écrire au clavier (secours)"
+            aria-label="Message écrit"
             onChange={(e) => setSaisie(e.target.value)}
           />
-          <button type="submit" disabled={!enAppel}>
-            Envoyer
+          <button type="submit" disabled={!enAppel || !saisie.trim()} aria-label="Envoyer">
+            <IconeEnvoyer />
           </button>
         </form>
 
@@ -321,17 +418,16 @@ export default function Phone() {
             if (f) void envoyerPhoto(f);
           }}
         />
-        <button className="photo-bouton" disabled={!enAppel || envoiPhoto} onClick={() => choixPhoto.current?.click()}>
-          {envoiPhoto ? "Envoi…" : "📷 Photo d'un courrier"}
-        </button>
 
         {enAppel ? (
-          <button className="raccrocher" onClick={raccrocher}>
+          <button className="appel-bouton raccrocher" onClick={raccrocher}>
+            <IconeTelephone />
             Raccrocher
           </button>
         ) : (
-          <button className="appeler" onClick={() => void appeler()}>
-            Appeler Sawti
+          <button className="appel-bouton appeler" onClick={() => void appeler()}>
+            <IconeTelephone />
+            Appeler Dalila
           </button>
         )}
       </section>

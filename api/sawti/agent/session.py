@@ -72,7 +72,12 @@ async def ouvrir_agent(
     llm = llm or creer_llm(settings)
 
     dossier = Client(settings.sawti_mcp_dossier_url or serveur_dossier(service_dossier))
-    droits = Client(settings.sawti_mcp_droits_url or serveur_droits(DroitsService(catalogue)))
+    droits = Client(
+        settings.sawti_mcp_droits_url
+        or serveur_droits(
+            DroitsService(catalogue, articles_non_valides=settings.sawti_articles_non_valides)
+        )
+    )
     recherche = Client(
         settings.sawti_mcp_recherche_url
         or serveur_recherche(service_recherche or recherche_depuis_env())

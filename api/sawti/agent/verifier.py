@@ -12,7 +12,8 @@ Quatre contrôles, sur ``reponse_fr`` et ``reponse_darija`` :
 4. Darija : aucune lettre latine, aucun mot français transcrit, termes techniques du
    glossaire.
 5. Réponse prudente (PLAN §3.6, niveau 3) : si un outil de CE tour a renvoyé une source non
-   validée (``source_non_validee``, recherche sur les sites officiels), la réponse doit dire
+   validée (``source_non_validee`` : recherche sur les sites officiels, ou article de loi
+   importé que nul juriste n'a encore relu), la réponse doit dire
    que l'information n'est pas vérifiée (fr et darija) et proposer l'aide judiciaire
    (content/recherche.yaml).
 """
@@ -201,9 +202,15 @@ class Verificateur:
         if prudence:
             formules = self.catalogue.recherche.prudence
             if not trouver_expressions(fr, formules.fr):
-                motifs.append("source non validée : dire en français que ce n'est pas vérifié")
+                motifs.append(
+                    "source non validée : dire en français que ce n'est pas vérifié"
+                    f" (écrire « {formules.fr[0]} »)"
+                )
             if not trouver_expressions(darija, formules.darija, sans_prefixes=True):
-                motifs.append("source non validée : dire en darija que ce n'est pas vérifié")
+                motifs.append(
+                    "source non validée : dire en darija que ce n'est pas vérifié"
+                    f" (écrire « {formules.darija[0]} »)"
+                )
             if statuts.get(aide) != "non_eligible" and aide not in self.droits_cites(darija):
                 nom = self.catalogue.fiches[aide].nom_darija
                 motifs.append(f"source non validée : proposer « {nom} »")
