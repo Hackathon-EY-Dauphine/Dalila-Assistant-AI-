@@ -72,7 +72,8 @@ py -3.12 -m sawti.cli --debug --script scripts/scenario_reference.txt
 py -3.12 evals/run_evals.py             # rejoue les 20 conversations-types (base + LLM lancés)
 py -3.12 scripts/seed_demo.py --effacer  # statistiques FICTIVES pour l'écran ministère
 py -3.12 scripts/indexer_sources.py      # index local des sites officiels (data/index_sources.json)
-py -3.12 -I scripts/importer_csp.py <csp_fr.pdf>  # CSP 1993 -> content/articles/csp.yaml (a_valider, démo)
+py -3.12 -I scripts/importer_csp.py <csp_fr.pdf>  # essai : rapport et différences dans data/imports/
+py -3.12 -I scripts/importer_csp.py <csp_fr.pdf> --appliquer  # fusion prudente dans content/articles/
 # dans la CLI : /photo content/documents/exemples/jugement_fictif.png
 alembic -c api/alembic.ini revision --autogenerate -m "..."   # nouvelle migration
 ```
@@ -93,6 +94,9 @@ alembic -c api/alembic.ini revision --autogenerate -m "..."   # nouvelle migrati
   `SAWTI_ARTICLES_NON_VALIDES=true`. Le résultat porte alors `source_non_validee` et le vérificateur exige la prudence.
   `statut_validation` (a_valider, en_verification, valide, obsolete) : « valide » exige `a_valider: false`,
   un juriste nommé et `derniere_verification` ; un article `obsolete` n'est jamais servi.
+- Importeur : jamais de réparation silencieuse (page arabe en ordre douteux, OCR en échec ->
+  erreur fatale) ; jamais d'écrasement d'un article validé ; notes de bas de page gardées à part.
+  Failles d'accès connues : `docs/SECURITE.md`.
 - Vérificateur : un article cité (« article N », « الفصل N ») doit avoir été renvoyé dans la session ;
   ses nombres ne prouvent que les phrases qui le citent ; la prudence le suit aux tours suivants.
 - `mcp-recherche` ne fait aucun appel réseau à la question (index local) ; `mcp-documents` ne renvoie

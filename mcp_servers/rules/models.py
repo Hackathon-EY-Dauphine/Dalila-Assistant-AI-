@@ -339,6 +339,28 @@ class Amendement(_Strict):
     nature: Literal["modifie", "ajoute", "abroge", "autre"] = "autre"
 
 
+class NoteSource(_Strict):
+    """Note de bas de page recopiée telle quelle, avec sa page. Ce n'est PAS un amendement :
+    le lien note -> amendement ne se fait qu'à la relecture, preuve à l'appui."""
+
+    texte: str
+    page: int | None = None
+    appel: str | None = None  # « 1 » pour l'appel « (1) »
+    contexte: str | None = None  # appel porté par un titre plutôt qu'un article
+
+
+class ImportSource(_Strict):
+    """Trace d'un import (scripts/importer_csp.py) : quel fichier, quand, comment lu."""
+
+    fichier: str
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    date: dt.date
+    langue: Literal["fr", "ar"]
+    pages: int = Field(ge=0)
+    pages_ocr: tuple[int, ...] = ()
+    outil: str
+
+
 class Article(_Strict):
     """Article de loi cité mot pour mot, validé par un juriste.
 
@@ -371,6 +393,10 @@ class Article(_Strict):
     expressions: tuple[str, ...] = ()
     amendements: tuple[Amendement, ...] = ()
     derniere_verification: dt.date | None = None
+    pages: tuple[int, ...] = ()  # pages du PDF source
+    notes: tuple[NoteSource, ...] = ()  # notes de bas de page rattachées par leur appel
+    mention: str | None = None  # mention de l'en-tête, ex. « (جديد) »
+    ocr: bool = False  # texte lu par OCR : à comparer au document avant toute validation
 
     @model_validator(mode="after")
     def _un_texte(self) -> Article:
@@ -418,6 +444,10 @@ class TexteDeLoi(_Strict):
     publication: str | None = None  # ex. « JORT n°104 du 28 décembre 1956 »
     a_jour_au: dt.date | None = None
     officiel: bool = False  # True : source publiée par l'État (JORT, ministère)
+    # Langue qui fait foi pour CE texte, à renseigner par le juriste (jamais supposée).
+    langue_faisant_foi: Literal["ar", "fr"] | None = None
+    notes: tuple[NoteSource, ...] = ()  # notes non rattachées à un article
+    imports: tuple[ImportSource, ...] = ()
 
 
 TypeBureau = Literal[

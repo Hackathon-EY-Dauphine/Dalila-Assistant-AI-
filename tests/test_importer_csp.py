@@ -114,3 +114,15 @@ def test_rapport_signale_doublons_trous_et_vides() -> None:
     art = donnees["articles"][0]
     assert art["numero"] == "1" and art["statut_validation"] == "a_valider"
     assert art["chapitre"] == "LIVRE PREMIER DU MARIAGE"
+
+
+def test_notes_du_csp_hors_du_texte_des_articles() -> None:
+    """Régression (import 84a3819) : deux notes « * » étaient collées dans les articles 119
+    et 206. Elles sont maintenant des notes des articles 116 et 204, avec leur page."""
+    textes = {t.id: t for t in charger_catalogue().textes_de_loi}
+    articles = {a.id: a for a in textes["csp"].articles}
+    assert "MARTABA" not in (articles["csp_119"].texte_fr or "")
+    assert "entrent en vigueur" not in (articles["csp_206"].texte_fr or "")
+    assert any("MARTABA" in n.texte for n in articles["csp_116"].notes)
+    assert any("entrent en vigueur" in n.texte and n.page for n in articles["csp_204"].notes)
+    assert textes["csp"].imports and textes["csp"].imports[0].langue == "fr"

@@ -1,5 +1,5 @@
-# GÉNÉRÉ par scripts/importer_csp.py : ne pas modifier à la main, relancer le script.
-# Texte recopié mot pour mot du PDF ; NON À JOUR (1993) et NON RELU par un juriste.
+# GÉNÉRÉ par scripts/importer_csp.py : ne pas modifier le texte des articles à la main.
+# Texte recopié mot pour mot du PDF ; NON RELU par un juriste (voir statut_validation).
 # a_valider: true -> servi seulement en démo (SAWTI_ARTICLES_NON_VALIDES=true).
 id: csp
 texte: Code du statut personnel
@@ -9,6 +9,32 @@ source: 'Code du statut personnel, décret du 13 août 1956 (JORT n°104 du 28 d
 publication: Décret du 13 août 1956, JORT n°104 du 28 décembre 1956
 a_jour_au: '1993-07-12'
 officiel: false
+notes:
+- texte: (1) Modifié par la loi n° 93 - 74 du 12 juillet 1993.
+  page: 3
+  appel: '1'
+- texte: (1) Modifié par la loi n° 93 - 74 du 12 juillet 1993.
+  page: 7
+  appel: '1'
+- texte: (1) Modifié par la loi n° 93-74 du 12 juillet 1993.
+  page: 12
+  appel: '1'
+- texte: (1) Le Livre onze et ses articles 171 à 199 sont ajoutés par la loi n° 59 - 77 du 19 juin 1959.
+  page: 29
+  appel: '1'
+  contexte: 'titre : LIVRE ONZE'
+- texte: (1) Le livre XII et les articles 200 à 213 sont ajoutés par la loi n° 64-17 du 28 mai 1964.
+  page: 32
+  appel: '1'
+  contexte: 'titre : LIVRE XII'
+imports:
+- fichier: csp_fr.pdf
+  sha256: 824118c1322c332614ef5cd946f44166b9e864eb45c67c54c76d0bb0d1979011
+  date: '2026-12-13'
+  langue: fr
+  pages: 65
+  pages_ocr: []
+  outil: pypdf 7.3.1
 articles:
 - id: csp_1
   reference: Code du statut personnel, article premier
@@ -24,6 +50,8 @@ articles:
   numero: '1'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Des fiançailles
+  pages:
+  - 2
 - id: csp_2
   reference: Code du statut personnel, article 2
   texte_fr: Chacun des deux fiancés a droit à la restitution des présents offerts à l’autre, sauf rupture
@@ -38,6 +66,12 @@ articles:
   numero: '2'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Des fiançailles
+  pages:
+  - 2
+  notes:
+  - texte: (1) Modifié par la loi n° 93 - 74 du 12 juillet 1993.
+    page: 2
+    appel: '1'
 - id: csp_3
   reference: Code du statut personnel, article 3
   texte_fr: Le mariage n'est formé que par le consentement des deux époux. La présence de deux témoins
@@ -53,6 +87,8 @@ articles:
   numero: '3'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Du mariage, proprement dit
+  pages:
+  - 2
 - id: csp_4
   reference: Code du statut personnel, article 4
   texte_fr: La preuve du mariage ne peut être rapportée que par un acte authentique dans des conditions
@@ -68,6 +104,8 @@ articles:
   numero: '4'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Du mariage, proprement dit
+  pages:
+  - 2
 - id: csp_5
   reference: Code du statut personnel, article 5
   texte_fr: Les deux futurs époux ne doivent pas se trouver dans l'un des cas d'empêchement prévus par
@@ -85,6 +123,13 @@ articles:
   numero: '5'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Du mariage, proprement dit
+  pages:
+  - 2
+  notes:
+  - texte: (1) Modifié par le décret - loi n° 64 - 1 du 20 février 1964, ratifié par loi n° 64 - 1 du
+      21 avril 1964.
+    page: 2
+    appel: '1'
 - id: csp_6
   reference: Code du statut personnel, article 6
   texte_fr: Le mariage du mineur est subordonné au consentement de son tuteur et de sa mère. En cas de
@@ -100,6 +145,8 @@ articles:
   numero: '6'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Du mariage, proprement dit
+  pages:
+  - 2
 - id: csp_7
   reference: Code du statut personnel, article 7
   texte_fr: Le mariage du prodigue n'est valable qu'après consentement du curateur. Ce dernier peut, avant
@@ -114,6 +161,8 @@ articles:
   numero: '7'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Du mariage, proprement dit
+  pages:
+  - 2
 - id: csp_8
   reference: Code du statut personnel, article 8
   texte_fr: Consent au mariage du mineur le plus proche parent agnat. Il doit être saint d'esprit, de
@@ -129,6 +178,8 @@ articles:
   numero: '8'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Du mariage, proprement dit
+  pages:
+  - 2
 - id: csp_9
   reference: Code du statut personnel, article 9
   texte_fr: L'homme et la femme peuvent conclure mariage par eux-mêmes ou par mandataire. Celui qui consent
@@ -143,6 +194,8 @@ articles:
   numero: '9'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Du mariage, proprement dit
+  pages:
+  - 3
 - id: csp_10
   reference: Code du statut personnel, article 10
   texte_fr: Aucune condition spéciale n'est exigée du mandataire cité à l'article précédent. Toutefois,
@@ -159,6 +212,8 @@ articles:
   numero: '10'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Du mariage, proprement dit
+  pages:
+  - 3
 - id: csp_11
   reference: Code du statut personnel, article 11
   texte_fr: Peut être insérée dans l'acte de mariage, toute clause ou condition relative aux personnes
@@ -175,6 +230,8 @@ articles:
   numero: '11'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Du mariage, proprement dit
+  pages:
+  - 3
 - id: csp_12
   reference: Code du statut personnel, article 12
   texte_fr: La dot peut être constituée par tout bien licite évaluable en argent. Elle appartient à l'épouse.
@@ -188,6 +245,12 @@ articles:
   numero: '12'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: De la dot
+  pages:
+  - 3
+  notes:
+  - texte: (1) Modifié par la loi n° 93 - 74 du 12 juillet 1993.
+    page: 3
+    appel: '1'
 - id: csp_13
   reference: Code du statut personnel, article 13
   texte_fr: Le mari ne peut, s'il n'a pas acquitté la dot, contraindre la femme à la consommation du mariage.
@@ -203,6 +266,8 @@ articles:
   numero: '13'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: De la dot
+  pages:
+  - 3
 - id: csp_14
   reference: Code du statut personnel, article 14
   texte_fr: 'Les empêchements au mariage sont de deux sortes: permanents et provisoires. Les empêchements
@@ -219,6 +284,8 @@ articles:
   numero: '14'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Empêchements au mariage
+  pages:
+  - 3
 - id: csp_15
   reference: Code du statut personnel, article 15
   texte_fr: Est prohibé, le mariage de l'homme avec ses ascendantes et descendantes, avec ses sœurs et
@@ -233,6 +300,8 @@ articles:
   numero: '15'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Empêchements au mariage
+  pages:
+  - 3
 - id: csp_16
   reference: Code du statut personnel, article 16
   texte_fr: Est prohibé, le mariage de l'homme avec les ascendantes de sa femme dès la célébration du
@@ -248,6 +317,8 @@ articles:
   numero: '16'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Empêchements au mariage
+  pages:
+  - 3
 - id: csp_17
   reference: Code du statut personnel, article 17
   texte_fr: L'allaitement entraîne les mêmes empêchements que la parenté et l'alliance. Seul, l'enfant
@@ -264,6 +335,8 @@ articles:
   numero: '17'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Empêchements au mariage
+  pages:
+  - 3
 - id: csp_18
   reference: Code du statut personnel, article 18
   texte_fr: La polygamie est interdite. Quiconque, étant engagé dans les liens du mariage, en aura contracté
@@ -285,6 +358,13 @@ articles:
   numero: '18'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Empêchements au mariage
+  pages:
+  - 4
+  notes:
+  - texte: (1) Modifié par la loi n° 58 - 70 du 4 juillet 1958 et les alinéas 3, 4 et 5 ont été ajoutés
+      par le décret - loi n° 64 - 1 du 20 février 1964, ratifié par loi n° 64 - 1 du 21 avril 1964.
+    page: 4
+    appel: '1'
 - id: csp_19
   reference: Code du statut personnel, article 19
   texte_fr: Est prohibé, le mariage de l'homme avec la femme dont il avait été divorcé trois fois.
@@ -298,6 +378,8 @@ articles:
   numero: '19'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Empêchements au mariage
+  pages:
+  - 4
 - id: csp_20
   reference: Code du statut personnel, article 20
   texte_fr: Est prohibé, le mariage de l'homme avec la femme mariée dont l'union n'est pas encore dissoute.
@@ -312,6 +394,8 @@ articles:
   numero: '20'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Empêchements au mariage
+  pages:
+  - 4
 - id: csp_21
   reference: Code du statut personnel, article 21
   texte_fr: Est frappée de nullité, l'union qui comporte une clause contraire aux conditions essentielles
@@ -331,6 +415,13 @@ articles:
   numero: '21'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Des nullités du mariage
+  pages:
+  - 4
+  notes:
+  - texte: (1) Modifié par le décret - loi n° 64 - 1 du 20 février 1964 ratifié par la loi n° 64 - 1 du
+      21 avril 1964.
+    page: 4
+    appel: '1'
 - id: csp_22
   reference: Code du statut personnel, article 22
   texte_fr: 'Est nulle et de nul effet, sans qu''il soit besoin de recourir au divorce, l''union visée
@@ -349,6 +440,8 @@ articles:
   numero: '22'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Des nullités du mariage
+  pages:
+  - 4
 - id: csp_23
   reference: Code du statut personnel, article 23
   texte_fr: Chacun des deux époux doit traiter son conjoint avec bienveillance, vivre en bons rapports
@@ -369,6 +462,12 @@ articles:
   numero: '23'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Des obligations réciproques des époux
+  pages:
+  - 5
+  notes:
+  - texte: (1) Modifié par la loi n° 93 - 74 du 12 juillet 1993.
+    page: 5
+    appel: '1'
 - id: csp_24
   reference: Code du statut personnel, article 24
   texte_fr: Le mari ne dispose d'aucun pouvoir d'administration sur les biens propres de la femme.
@@ -382,6 +481,8 @@ articles:
   numero: '24'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: Des obligations réciproques des époux
+  pages:
+  - 5
 - id: csp_25
   reference: Code du statut personnel, article 25
   texte_fr: Si l'un des époux se plaint de tout fait lui portant préjudice de la part de l'autre époux
@@ -398,6 +499,8 @@ articles:
   numero: '25'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: des contestations entre les époux
+  pages:
+  - 5
 - id: csp_26
   reference: Code du statut personnel, article 26
   texte_fr: En cas de contestation entre les époux au sujet de la propriété des biens se trouvant au domicile
@@ -416,6 +519,8 @@ articles:
   numero: '26'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: des contestations entre les époux
+  pages:
+  - 5
 - id: csp_27
   reference: Code du statut personnel, article 27
   texte_fr: Lorsqu'un des époux prédécède et qu'une contestation s'élève entre le conjoint survivant et
@@ -431,6 +536,8 @@ articles:
   numero: '27'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: des contestations entre les époux
+  pages:
+  - 5
 - id: csp_28
   reference: Code du statut personnel, article 28
   texte_fr: En cas de dissolution du mariage avant la consommation, pour un motif imputable à l'un des
@@ -447,6 +554,12 @@ articles:
   numero: '28'
   chapitre: LIVRE PREMIER DU MARIAGE
   section: des contestations entre les époux
+  pages:
+  - 5
+  notes:
+  - texte: (1) Modifié par la loi n° 93 - 74 du 12 juillet 1993.
+    page: 5
+    appel: '1'
 - id: csp_29
   reference: Code du statut personnel, article 29
   texte_fr: Le divorce est la dissolution du mariage.
@@ -458,6 +571,8 @@ articles:
   statut_validation: a_valider
   numero: '29'
   chapitre: LIVRE SECOND DU DIVORCE
+  pages:
+  - 6
 - id: csp_30
   reference: Code du statut personnel, article 30
   texte_fr: Le divorce ne peut avoir lieu que par-devant le Tribunal.
@@ -469,6 +584,8 @@ articles:
   statut_validation: a_valider
   numero: '30'
   chapitre: LIVRE SECOND DU DIVORCE
+  pages:
+  - 6
 - id: csp_31
   reference: Code du statut personnel, article 31
   texte_fr: 'Le Tribunal prononce le divorce: 1) en cas de consentement mutuel des époux; 2) à la demande
@@ -493,6 +610,8 @@ articles:
   statut_validation: a_valider
   numero: '31'
   chapitre: LIVRE SECOND DU DIVORCE
+  pages:
+  - 6
 - id: csp_32
   reference: Code du statut personnel, article 32
   texte_fr: Le président du tribunal choisit le juge de la famille parmi ses vice-présidents. Le divorce
@@ -527,6 +646,13 @@ articles:
   statut_validation: a_valider
   numero: '32'
   chapitre: LIVRE SECOND DU DIVORCE
+  pages:
+  - 6
+  - 7
+  notes:
+  - texte: (1) Modifié par la loi n° 81 - 7 du 18 février 1981.
+    page: 7
+    appel: '1'
 - id: csp_32bis
   reference: Code du statut personnel, article 32 bis
   texte_fr: Est passible d'une peine d'emprisonnement d'un an, celui des époux qui use de manœuvres frauduleuses
@@ -539,6 +665,12 @@ articles:
   statut_validation: a_valider
   numero: 32bis
   chapitre: LIVRE SECOND DU DIVORCE
+  pages:
+  - 7
+  notes:
+  - texte: (2) Ajouté par la loi n° 93 - 74 du 12 juillet 1993.
+    page: 7
+    appel: '2'
 - id: csp_33
   reference: Code du statut personnel, article 33
   texte_fr: Si le divorce est prononcé avant la consommation du mariage, la femme a droit à la moitié
@@ -551,6 +683,8 @@ articles:
   statut_validation: a_valider
   numero: '33'
   chapitre: LIVRE SECOND DU DIVORCE
+  pages:
+  - 7
 - id: csp_34
   reference: Code du statut personnel, article 34
   texte_fr: La femme, divorcée après la consommation du mariage ou devenue veuve avant ou après la consommation
@@ -563,6 +697,8 @@ articles:
   statut_validation: a_valider
   numero: '34'
   chapitre: LIVRE TROIS DU DELAI DE VIDUITE
+  pages:
+  - 8
 - id: csp_35
   reference: Code du statut personnel, article 35
   texte_fr: La femme divorcée non enceinte observera un délai de viduité de trois mois accomplis; pour
@@ -577,6 +713,8 @@ articles:
   statut_validation: a_valider
   numero: '35'
   chapitre: LIVRE TROIS DU DELAI DE VIDUITE
+  pages:
+  - 8
 - id: csp_36
   reference: Code du statut personnel, article 36
   texte_fr: Le délai de viduité pour la femme de l'absent est le même que pour la veuve; il commence à
@@ -589,6 +727,8 @@ articles:
   statut_validation: a_valider
   numero: '36'
   chapitre: LIVRE TROIS DU DELAI DE VIDUITE
+  pages:
+  - 8
 - id: csp_37
   reference: Code du statut personnel, article 37
   texte_fr: L'obligation alimentaire prend sa source dans le mariage, la parenté ou l'engagement volontaire.
@@ -600,6 +740,8 @@ articles:
   statut_validation: a_valider
   numero: '37'
   chapitre: LIVRE QUATRE DE L'OBLIGATION ALIMENTAIRE
+  pages:
+  - 9
 - id: csp_38
   reference: Code du statut personnel, article 38
   texte_fr: Le mari doit des aliments à la femme après la consommation du mariage et durant le délai de
@@ -612,6 +754,8 @@ articles:
   statut_validation: a_valider
   numero: '38'
   chapitre: LIVRE QUATRE DE L'OBLIGATION ALIMENTAIRE
+  pages:
+  - 9
 - id: csp_39
   reference: Code du statut personnel, article 39
   texte_fr: Le mari indigent ne doit pas d'aliments. Cependant, si, à l'expiration d'un délai de deux
@@ -626,6 +770,8 @@ articles:
   statut_validation: a_valider
   numero: '39'
   chapitre: LIVRE QUATRE DE L'OBLIGATION ALIMENTAIRE
+  pages:
+  - 9
 - id: csp_40
   reference: Code du statut personnel, article 40
   texte_fr: Si le mari, se trouvant sans ressources, quitte la femme sans lui avoir assuré des aliments
@@ -640,6 +786,8 @@ articles:
   statut_validation: a_valider
   numero: '40'
   chapitre: LIVRE QUATRE DE L'OBLIGATION ALIMENTAIRE
+  pages:
+  - 9
 - id: csp_41
   reference: Code du statut personnel, article 41
   texte_fr: Si la femme assure sa subsistance de ses propres deniers en attendant de se pourvoir contre
@@ -652,6 +800,8 @@ articles:
   statut_validation: a_valider
   numero: '41'
   chapitre: LIVRE QUATRE DE L'OBLIGATION ALIMENTAIRE
+  pages:
+  - 9
 - id: csp_42
   reference: Code du statut personnel, article 42
   texte_fr: La créance alimentaire de la femme ne se prescrit pas.
@@ -663,6 +813,8 @@ articles:
   statut_validation: a_valider
   numero: '42'
   chapitre: LIVRE QUATRE DE L'OBLIGATION ALIMENTAIRE
+  pages:
+  - 9
 - id: csp_43
   reference: Code du statut personnel, article 43
   texte_fr: 'Ont droit aux aliments: a) les père et mère et les grands-parents paternels à quelque degré
@@ -676,6 +828,12 @@ articles:
   statut_validation: a_valider
   numero: '43'
   chapitre: LIVRE QUATRE DE L'OBLIGATION ALIMENTAIRE
+  pages:
+  - 9
+  notes:
+  - texte: (1) Modifié par la loi n°93-74 du 12 juillet 1993
+    page: 9
+    appel: '1'
 - id: csp_44
   reference: Code du statut personnel, article 44
   texte_fr: Les enfants aisés des deux sexes sont tenus de pourvoir aux aliments de ceux qui se trouvent
@@ -689,6 +847,8 @@ articles:
   statut_validation: a_valider
   numero: '44'
   chapitre: LIVRE QUATRE DE L'OBLIGATION ALIMENTAIRE
+  pages:
+  - 9
 - id: csp_45
   reference: Code du statut personnel, article 45
   texte_fr: Lorsqu'ils sont plusieurs, les enfants contribuent à la pension alimentaire en proportion
@@ -701,6 +861,8 @@ articles:
   statut_validation: a_valider
   numero: '45'
   chapitre: LIVRE QUATRE DE L'OBLIGATION ALIMENTAIRE
+  pages:
+  - 9
 - id: csp_46
   reference: Code du statut personnel, article 46
   texte_fr: Les aliments continuent à être servis aux enfants jusqu'à ce qu'ils atteignent l'âge de la
@@ -716,6 +878,8 @@ articles:
   statut_validation: a_valider
   numero: '46'
   chapitre: LIVRE QUATRE DE L'OBLIGATION ALIMENTAIRE
+  pages:
+  - 9
 - id: csp_47
   reference: Code du statut personnel, article 47
   texte_fr: En cas d'indigence du père, la mère est appelée, avant le grand-père, pour servir des aliments
@@ -728,6 +892,8 @@ articles:
   statut_validation: a_valider
   numero: '47'
   chapitre: LIVRE QUATRE DE L'OBLIGATION ALIMENTAIRE
+  pages:
+  - 9
 - id: csp_48
   reference: Code du statut personnel, article 48
   texte_fr: En cas d'empêchement de la mère, le père est tenu de pourvoir aux frais de l'allaitement conformément
@@ -740,6 +906,8 @@ articles:
   statut_validation: a_valider
   numero: '48'
   chapitre: LIVRE QUATRE DE L'OBLIGATION ALIMENTAIRE
+  pages:
+  - 9
 - id: csp_49
   reference: Code du statut personnel, article 49
   texte_fr: Quiconque s'oblige à servir pour une période déterminée une pension alimentaire à une personne,
@@ -753,6 +921,8 @@ articles:
   statut_validation: a_valider
   numero: '49'
   chapitre: LIVRE QUATRE DE L'OBLIGATION ALIMENTAIRE
+  pages:
+  - 10
 - id: csp_50
   reference: Code du statut personnel, article 50
   texte_fr: La pension alimentaire comprend la nourriture, l'habillement, le logement, l'instruction et
@@ -765,6 +935,8 @@ articles:
   statut_validation: a_valider
   numero: '50'
   chapitre: LIVRE QUATRE DE L'OBLIGATION ALIMENTAIRE
+  pages:
+  - 10
 - id: csp_51
   reference: Code du statut personnel, article 51
   texte_fr: La pension alimentaire s'éteint avec l'extinction de sa cause. Le débiteur d'aliments aura
@@ -777,6 +949,8 @@ articles:
   statut_validation: a_valider
   numero: '51'
   chapitre: LIVRE QUATRE DE L'OBLIGATION ALIMENTAIRE
+  pages:
+  - 10
 - id: csp_52
   reference: Code du statut personnel, article 52
   texte_fr: Les aliments ne sont accordés que dans la proportion de la fortune de celui qui les doit et
@@ -789,6 +963,8 @@ articles:
   statut_validation: a_valider
   numero: '52'
   chapitre: LIVRE QUATRE DE L'OBLIGATION ALIMENTAIRE
+  pages:
+  - 10
 - id: csp_53
   reference: Code du statut personnel, article 53
   texte_fr: Si les créanciers d'aliments sont plusieurs et que celui qui les doit ne peut pas les leur
@@ -801,6 +977,8 @@ articles:
   statut_validation: a_valider
   numero: '53'
   chapitre: LIVRE QUATRE DE L'OBLIGATION ALIMENTAIRE
+  pages:
+  - 10
 - id: csp_53bis
   reference: Code du statut personnel, article 53 bis
   texte_fr: Quiconque, condamné à payer la pension alimentaire ou à verser la rente de divorce, sera volontairement
@@ -820,6 +998,13 @@ articles:
   statut_validation: a_valider
   numero: 53bis
   chapitre: LIVRE QUATRE DE L'OBLIGATION ALIMENTAIRE
+  pages:
+  - 10
+  notes:
+  - texte: (1) Ajouté par loi n° 81-7 du 18 février 1981 et modifié par la loi n° 93-74 du 12 juillet
+      1993
+    page: 10
+    appel: '1'
 - id: csp_54
   reference: Code du statut personnel, article 54
   texte_fr: La garde consiste à élever l'enfant et à assurer sa protection dans sa demeure.
@@ -831,6 +1016,8 @@ articles:
   statut_validation: a_valider
   numero: '54'
   chapitre: LIVRE CINQ LA GARDE
+  pages:
+  - 11
 - id: csp_55
   reference: Code du statut personnel, article 55
   texte_fr: La femme qui refuse d'assurer la garde de l'enfant n'y sera obligée que lorsque aucune autre
@@ -843,6 +1030,8 @@ articles:
   statut_validation: a_valider
   numero: '55'
   chapitre: LIVRE CINQ LA GARDE
+  pages:
+  - 11
 - id: csp_56
   reference: Code du statut personnel, article 56
   texte_fr: Les frais nécessaires à l'entretien de l'enfant sont prélevés sur ses biens ou sur ceux du
@@ -856,6 +1045,8 @@ articles:
   statut_validation: a_valider
   numero: '56'
   chapitre: LIVRE CINQ LA GARDE
+  pages:
+  - 11
 - id: csp_57
   reference: Code du statut personnel, article 57
   texte_fr: La garde appartient durant le mariage aux père et mère.
@@ -867,6 +1058,12 @@ articles:
   statut_validation: a_valider
   numero: '57'
   chapitre: LIVRE CINQ LA GARDE
+  pages:
+  - 11
+  notes:
+  - texte: (1) Modifié par la Loi n° 66-49 du 3 juin 1966.
+    page: 11
+    appel: '1'
 - id: csp_58
   reference: Code du statut personnel, article 58
   texte_fr: Le titulaire du droit de garde doit être majeur, sain d'esprit, honnête, capable de pourvoir
@@ -885,6 +1082,12 @@ articles:
   statut_validation: a_valider
   numero: '58'
   chapitre: LIVRE CINQ LA GARDE
+  pages:
+  - 11
+  notes:
+  - texte: (1) Modifié par la loi n° 81-7 du 18 février 1981.
+    page: 11
+    appel: '1'
 - id: csp_59
   reference: Code du statut personnel, article 59
   texte_fr: La titulaire du droit de garde d'une confession autre que celle du père de l'enfant ne pourra
@@ -899,6 +1102,8 @@ articles:
   statut_validation: a_valider
   numero: '59'
   chapitre: LIVRE CINQ LA GARDE
+  pages:
+  - 11
 - id: csp_60
   reference: Code du statut personnel, article 60
   texte_fr: Le père, le tuteur et la mère de l'enfant peuvent avoir un droit de regard sur ses affaires,
@@ -913,6 +1118,12 @@ articles:
   statut_validation: a_valider
   numero: '60'
   chapitre: LIVRE CINQ LA GARDE
+  pages:
+  - 11
+  notes:
+  - texte: (2) Modifié par la loi n° 93-74 du 12 juillet 1993.
+    page: 11
+    appel: '2'
 - id: csp_61
   reference: Code du statut personnel, article 61
   texte_fr: Si celui qui a la garde de l'enfant change de résidence et s'installe à une distance qui empêche
@@ -925,6 +1136,8 @@ articles:
   statut_validation: a_valider
   numero: '61'
   chapitre: LIVRE CINQ LA GARDE
+  pages:
+  - 11
 - id: csp_62
   reference: Code du statut personnel, article 62
   texte_fr: Le père ne pourra sortir l'enfant du lieu de résidence de la mère qu'avec le consentement
@@ -938,6 +1151,8 @@ articles:
   statut_validation: a_valider
   numero: '62'
   chapitre: LIVRE CINQ LA GARDE
+  pages:
+  - 11
 - id: csp_63
   reference: Code du statut personnel, article 63
   texte_fr: La femme à laquelle le droit de garde est transféré, pour une cause autre que l'incapacité
@@ -951,6 +1166,8 @@ articles:
   statut_validation: a_valider
   numero: '63'
   chapitre: LIVRE CINQ LA GARDE
+  pages:
+  - 11
 - id: csp_64
   reference: Code du statut personnel, article 64
   texte_fr: La personne à qui la garde est confiée peut y renoncer. Dans ce cas, le juge désigne un nouveau
@@ -963,6 +1180,8 @@ articles:
   statut_validation: a_valider
   numero: '64'
   chapitre: LIVRE CINQ LA GARDE
+  pages:
+  - 11
 - id: csp_65
   reference: Code du statut personnel, article 65
   texte_fr: La titulaire de la garde ne touchera de salaire que pour la lessive et la préparation des
@@ -975,6 +1194,8 @@ articles:
   statut_validation: a_valider
   numero: '65'
   chapitre: LIVRE CINQ LA GARDE
+  pages:
+  - 12
 - id: csp_66
   reference: Code du statut personnel, article 66
   texte_fr: Le père, ou la mère, ne peut être empêché d'exercer son droit de visite et de contrôle sur
@@ -988,6 +1209,8 @@ articles:
   statut_validation: a_valider
   numero: '66'
   chapitre: LIVRE CINQ LA GARDE
+  pages:
+  - 12
 - id: csp_67
   reference: Code du statut personnel, article 67
   texte_fr: En cas de dissolution du mariage par décès, la garde est confiée au survivant des père et
@@ -1007,6 +1230,12 @@ articles:
   statut_validation: a_valider
   numero: '67'
   chapitre: LIVRE CINQ LA GARDE
+  pages:
+  - 12
+  notes:
+  - texte: (1) Modifié par la loi n° 66-49 du 3 juin 1966.
+    page: 12
+    appel: '1'
 - id: csp_68
   reference: Code du statut personnel, article 68
   texte_fr: La filiation est établie par la cohabitation, l'aveu du père ou le témoignage de deux ou plusieurs
@@ -1019,6 +1248,8 @@ articles:
   statut_validation: a_valider
   numero: '68'
   chapitre: LIVRE SIX LA FILIATION
+  pages:
+  - 13
 - id: csp_69
   reference: Code du statut personnel, article 69
   texte_fr: La filiation n'est pas établie en cas de désaveu d'un enfant d'une femme mariée dont la non-
@@ -1032,6 +1263,8 @@ articles:
   statut_validation: a_valider
   numero: '69'
   chapitre: LIVRE SIX LA FILIATION
+  pages:
+  - 13
 - id: csp_70
   reference: Code du statut personnel, article 70
   texte_fr: En cas de preuve péremptoire contraire, l'aveu est inopérant. La reconnaissance par un enfant,
@@ -1047,6 +1280,8 @@ articles:
   statut_validation: a_valider
   numero: '70'
   chapitre: LIVRE SIX LA FILIATION
+  pages:
+  - 13
 - id: csp_71
   reference: Code du statut personnel, article 71
   texte_fr: Abstraction faite de la validité ou de l'invalidité du contrat du mariage, l'enfant né d'une
@@ -1059,6 +1294,8 @@ articles:
   statut_validation: a_valider
   numero: '71'
   chapitre: LIVRE SIX LA FILIATION
+  pages:
+  - 13
 - id: csp_72
   reference: Code du statut personnel, article 72
   texte_fr: La rupture de la filiation paternelle exclut l'enfant de la parenté consanguine et abolit
@@ -1071,6 +1308,8 @@ articles:
   statut_validation: a_valider
   numero: '72'
   chapitre: LIVRE SIX LA FILIATION
+  pages:
+  - 13
 - id: csp_73
   reference: Code du statut personnel, article 73
   texte_fr: La reconnaissance d'une filiation, qui engendre une charge pour des tiers comme le frère,
@@ -1087,6 +1326,8 @@ articles:
   statut_validation: a_valider
   numero: '73'
   chapitre: LIVRE SIX LA FILIATION
+  pages:
+  - 13
 - id: csp_74
   reference: Code du statut personnel, article 74
   texte_fr: En cas de désaveu ultérieur à une reconnaissance, l'enfant reconnu hérite de l'auteur de la
@@ -1101,6 +1342,8 @@ articles:
   statut_validation: a_valider
   numero: '74'
   chapitre: LIVRE SIX LA FILIATION
+  pages:
+  - 13
 - id: csp_75
   reference: Code du statut personnel, article 75
   texte_fr: Si le mari nie être le père d'un enfant conçu ou né pendant le mariage, la filiation contestée
@@ -1114,6 +1357,8 @@ articles:
   statut_validation: a_valider
   numero: '75'
   chapitre: LIVRE SIX LA FILIATION
+  pages:
+  - 13
 - id: csp_76
   reference: Code du statut personnel, article 76
   texte_fr: Si le juge établit le désaveu, conformément aux dispositions de l'article précédent, il prononcera
@@ -1126,6 +1371,8 @@ articles:
   statut_validation: a_valider
   numero: '76'
   chapitre: LIVRE SIX LA FILIATION
+  pages:
+  - 13
 - id: csp_77
   reference: Code du statut personnel, article 77
   texte_fr: Quiconque, après autorisation du juge, prend à charge un enfant trouvé qui ne possède pas
@@ -1138,6 +1385,8 @@ articles:
   statut_validation: a_valider
   numero: '77'
   chapitre: LIVRE SEPT DISPOSITIONS RELATIVES A L'ENFANT TROUVE
+  pages:
+  - 14
 - id: csp_78
   reference: Code du statut personnel, article 78
   texte_fr: L'enfant trouvé ne sera pas enlevé à la personne qui l'avait recueilli, sauf décision du juge
@@ -1150,6 +1399,8 @@ articles:
   statut_validation: a_valider
   numero: '78'
   chapitre: LIVRE SEPT DISPOSITIONS RELATIVES A L'ENFANT TROUVE
+  pages:
+  - 14
 - id: csp_79
   reference: Code du statut personnel, article 79
   texte_fr: Les biens trouvés avec l'enfant lui sont acquis.
@@ -1161,6 +1412,8 @@ articles:
   statut_validation: a_valider
   numero: '79'
   chapitre: LIVRE SEPT DISPOSITIONS RELATIVES A L'ENFANT TROUVE
+  pages:
+  - 14
 - id: csp_80
   reference: Code du statut personnel, article 80
   texte_fr: En cas d'absence d'héritiers de l'enfant trouvé, les biens de ce dernier seront acquis au
@@ -1174,6 +1427,8 @@ articles:
   statut_validation: a_valider
   numero: '80'
   chapitre: LIVRE SEPT DISPOSITIONS RELATIVES A L'ENFANT TROUVE
+  pages:
+  - 14
 - id: csp_81
   reference: Code du statut personnel, article 81
   texte_fr: Est considérée comme disparue, toute personne qui ne donne pas de ses nouvelles et qu'il est
@@ -1186,6 +1441,8 @@ articles:
   statut_validation: a_valider
   numero: '81'
   chapitre: LIVRE HUIT DISPOSITIONS RELATIVES AU DISPARU
+  pages:
+  - 15
 - id: csp_82
   reference: Code du statut personnel, article 82
   texte_fr: Le juge fixera un délai qui ne dépassera pas deux ans pour rechercher la personne disparue
@@ -1202,6 +1459,8 @@ articles:
   statut_validation: a_valider
   numero: '82'
   chapitre: LIVRE HUIT DISPOSITIONS RELATIVES AU DISPARU
+  pages:
+  - 15
 - id: csp_83
   reference: Code du statut personnel, article 83
   texte_fr: En attendant qu'on ait acquis la preuve de l'existence ou de la mort du disparu, ou le jugement
@@ -1216,6 +1475,8 @@ articles:
   statut_validation: a_valider
   numero: '83'
   chapitre: LIVRE HUIT DISPOSITIONS RELATIVES AU DISPARU
+  pages:
+  - 15
 - id: csp_84
   reference: Code du statut personnel, article 84
   texte_fr: Si le disparu avait un mandataire avant son absence, ce dernier ne cessera ses fonctions qu'après
@@ -1228,6 +1489,8 @@ articles:
   statut_validation: a_valider
   numero: '84'
   chapitre: LIVRE HUIT DISPOSITIONS RELATIVES AU DISPARU
+  pages:
+  - 15
 - id: csp_85
   reference: Code du statut personnel, article 85
   texte_fr: La succession s'ouvre par la mort de l'auteur, même si celle-ci est constatée judiciairement,
@@ -1242,6 +1505,8 @@ articles:
   numero: '85'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Dispositions générales
+  pages:
+  - 16
 - id: csp_86
   reference: Code du statut personnel, article 86
   texte_fr: Si deux personnes meurent sans qu'il soit possible de déterminer laquelle des deux est décédée
@@ -1257,6 +1522,8 @@ articles:
   numero: '86'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Dispositions générales
+  pages:
+  - 16
 - id: csp_87
   reference: Code du statut personnel, article 87
   texte_fr: 'Les charges grevant la succession seront payées par ordre de priorité ainsi qu''il suit:
@@ -1274,6 +1541,8 @@ articles:
   numero: '87'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Dispositions générales
+  pages:
+  - 16
 - id: csp_88
   reference: Code du statut personnel, article 88
   texte_fr: L'homicide volontaire constitue un empêchement à la successibilité. Est exclu du droit de
@@ -1289,6 +1558,8 @@ articles:
   numero: '88'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Dispositions générales
+  pages:
+  - 16
 - id: csp_89
   reference: Code du statut personnel, article 89
   texte_fr: 'Les personnes successibles sont de deux sortes: les héritiers réservataires et les héritiers
@@ -1303,6 +1574,8 @@ articles:
   numero: '89'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des successibles
+  pages:
+  - 16
 - id: csp_90
   reference: Code du statut personnel, article 90
   texte_fr: 'Les personnes du sexe masculin pouvant avoir vocation héréditaire: 1) le père, 2) le grand-père,
@@ -1328,6 +1601,8 @@ articles:
   numero: '90'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des successibles
+  pages:
+  - 16
 - id: csp_91
   reference: Code du statut personnel, article 91
   texte_fr: 'La réserve de la quote-part successorale est fixée au profit de l''héritier. La succession
@@ -1346,6 +1621,8 @@ articles:
   numero: '91'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des héritiers réservataires
+  pages:
+  - 17
 - id: csp_92
   reference: Code du statut personnel, article 92
   texte_fr: 'Les quotes-parts successorales sont au nombre de six: la moitié, le quart, le huitième, les
@@ -1360,6 +1637,8 @@ articles:
   numero: '92'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des héritiers réservataires
+  pages:
+  - 17
 - id: csp_93
   reference: Code du statut personnel, article 93
   texte_fr: 'Les bénéficiaires de la moitié sont au nombre de cinq: 1) le mari, à la condition que l''épouse
@@ -1382,6 +1661,8 @@ articles:
   numero: '93'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des héritiers réservataires
+  pages:
+  - 17
 - id: csp_94
   reference: Code du statut personnel, article 94
   texte_fr: 'Les bénéficiaires du quart sont au nombre de deux: 1) le mari, s''il y a avec lui des descendants
@@ -1397,6 +1678,8 @@ articles:
   numero: '94'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des héritiers réservataires
+  pages:
+  - 17
 - id: csp_95
   reference: Code du statut personnel, article 95
   texte_fr: Le huitième est la quote-part de l'épouse si le mari défunt a laissé des descendants pouvant
@@ -1411,6 +1694,8 @@ articles:
   numero: '95'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des héritiers réservataires
+  pages:
+  - 17
 - id: csp_96
   reference: Code du statut personnel, article 96
   texte_fr: 'Les bénéficiaires des deux tiers sont au nombre de quatre: 1) les deux filles ou plus du
@@ -1431,6 +1716,8 @@ articles:
   numero: '96'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des héritiers réservataires
+  pages:
+  - 17
 - id: csp_97
   reference: Code du statut personnel, article 97
   texte_fr: 'Les bénéficiaires du tiers sont au nombre de trois: 1) la mère, à la condition qu''il n''y
@@ -1449,6 +1736,8 @@ articles:
   numero: '97'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des héritiers réservataires
+  pages:
+  - 18
 - id: csp_98
   reference: Code du statut personnel, article 98
   texte_fr: 'Le sixième est la quote-part des sept bénéficiaires suivants: 1) le père, à la condition
@@ -1477,6 +1766,8 @@ articles:
   numero: '98'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des héritiers réservataires
+  pages:
+  - 18
 - id: csp_99
   reference: Code du statut personnel, article 99
   texte_fr: 'Trois cas affectent la vocation héréditaire du père: 1) il intervient exclusivement en sa
@@ -1496,6 +1787,8 @@ articles:
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des modalités affectant les quotes-parts revenant aux réservataires en concurrence avec d'autres
     héritiers
+  pages:
+  - 18
 - id: csp_100
   reference: Code du statut personnel, article 100
   texte_fr: 'Trois cas se présentent pour les frères et sœurs utérins: 1) le sixième est attribué au frère
@@ -1515,6 +1808,9 @@ articles:
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des modalités affectant les quotes-parts revenant aux réservataires en concurrence avec d'autres
     héritiers
+  pages:
+  - 18
+  - 19
 - id: csp_101
   reference: Code du statut personnel, article 101
   texte_fr: 'Deux cas se présentent pour le mari: 1) il a droit à la moitié en cas d''absence de descendants
@@ -1531,6 +1827,8 @@ articles:
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des modalités affectant les quotes-parts revenant aux réservataires en concurrence avec d'autres
     héritiers
+  pages:
+  - 19
 - id: csp_102
   reference: Code du statut personnel, article 102
   texte_fr: Deux cas se présentent quand il y a une ou plusieurs épouses; 1) le quart est attribué à une
@@ -1548,6 +1846,8 @@ articles:
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des modalités affectant les quotes-parts revenant aux réservataires en concurrence avec d'autres
     héritiers
+  pages:
+  - 19
 - id: csp_103
   reference: Code du statut personnel, article 103
   texte_fr: 'Trois cas se présentent pour les filles: 1) la moitié est attribuée à la fille quand elle
@@ -1566,6 +1866,8 @@ articles:
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des modalités affectant les quotes-parts revenant aux réservataires en concurrence avec d'autres
     héritiers
+  pages:
+  - 19
 - id: csp_104
   reference: Code du statut personnel, article 104
   texte_fr: 'Les filles du fils sont assimilées aux filles du défunt et présentent six cas: 1) la moitié
@@ -1590,6 +1892,8 @@ articles:
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des modalités affectant les quotes-parts revenant aux réservataires en concurrence avec d'autres
     héritiers
+  pages:
+  - 19
 - id: csp_105
   reference: Code du statut personnel, article 105
   texte_fr: 'Les sœurs germaines présentent cinq cas: 1) la moitié est attribuée quand il s''agit d''une
@@ -1611,6 +1915,9 @@ articles:
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des modalités affectant les quotes-parts revenant aux réservataires en concurrence avec d'autres
     héritiers
+  pages:
+  - 19
+  - 20
 - id: csp_106
   reference: Code du statut personnel, article 106
   texte_fr: 'Les sœurs consanguines présentent six cas: 1) la moitié est attribuée à la sœur quand elle
@@ -1636,6 +1943,8 @@ articles:
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des modalités affectant les quotes-parts revenant aux réservataires en concurrence avec d'autres
     héritiers
+  pages:
+  - 20
 - id: csp_107
   reference: Code du statut personnel, article 107
   texte_fr: 'La mère présente trois cas: 1) le sixième lui est attribué si le de cujus a laissé un enfant
@@ -1658,6 +1967,8 @@ articles:
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des modalités affectant les quotes-parts revenant aux réservataires en concurrence avec d'autres
     héritiers
+  pages:
+  - 20
 - id: csp_108
   reference: Code du statut personnel, article 108
   texte_fr: 'Quand le grand-père est appelé à la succession, quatre cas peuvent se présenter: 1) s''il
@@ -1685,6 +1996,9 @@ articles:
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des modalités affectant les quotes-parts revenant aux réservataires en concurrence avec d'autres
     héritiers
+  pages:
+  - 20
+  - 21
 - id: csp_109
   reference: Code du statut personnel, article 109
   texte_fr: Si l'on se trouve en présence de frères germains et de frères consanguins ainsi que d'un grand-
@@ -1701,6 +2015,8 @@ articles:
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des modalités affectant les quotes-parts revenant aux réservataires en concurrence avec d'autres
     héritiers
+  pages:
+  - 21
 - id: csp_110
   reference: Code du statut personnel, article 110
   texte_fr: Si l'on se trouve en présence d'un grand-père, d'une seule sœur germaine et d'une sœur consanguine,
@@ -1721,6 +2037,8 @@ articles:
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des modalités affectant les quotes-parts revenant aux réservataires en concurrence avec d'autres
     héritiers
+  pages:
+  - 21
 - id: csp_111
   reference: Code du statut personnel, article 111
   texte_fr: La grand-mère aura le sixième, qu'elle soit maternelle ou paternelle, seule ou avec d'autres
@@ -1740,6 +2058,8 @@ articles:
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des modalités affectant les quotes-parts revenant aux réservataires en concurrence avec d'autres
     héritiers
+  pages:
+  - 21
 - id: csp_112
   reference: Code du statut personnel, article 112
   texte_fr: Si les parts des héritiers réservataires sont supérieures à la succession, celle-ci est partagée
@@ -1755,6 +2075,8 @@ articles:
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des modalités affectant les quotes-parts revenant aux réservataires en concurrence avec d'autres
     héritiers
+  pages:
+  - 21
 - id: csp_113
   reference: Code du statut personnel, article 113
   texte_fr: 'Les héritiers universels sont de trois sortes: 1) héritiers universels par eux-mêmes, 2)
@@ -1769,6 +2091,8 @@ articles:
   numero: '113'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des héritiers universels
+  pages:
+  - 21
 - id: csp_114
   reference: Code du statut personnel, article 114
   texte_fr: 'L''héritier universel hérite de la totalité de la succession lorsqu''il est seul; le reste,
@@ -1788,6 +2112,9 @@ articles:
   numero: '114'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des héritiers universels
+  pages:
+  - 21
+  - 22
 - id: csp_115
   reference: Code du statut personnel, article 115
   texte_fr: 'Les héritiers universels par eux-mêmes se divisent en classes rangées par ordre de priorité,
@@ -1804,6 +2131,8 @@ articles:
   numero: '115'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des héritiers universels
+  pages:
+  - 22
 - id: csp_116
   reference: Code du statut personnel, article 116
   texte_fr: L'héritier dont le degré* est le plus proche prend place avant les autres, même s'il est éloigné
@@ -1818,6 +2147,12 @@ articles:
   numero: '116'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des héritiers universels
+  pages:
+  - 22
+  notes:
+  - texte: '*L’article 116, version originale en langue arabe parle de "classe" (MARTABA) et non de "degré"(DARAJA).'
+    page: 22
+    appel: '*'
 - id: csp_117
   reference: Code du statut personnel, article 117
   texte_fr: En cas d'égalité dans la classe et de différence dans le degré, l'héritier du degré le plus
@@ -1832,6 +2167,8 @@ articles:
   numero: '117'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des héritiers universels
+  pages:
+  - 22
 - id: csp_118
   reference: Code du statut personnel, article 118
   texte_fr: En cas d'égalité dans la classe et le degré et lorsque la parenté est plus ou moins proche,
@@ -1846,13 +2183,14 @@ articles:
   numero: '118'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des héritiers universels
+  pages:
+  - 22
 - id: csp_119
   reference: Code du statut personnel, article 119
   texte_fr: 'L''agnate par suite de la présence d''autres héritiers est toute femme qui devient agnate
     par concours avec un homme: la fille, la petite-fille du côté du fils, la sœur germaine et la sœur
-    consanguine. *L’article 116, version originale en langue arabe parle de "classe" (MARTABA) et non
-    de "degré"(DARAJA). La fille est agnatisée par son frère. Elle héritera conjointement avec lui, soit
-    de la totalité de la masse successorale, soit du reliquat, suivant la règle de l''attribution à l''héritier
+    consanguine. La fille est agnatisée par son frère. Elle héritera conjointement avec lui, soit de la
+    totalité de la masse successorale, soit du reliquat, suivant la règle de l''attribution à l''héritier
     masculin d''une part double de celle revenant aux femmes. La petite-fille du côté du fils est agnatisée
     par son frère ainsi que par son cousin germain du même degré qu''elle, sans condition. Elle est également
     agnatisée par le petit-fils d''un degré inférieur au sien à la condition qu’elle n’ait pas vocation
@@ -1868,6 +2206,8 @@ articles:
   numero: '119'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des héritiers universels
+  pages:
+  - 22
 - id: csp_120
   reference: Code du statut personnel, article 120
   texte_fr: Toute femme, n'ayant pas droit à une part successorale et dont le frère est agnat, ne pourra
@@ -1885,6 +2225,8 @@ articles:
   numero: '120'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des héritiers universels
+  pages:
+  - 23
 - id: csp_121
   reference: Code du statut personnel, article 121
   texte_fr: 'L''agnate avec autrui est toute femme qui deviendra héritière universelle conjointement avec
@@ -1901,6 +2243,8 @@ articles:
   numero: '121'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des héritiers universels
+  pages:
+  - 23
 - id: csp_122
   reference: Code du statut personnel, article 122
   texte_fr: 'L''éviction en matière successorale "Hajb" consiste à évincer totalement ou partiellement
@@ -1916,6 +2260,8 @@ articles:
   numero: '122'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 23
 - id: csp_123
   reference: Code du statut personnel, article 123
   texte_fr: 'L''éviction totale ne pourra être invoquée contre six rangs d''héritiers: le père, la mère,
@@ -1931,6 +2277,8 @@ articles:
   numero: '123'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 23
 - id: csp_124
   reference: Code du statut personnel, article 124
   texte_fr: 'Ceux qui peuvent prétendre à l''éviction par réduction sont au nombre de six: le fils, le
@@ -1945,6 +2293,8 @@ articles:
   numero: '124'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 23
 - id: csp_125
   reference: Code du statut personnel, article 125
   texte_fr: 'Le fils et le petit-fils couvrent, chacun d''eux: le mari, en réduisant sa part dans l''héritage
@@ -1961,6 +2311,8 @@ articles:
   numero: '125'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 23
 - id: csp_126
   reference: Code du statut personnel, article 126
   texte_fr: La fille unique couvre la petite-fille du côté du fils en ramenant la part de cette dernière
@@ -1981,6 +2333,8 @@ articles:
   numero: '126'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 23
 - id: csp_127
   reference: Code du statut personnel, article 127
   texte_fr: La petite-fille du côté du fils couvre les petites-filles du côté du fils d'un degré inférieur
@@ -2005,6 +2359,9 @@ articles:
   numero: '127'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 23
+  - 24
 - id: csp_128
   reference: Code du statut personnel, article 128
   texte_fr: La sœur germaine couvre la sœur consanguine en ramenant la part de celle-ci de la moitié au
@@ -2021,6 +2378,8 @@ articles:
   numero: '128'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 24
 - id: csp_129
   reference: Code du statut personnel, article 129
   texte_fr: 'Les personnes couvrant en totalité d''autres héritiers sont au nombre de seize: le fils,
@@ -2039,6 +2398,8 @@ articles:
   numero: '129'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 24
 - id: csp_130
   reference: Code du statut personnel, article 130
   texte_fr: Ne pourront hériter avec le fils ou les descendants du fils, même s'ils sont d'un degré inférieur,
@@ -2054,6 +2415,8 @@ articles:
   numero: '130'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 24
 - id: csp_131
   reference: Code du statut personnel, article 131
   texte_fr: Ne pourront avoir vocation à l'héritage en même temps que la fille ou la petite-fille du côté
@@ -2073,6 +2436,8 @@ articles:
   numero: '131'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 24
 - id: csp_132
   reference: Code du statut personnel, article 132
   texte_fr: Ne pourront hériter, en même temps que le frère germain, le ou les frères consanguins, ni
@@ -2088,6 +2453,8 @@ articles:
   numero: '132'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 24
 - id: csp_133
   reference: Code du statut personnel, article 133
   texte_fr: Ne pourront hériter conjointement avec le frère consanguin, ni l'oncle paternel, qu'il soit
@@ -2102,6 +2469,8 @@ articles:
   numero: '133'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 24
 - id: csp_134
   reference: Code du statut personnel, article 134
   texte_fr: Ne pourront hériter, conjointement avec le fils du frère germain, ni l'oncle paternel, même
@@ -2117,6 +2486,8 @@ articles:
   numero: '134'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 24
 - id: csp_135
   reference: Code du statut personnel, article 135
   texte_fr: Ne pourront hériter, conjointement avec le fils du frère consanguin, ni l'oncle paternel,
@@ -2132,6 +2503,8 @@ articles:
   numero: '135'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 24
 - id: csp_136
   reference: Code du statut personnel, article 136
   texte_fr: Ne pourront hériter, conjointement avec l'oncle paternel germain, ni l'oncle paternel consanguin,
@@ -2147,6 +2520,8 @@ articles:
   numero: '136'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 24
 - id: csp_137
   reference: Code du statut personnel, article 137
   texte_fr: Ne pourront hériter, conjointement avec le cousin paternel germain, ni le cousin paternel
@@ -2162,6 +2537,8 @@ articles:
   numero: '137'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 24
 - id: csp_138
   reference: Code du statut personnel, article 138
   texte_fr: Ne pourront hériter, conjointement avec la fille ou la sœur germaine ou la petite-fille du
@@ -2176,6 +2553,8 @@ articles:
   numero: '138'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 24
 - id: csp_139
   reference: Code du statut personnel, article 139
   texte_fr: N'héritera pas, conjointement avec les deux sœurs germaines, la sœur consanguine, si elle
@@ -2190,6 +2569,8 @@ articles:
   numero: '139'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 24
 - id: csp_140
   reference: Code du statut personnel, article 140
   texte_fr: N'hériteront pas, conjointement avec le père, ni le grand-père, ni la grand-mère paternelle,
@@ -2204,6 +2585,8 @@ articles:
   numero: '140'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 25
 - id: csp_141
   reference: Code du statut personnel, article 141
   texte_fr: N'hériteront pas, conjointement avec le grand-père, ni les aïeux d'un degré supérieur à celui
@@ -2218,6 +2601,8 @@ articles:
   numero: '141'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 25
 - id: csp_142
   reference: Code du statut personnel, article 142
   texte_fr: N'hériteront pas, conjointement avec la mère, ni la grand-mère maternelle, ni la grand-mère
@@ -2232,6 +2617,8 @@ articles:
   numero: '142'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 25
 - id: csp_143
   reference: Code du statut personnel, article 143
   texte_fr: N'héritera pas, conjointement avec la grand-mère maternelle, la grand-mère paternelle, si
@@ -2246,6 +2633,8 @@ articles:
   numero: '143'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 25
 - id: csp_143bis
   reference: Code du statut personnel, article 143 bis
   texte_fr: En l'absence d'héritiers agnats (Aceb), et chaque fois que la succession n'est pas entièrement
@@ -2264,6 +2653,12 @@ articles:
   numero: 143bis
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: De l'éviction en matière successorale "Hajb"
+  pages:
+  - 25
+  notes:
+  - texte: (1) Ajouté par la loi n° 59-77 du 19 juin 1959 CHAPITRE VII Des cas particuliers
+    page: 25
+    appel: '1'
 - id: csp_144
   reference: Code du statut personnel, article 144
   texte_fr: Si une femme décède, laissant comme cohéritiers un mari, une mère ou une grand-mère, des frères
@@ -2281,6 +2676,8 @@ articles:
   numero: '144'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des cas particuliers
+  pages:
+  - 25
 - id: csp_145
   reference: Code du statut personnel, article 145
   texte_fr: Si une femme décède, laissant comme cohéritiers un mari, une mère ou une grand-mère, des frères
@@ -2298,6 +2695,8 @@ articles:
   numero: '145'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des cas particuliers
+  pages:
+  - 25
 - id: csp_146
   reference: Code du statut personnel, article 146
   texte_fr: Si une femme décède, laissant comme cohéritiers un mari, une mère, une sœur germaine ou une
@@ -2314,6 +2713,8 @@ articles:
   numero: '146'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Des cas particuliers
+  pages:
+  - 25
 - id: csp_147
   reference: Code du statut personnel, article 147
   texte_fr: Il sera prélevé sur la succession, en raison de l'existence, parmi les héritiers, d'un enfant
@@ -2330,6 +2731,8 @@ articles:
   numero: '147'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Questions diverses
+  pages:
+  - 25
 - id: csp_148
   reference: Code du statut personnel, article 148
   texte_fr: Si l'enfant à naître peut avoir vocation à la succession avec les autres héritiers ou les
@@ -2347,6 +2750,8 @@ articles:
   numero: '148'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Questions diverses
+  pages:
+  - 26
 - id: csp_149
   reference: Code du statut personnel, article 149
   texte_fr: En cas de contestation au sujet de la grossesse, il sera fait appel à des spécialistes.
@@ -2360,6 +2765,8 @@ articles:
   numero: '149'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Questions diverses
+  pages:
+  - 26
 - id: csp_150
   reference: Code du statut personnel, article 150
   texte_fr: 'L''enfant conçu des œuvres d''un homme décédé n''héritera que s''il naît vivant dans un délai
@@ -2380,6 +2787,8 @@ articles:
   numero: '150'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Questions diverses
+  pages:
+  - 26
 - id: csp_151
   reference: Code du statut personnel, article 151
   texte_fr: La part revenant à un disparu dans une succession lui est réservée. Il la prendra s'il se
@@ -2397,6 +2806,8 @@ articles:
   numero: '151'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Questions diverses
+  pages:
+  - 26
 - id: csp_152
   reference: Code du statut personnel, article 152
   texte_fr: L'enfant adultérin n'héritera que de sa mère et des parents de celle-ci. La mère et ses parents
@@ -2411,6 +2822,9 @@ articles:
   numero: '152'
   chapitre: LIVRE NEUF DE LA SUCCESSION
   section: Questions diverses
+  pages:
+  - 26
+  - 27
 - id: csp_153
   reference: Code du statut personnel, article 153
   texte_fr: Est considéré comme interdit pour minorité, celui ou celle qui n'a pas atteint la majorité
@@ -2427,6 +2841,12 @@ articles:
   numero: '153'
   chapitre: LIVRE DIX L'INTERDICTION ET L'EMANCIPATION
   section: 'Les causes de l''interdiction : / la minorité, la démence, la faiblesse d''esprit et la prodigalité'
+  pages:
+  - 27
+  notes:
+  - texte: (1) Modifié par la loi n° 93-74 du 12 juillet 1993.
+    page: 27
+    appel: '1'
 - id: csp_154
   reference: Code du statut personnel, article 154
   texte_fr: Le père est le tuteur de l'enfant mineur et, en cas de décès ou d'incapacité du père, c'est
@@ -2445,6 +2865,12 @@ articles:
   numero: '154'
   chapitre: LIVRE DIX L'INTERDICTION ET L'EMANCIPATION
   section: 'Les causes de l''interdiction : / la minorité, la démence, la faiblesse d''esprit et la prodigalité'
+  pages:
+  - 27
+  notes:
+  - texte: (2) Modifié par la loi n° 81-7 du 18 février 1981.
+    page: 27
+    appel: '2'
 - id: csp_155
   reference: Code du statut personnel, article 155
   texte_fr: La tutelle est exercée de droit sur l'enfant mineur par le père, puis par la mère, puis par
@@ -2460,6 +2886,8 @@ articles:
   numero: '155'
   chapitre: LIVRE DIX L'INTERDICTION ET L'EMANCIPATION
   section: 'Les causes de l''interdiction : / la minorité, la démence, la faiblesse d''esprit et la prodigalité'
+  pages:
+  - 27
 - id: csp_156
   reference: Code du statut personnel, article 156
   texte_fr: L'enfant qui n'a pas atteint l'âge de treize ans accomplis est considéré comme dépourvu de
@@ -2478,6 +2906,8 @@ articles:
   numero: '156'
   chapitre: LIVRE DIX L'INTERDICTION ET L'EMANCIPATION
   section: 'Les causes de l''interdiction : / la minorité, la démence, la faiblesse d''esprit et la prodigalité'
+  pages:
+  - 27
 - id: csp_157
   reference: Code du statut personnel, article 157
   texte_fr: L'enfant sous tutelle, qui aura accompli vingt ans et cessé de faire l'objet d'un jugement
@@ -2494,6 +2924,8 @@ articles:
   numero: '157'
   chapitre: LIVRE DIX L'INTERDICTION ET L'EMANCIPATION
   section: 'Les causes de l''interdiction : / la minorité, la démence, la faiblesse d''esprit et la prodigalité'
+  pages:
+  - 27
 - id: csp_158
   reference: Code du statut personnel, article 158
   texte_fr: Le juge pourra accorder à l'enfant une émancipation restreinte ou absolue, comme il pourra
@@ -2510,6 +2942,8 @@ articles:
   numero: '158'
   chapitre: LIVRE DIX L'INTERDICTION ET L'EMANCIPATION
   section: 'Les causes de l''interdiction : / la minorité, la démence, la faiblesse d''esprit et la prodigalité'
+  pages:
+  - 27
 - id: csp_159
   reference: Code du statut personnel, article 159
   texte_fr: L'enfant ne pourra être émancipé avant l'âge de quinze ans révolus. La démence et la faiblesse
@@ -2525,6 +2959,8 @@ articles:
   numero: '159'
   chapitre: LIVRE DIX L'INTERDICTION ET L'EMANCIPATION
   section: 'Les causes de l''interdiction : / la minorité, la démence, la faiblesse d''esprit et la prodigalité'
+  pages:
+  - 27
 - id: csp_160
   reference: Code du statut personnel, article 160
   texte_fr: Le dément est celui qui a perdu la raison, sa démence peut être continue ou coupée d'intervalles
@@ -2542,6 +2978,9 @@ articles:
   numero: '160'
   chapitre: LIVRE DIX L'INTERDICTION ET L'EMANCIPATION
   section: 'Les causes de l''interdiction : / la minorité, la démence, la faiblesse d''esprit et la prodigalité'
+  pages:
+  - 27
+  - 28
 - id: csp_161
   reference: Code du statut personnel, article 161
   texte_fr: Dans les cas prévus à l'article précédent, l'interdiction sera prononcée par le juge sur avis
@@ -2557,6 +2996,8 @@ articles:
   numero: '161'
   chapitre: LIVRE DIX L'INTERDICTION ET L'EMANCIPATION
   section: 'Les causes de l''interdiction : / la minorité, la démence, la faiblesse d''esprit et la prodigalité'
+  pages:
+  - 28
 - id: csp_162
   reference: Code du statut personnel, article 162
   texte_fr: Les actes accomplis par l'interdit sans l'assistance du tuteur seront nuls, à moins d'homologation
@@ -2572,6 +3013,8 @@ articles:
   numero: '162'
   chapitre: LIVRE DIX L'INTERDICTION ET L'EMANCIPATION
   section: 'Les causes de l''interdiction : / la minorité, la démence, la faiblesse d''esprit et la prodigalité'
+  pages:
+  - 28
 - id: csp_163
   reference: Code du statut personnel, article 163
   texte_fr: Les actes du dément sont nuls. Les actes accomplis, avant l'interdiction, par le faible d'esprit
@@ -2588,6 +3031,8 @@ articles:
   numero: '163'
   chapitre: LIVRE DIX L'INTERDICTION ET L'EMANCIPATION
   section: 'Les causes de l''interdiction : / la minorité, la démence, la faiblesse d''esprit et la prodigalité'
+  pages:
+  - 28
 - id: csp_164
   reference: Code du statut personnel, article 164
   texte_fr: Le prodigue est celui qui ne gère pas convenablement ses biens, s'y livre à des prodigalités.
@@ -2603,6 +3048,8 @@ articles:
   numero: '164'
   chapitre: LIVRE DIX L'INTERDICTION ET L'EMANCIPATION
   section: 'Les causes de l''interdiction : / la minorité, la démence, la faiblesse d''esprit et la prodigalité'
+  pages:
+  - 28
 - id: csp_165
   reference: Code du statut personnel, article 165
   texte_fr: Tous les actes accomplis par le prodigue, avant le jugement d'interdiction, sont valables
@@ -2619,6 +3066,8 @@ articles:
   numero: '165'
   chapitre: LIVRE DIX L'INTERDICTION ET L'EMANCIPATION
   section: 'Les causes de l''interdiction : / la minorité, la démence, la faiblesse d''esprit et la prodigalité'
+  pages:
+  - 28
 - id: csp_166
   reference: Code du statut personnel, article 166
   texte_fr: La reconnaissance du prodigue est nulle et non avenue en matière financière. Dispositions
@@ -2634,6 +3083,8 @@ articles:
   numero: '166'
   chapitre: LIVRE DIX L'INTERDICTION ET L'EMANCIPATION
   section: 'Les causes de l''interdiction : / la minorité, la démence, la faiblesse d''esprit et la prodigalité'
+  pages:
+  - 28
 - id: csp_167
   reference: Code du statut personnel, article 167
   texte_fr: L'interdiction prononcée par jugement ne sera levée que par jugement, exception faite de celle
@@ -2649,6 +3100,8 @@ articles:
   numero: '167'
   chapitre: LIVRE DIX L'INTERDICTION ET L'EMANCIPATION
   section: 'Les causes de l''interdiction : / la minorité, la démence, la faiblesse d''esprit et la prodigalité'
+  pages:
+  - 28
 - id: csp_168
   reference: Code du statut personnel, article 168
   texte_fr: L'interdit, pour quelque cause que ce soit, a le droit de se pourvoir directement en justice
@@ -2664,6 +3117,8 @@ articles:
   numero: '168'
   chapitre: LIVRE DIX L'INTERDICTION ET L'EMANCIPATION
   section: 'Les causes de l''interdiction : / la minorité, la démence, la faiblesse d''esprit et la prodigalité'
+  pages:
+  - 28
 - id: csp_169
   reference: Code du statut personnel, article 169
   texte_fr: Les dispositions du présent chapitre seront applicables, nonobstant les exceptions prévues
@@ -2679,6 +3134,8 @@ articles:
   numero: '169'
   chapitre: LIVRE DIX L'INTERDICTION ET L'EMANCIPATION
   section: 'Les causes de l''interdiction : / la minorité, la démence, la faiblesse d''esprit et la prodigalité'
+  pages:
+  - 28
 - id: csp_170
   reference: Code du statut personnel, article 170
   texte_fr: Les dispositions du présent chapitre s'appliqueront indifféremment aux interdits qu'ils soient
@@ -2694,6 +3151,8 @@ articles:
   numero: '170'
   chapitre: LIVRE DIX L'INTERDICTION ET L'EMANCIPATION
   section: 'Les causes de l''interdiction : / la minorité, la démence, la faiblesse d''esprit et la prodigalité'
+  pages:
+  - 28
 - id: csp_171
   reference: Code du statut personnel, article 171
   texte_fr: Le testament est l'acte par lequel une personne transfère à titre gratuit, pour le temps où
@@ -2708,6 +3167,8 @@ articles:
   numero: '171'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Dispositions générales
+  pages:
+  - 29
 - id: csp_172
   reference: Code du statut personnel, article 172
   texte_fr: La disposition testamentaire sous condition illicite est valable, la condition étant réputée
@@ -2722,6 +3183,8 @@ articles:
   numero: '172'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Dispositions générales
+  pages:
+  - 29
 - id: csp_173
   reference: Code du statut personnel, article 173
   texte_fr: Est permis, le legs en faveur d'un lieu consacré au culte ou d'une association légalement
@@ -2736,6 +3199,8 @@ articles:
   numero: '173'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Dispositions générales
+  pages:
+  - 29
 - id: csp_174
   reference: Code du statut personnel, article 174
   texte_fr: Le testament est valable quoique le testateur et le légataire ne soient pas de la même confession.
@@ -2749,6 +3214,8 @@ articles:
   numero: '174'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Dispositions générales
+  pages:
+  - 29
 - id: csp_175
   reference: Code du statut personnel, article 175
   texte_fr: Le testament fait en faveur d'un étranger est valable sous réserve de réciprocité.
@@ -2762,6 +3229,8 @@ articles:
   numero: '175'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Dispositions générales
+  pages:
+  - 29
 - id: csp_176
   reference: Code du statut personnel, article 176
   texte_fr: Pour être valable, le testament doit être fait par un acte authentique ou par un acte écrit
@@ -2776,6 +3245,8 @@ articles:
   numero: '176'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Dispositions générales
+  pages:
+  - 29
 - id: csp_177
   reference: Code du statut personnel, article 177
   texte_fr: Le testament peut être révoqué par le testateur, mais la révocation n'est valable qu'autant
@@ -2790,6 +3261,8 @@ articles:
   numero: '177'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Dispositions générales
+  pages:
+  - 29
 - id: csp_178
   reference: Code du statut personnel, article 178
   texte_fr: Le testament fait par un prodigue, un faible d'esprit ou un mineur de dix-huit ans est valable,
@@ -2804,6 +3277,8 @@ articles:
   numero: '178'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Du Testateur
+  pages:
+  - 29
 - id: csp_179
   reference: Code du statut personnel, article 179
   texte_fr: On ne peut disposer par testament en faveur d'un héritier; on ne peut plus disposer de plus
@@ -2819,6 +3294,8 @@ articles:
   numero: '179'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Du Testateur
+  pages:
+  - 29
 - id: csp_180
   reference: Code du statut personnel, article 180
   texte_fr: Le fait par une personne d'attribuer de son vivant, à tous ses héritiers, à l'un ou plusieurs
@@ -2834,6 +3311,8 @@ articles:
   numero: '180'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Du Testateur
+  pages:
+  - 29
 - id: csp_181
   reference: Code du statut personnel, article 181
   texte_fr: Au décès du testateur, le légataire recueille la chose léguée ainsi que tout ce qui s'y est
@@ -2848,6 +3327,8 @@ articles:
   numero: '181'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Du légataire
+  pages:
+  - 30
 - id: csp_182
   reference: Code du statut personnel, article 182
   texte_fr: Le legs d'usufruit ne produit d'effet qu'à l'égard d'une seule génération, l'objet du legs
@@ -2862,6 +3343,8 @@ articles:
   numero: '182'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Du légataire
+  pages:
+  - 30
 - id: csp_183
   reference: Code du statut personnel, article 183
   texte_fr: Le legs fait en faveur de deux ou plusieurs personnes est réduit au tiers de l'actif successoral
@@ -2877,6 +3360,8 @@ articles:
   numero: '183'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Du légataire
+  pages:
+  - 30
 - id: csp_184
   reference: Code du statut personnel, article 184
   texte_fr: Est valable, le testament fait en faveur d'un enfant déjà conçu à la date du testament, s'il
@@ -2892,6 +3377,8 @@ articles:
   numero: '184'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Du légataire
+  pages:
+  - 30
 - id: csp_185
   reference: Code du statut personnel, article 185
   texte_fr: Il n'est rien dû au légataire particulier si la chose léguée périt ou si elle est revendiquée
@@ -2907,6 +3394,8 @@ articles:
   numero: '185'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Des legs
+  pages:
+  - 30
 - id: csp_186
   reference: Code du statut personnel, article 186
   texte_fr: La chose faisant l'objet d'un legs particulier doit exister dans le patrimoine du testateur
@@ -2921,6 +3410,8 @@ articles:
   numero: '186'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Des legs
+  pages:
+  - 30
 - id: csp_187
   reference: Code du statut personnel, article 187
   texte_fr: Le legs fait en faveur d'une personne autre qu'un héritier s'exécute sans le consentement
@@ -2935,6 +3426,8 @@ articles:
   numero: '187'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Des legs
+  pages:
+  - 30
 - id: csp_188
   reference: Code du statut personnel, article 188
   texte_fr: Le testateur, qui n'a pas de créanciers et qui ne laisse aucun héritier, peut léguer même
@@ -2949,6 +3442,8 @@ articles:
   numero: '188'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Des legs
+  pages:
+  - 30
 - id: csp_189
   reference: Code du statut personnel, article 189
   texte_fr: Le legs portant usufruit d'une chose déterminée s'exécute pour la période fixée; lorsque celle-ci
@@ -2964,6 +3459,8 @@ articles:
   numero: '189'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Des legs
+  pages:
+  - 30
 - id: csp_190
   reference: Code du statut personnel, article 190
   texte_fr: Le testament, comportant prêt d'une somme d'argent, ne s'exécute que dans la limite du tiers
@@ -2978,6 +3475,8 @@ articles:
   numero: '190'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Des legs
+  pages:
+  - 30
 - id: csp_191
   reference: Code du statut personnel, article 191
   texte_fr: 'Les enfants, garçons ou filles, d''une personne qui décède avant ou en même temps que leur
@@ -3000,6 +3499,9 @@ articles:
   numero: '191'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Du legs obligatoire
+  pages:
+  - 30
+  - 31
 - id: csp_192
   reference: Code du statut personnel, article 192
   texte_fr: Le legs obligatoire ne bénéficie qu'à la première souche des petits-enfants issus d'un enfant
@@ -3015,6 +3517,8 @@ articles:
   numero: '192'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: Du legs obligatoire
+  pages:
+  - 31
 - id: csp_193
   reference: Code du statut personnel, article 193
   texte_fr: Le legs peut être répudié par le légataire ou par son représentant.
@@ -3028,6 +3532,8 @@ articles:
   numero: '193'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: De l'acceptation et de la répudiation des legs
+  pages:
+  - 31
 - id: csp_194
   reference: Code du statut personnel, article 194
   texte_fr: La répudiation du legs doit intervenir, après le décès du testateur et, au plus tard, deux
@@ -3044,6 +3550,8 @@ articles:
   numero: '194'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: De l'acceptation et de la répudiation des legs
+  pages:
+  - 31
 - id: csp_195
   reference: Code du statut personnel, article 195
   texte_fr: Le legs accepté en partie s'exécute pour cette partie, il est caduc pour le surplus. En cas
@@ -3059,6 +3567,8 @@ articles:
   numero: '195'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: De l'acceptation et de la répudiation des legs
+  pages:
+  - 31
 - id: csp_196
   reference: Code du statut personnel, article 196
   texte_fr: Acceptation sur répudiation ne vaut et inversement, le tout si les héritiers n'y consentent.
@@ -3072,6 +3582,8 @@ articles:
   numero: '196'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: De l'acceptation et de la répudiation des legs
+  pages:
+  - 31
 - id: csp_197
   reference: Code du statut personnel, article 197
   texte_fr: 'Le legs devient caduc: 1) par la démence caractérisée du testateur, si cet état persiste
@@ -3087,6 +3599,8 @@ articles:
   numero: '197'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: De la caducité des legs
+  pages:
+  - 31
 - id: csp_198
   reference: Code du statut personnel, article 198
   texte_fr: Le legs volontaire et le legs obligatoire sont caducs lorsque le légataire, âgé de plus de
@@ -3103,6 +3617,8 @@ articles:
   numero: '198'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: De la caducité des legs
+  pages:
+  - 31
 - id: csp_199
   reference: Code du statut personnel, article 199
   texte_fr: Au cas où le legs est caduc, en tout ou en partie, la chose léguée fait retour au patrimoine
@@ -3117,6 +3633,8 @@ articles:
   numero: '199'
   chapitre: LIVRE ONZE DU TESTAMENT ET DES DISPOSITIONS TESTAMENTAIRES
   section: De la caducité des legs
+  pages:
+  - 31
 - id: csp_200
   reference: Code du statut personnel, article 200
   texte_fr: La donation est un contrat par lequel une personne transfère à une autre personne et à titre
@@ -3133,6 +3651,8 @@ articles:
   numero: '200'
   chapitre: LIVRE XII DES DONATIONS
   section: Dispositions générales
+  pages:
+  - 32
 - id: csp_201
   reference: Code du statut personnel, article 201
   texte_fr: La donation est parfaite par la délivrance au donataire de la chose donnée. La donation est
@@ -3148,6 +3668,8 @@ articles:
   numero: '201'
   chapitre: LIVRE XII DES DONATIONS
   section: Conditions de la donation
+  pages:
+  - 32
 - id: csp_202
   reference: Code du statut personnel, article 202
   texte_fr: Les dispositions relatives à la délivrance de la chose vendue sont applicables à la délivrance
@@ -3163,6 +3685,8 @@ articles:
   numero: '202'
   chapitre: LIVRE XII DES DONATIONS
   section: Conditions de la donation
+  pages:
+  - 32
 - id: csp_203
   reference: Code du statut personnel, article 203
   texte_fr: Si la délivrance de la chose donnée n'a pas eu lieu, le donataire a le droit de l'exiger.
@@ -3176,6 +3700,8 @@ articles:
   numero: '203'
   chapitre: LIVRE XII DES DONATIONS
   section: Conditions de la donation
+  pages:
+  - 32
 - id: csp_204
   reference: Code du statut personnel, article 204
   texte_fr: Pour être valable, toute donation doit être passée par acte authentique. Les droits réels
@@ -3192,6 +3718,16 @@ articles:
   numero: '204'
   chapitre: LIVRE XII DES DONATIONS
   section: Conditions de la donation
+  pages:
+  - 32
+  notes:
+  - texte: (1) Modifié par la loi n° 92-48 du 4 mai 1992.
+    page: 32
+    appel: '1'
+  - texte: '* Les dispositions du présent article entrent en vigueur trois années à partir de la date
+      de la publication de la loi n° 92-48 du 4 mai 1992.'
+    page: 32
+    appel: '*'
 - id: csp_205
   reference: Code du statut personnel, article 205
   texte_fr: La donation de biens à venir est nulle.
@@ -3205,11 +3741,11 @@ articles:
   numero: '205'
   chapitre: LIVRE XII DES DONATIONS
   section: Conditions de la donation
+  pages:
+  - 32
 - id: csp_206
   reference: Code du statut personnel, article 206
-  texte_fr: La donation faite par un malade pendant sa dernière maladie est réputée legs. * Les dispositions
-    du présent article entrent en vigueur trois années à partir de la date de la publication de la loi
-    n° 92-48 du 4 mai 1992.
+  texte_fr: La donation faite par un malade pendant sa dernière maladie est réputée legs.
   mots_cles:
   - des donations
   - conditions de la donation
@@ -3220,6 +3756,8 @@ articles:
   numero: '206'
   chapitre: LIVRE XII DES DONATIONS
   section: Conditions de la donation
+  pages:
+  - 32
 - id: csp_207
   reference: Code du statut personnel, article 207
   texte_fr: Le donateur ne garantit l'éviction que s'il a intentionnellement dissimulé la cause de l'éviction
@@ -3237,6 +3775,8 @@ articles:
   numero: '207'
   chapitre: LIVRE XII DES DONATIONS
   section: Effets de la donation
+  pages:
+  - 33
 - id: csp_208
   reference: Code du statut personnel, article 208
   texte_fr: Le donateur n'est pas garant du vice de la chose donnée. Toutefois, si le donateur a intentionnellement
@@ -3254,6 +3794,8 @@ articles:
   numero: '208'
   chapitre: LIVRE XII DES DONATIONS
   section: Effets de la donation
+  pages:
+  - 33
 - id: csp_209
   reference: Code du statut personnel, article 209
   texte_fr: Si le donateur se réserve la faculté de révoquer sa donation, la donation demeure valable
@@ -3268,6 +3810,8 @@ articles:
   numero: '209'
   chapitre: LIVRE XII DES DONATIONS
   section: Révocation de la donation
+  pages:
+  - 33
 - id: csp_210
   reference: Code du statut personnel, article 210
   texte_fr: 'A condition de respecter les droits particulièrement acquis par le tiers et sauf s''il existe
@@ -3287,6 +3831,8 @@ articles:
   numero: '210'
   chapitre: LIVRE XII DES DONATIONS
   section: Révocation de la donation
+  pages:
+  - 33
 - id: csp_211
   reference: Code du statut personnel, article 211
   texte_fr: L'action en révocation pour cause d'ingratitude se prescrit par une année à partir du jour
@@ -3305,6 +3851,8 @@ articles:
   numero: '211'
   chapitre: LIVRE XII DES DONATIONS
   section: Révocation de la donation
+  pages:
+  - 33
 - id: csp_212
   reference: Code du statut personnel, article 212
   texte_fr: 'La révocation de la donation ne pourra pas être demandée, s''il existe l''un des empêchement
@@ -3324,6 +3872,9 @@ articles:
   numero: '212'
   chapitre: LIVRE XII DES DONATIONS
   section: Révocation de la donation
+  pages:
+  - 33
+  - 34
 - id: csp_213
   reference: Code du statut personnel, article 213
   texte_fr: La donation révoquée est réputée non avenue. Le donataire ne doit la restitution des fruits
@@ -3340,3 +3891,6 @@ articles:
   numero: '213'
   chapitre: LIVRE XII DES DONATIONS
   section: Révocation de la donation
+  pages:
+  - 34
+  - 35
