@@ -82,8 +82,17 @@ class FausseConversation:
         self.documents: list[str] = []
         self.texte_annonce: Texte | None = None
 
-    def joindre_document(self, image_id: str) -> None:
+    def joindre_document(self, image_id: str) -> bool:
         self.documents.append(image_id)
+        return True
+
+    def documents_liberes(self) -> list[str]:
+        return []
+
+    consentement_attendu = False
+
+    def fermer(self) -> None:
+        pass
 
     def annonce(self) -> Texte | None:
         return self.texte_annonce
@@ -243,8 +252,10 @@ def test_tour_au_clavier(ws: WebSocketTestSession, conv: FausseConversation) -> 
     vus = jusqua(ws, "etat", "ecoute")
     types = [m["type"] for m in vus]
     assert types == [
-        "etat", "outil", "verificateur", "reponse", "etat", "audio", "latences", "etat",
+        "etat", "outil", "verificateur", "reponse", "etat", "audio", "latences",
+        "consentement", "etat",
     ]  # fmt: skip
+    assert vus[-2] == {"type": "consentement", "attendu": False}
     assert conv.recus == ["راجلي ما عادش يخلّص"]
     reponse = vus[3]
     assert reponse["darija"] == "فهمتك. من قدّاش ما عادش يخلّص؟"

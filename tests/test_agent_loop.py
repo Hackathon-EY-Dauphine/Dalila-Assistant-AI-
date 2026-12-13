@@ -165,7 +165,7 @@ async def test_scenario_reference(
     r1 = await o.tour(etat, boite, "أنا مطلقة عندي 2 صغار وبوهم ما خلصش النفقة من 8 شهور")
     assert r1.verdicts[-1].accepte, r1.verdicts
 
-    # Tour 2 : elle confirme ; deux outils en parallèle, puis la limite de 2 est atteinte.
+    # Tour 2 : elle confirme ; les deux faits sont notés en parallèle.
     faux.script = [
         outils(
             ("enregistrer_situation", {"cle": "statut_marital", "valeur": "divorcee"}),
@@ -175,7 +175,8 @@ async def test_scenario_reference(
     ]
     r2 = await o.tour(etat, boite, "إيه صحيح")
     assert [t.nom for t in r2.outils] == ["enregistrer_situation"] * 2
-    assert faux.appels[-1]["outils"] == []  # budget d'outils épuisé : plus d'outils proposés
+    # Noter ne consomme pas le budget de recherche : chercher_droits reste proposé.
+    assert "chercher_droits" in [o.nom for o in faux.appels[-1]["outils"]]
 
     # Tour 3 : pension impayée notée, puis chercher_droits ; Sawti cite le fonds de garantie.
     faux.script = [
@@ -198,7 +199,7 @@ async def test_scenario_reference(
             ("enregistrer_situation", {"cle": "jugement_pension", "valeur": True}),
             ("enregistrer_situation", {"cle": "besoin_justice", "valeur": True}),
         ),
-        outils(("chercher_droits", {})),  # refusé : limite de 2 outils atteinte
+        outils(("chercher_droits", {})),  # accepté : noter ne consomme pas le budget
         final(
             "Le fonds de garantie de la pension alimentaire et l'aide judiciaire sont possibles. "
             "Est-ce que ta famille a des revenus faibles ?",
@@ -206,7 +207,7 @@ async def test_scenario_reference(
         ),
     ]
     r4 = await o.tour(etat, boite, "إيه عندي حكم ونحب نمشي للمحكمة")
-    assert [t.nom for t in r4.outils] == ["enregistrer_situation"] * 2  # 3e outil refusé
+    assert [t.nom for t in r4.outils] == ["enregistrer_situation"] * 2 + ["chercher_droits"]
     # Accepté : les deux droits cités ont été renvoyés par chercher_droits (tour 3).
     assert r4.verdicts[-1].accepte, r4.verdicts
 
@@ -294,24 +295,49 @@ async def test_le_llm_ne_voit_ni_session_ni_situation(
         assert "situation" not in o.parametres.get("properties", {})
 
 
-async def test_limite_de_deux_outils(
+async def test_noter_tout_ce_quelle_a_confirme(
     agent: Agent, faux: FauxLLM, session: tuple[EtatSession, BoiteOutils]
 ) -> None:
+    """Après « oui » à trois faits, les trois sont notés dans le même tour (plus de boucle de
+    confirmation), et il reste les deux outils de recherche pour chercher_droits."""
     etat, boite = session
     faux.script = [
         outils(
             ("enregistrer_situation", {"cle": "statut_marital", "valeur": "divorcee"}),
             ("enregistrer_situation", {"cle": "nb_enfants", "valeur": 1}),
             ("enregistrer_situation", {"cle": "pension_payee", "valeur": False}),
+            ("chercher_droits", {}),
         ),
         final("D'accord.", "باهي.", "information"),
     ]
     r = await agent.orchestrateur.tour(etat, boite, "إيه")
+    assert [o.nom for o in r.outils].count("enregistrer_situation") == 3
+    assert "chercher_droits" in [o.nom for o in r.outils]
+    assert (await boite.situation()) == {
+        "statut_marital": "divorcee",
+        "nb_enfants": 1,
+        "pension_payee": False,
+    }
+
+
+async def test_limite_de_deux_outils(
+    agent: Agent, faux: FauxLLM, session: tuple[EtatSession, BoiteOutils]
+) -> None:
+    """La limite tient pour les outils de recherche (ceux qui touchent au droit)."""
+    etat, boite = session
+    faux.script = [
+        outils(
+            ("chercher_article", {"question": "garde enfant"}),
+            ("chercher_article", {"question": "pension alimentaire"}),
+            ("chercher_article", {"question": "logement"}),
+        ),
+        final("D'accord.", "باهي.", "information"),
+    ]
+    r = await agent.orchestrateur.tour(etat, boite, "شكون ياخذ الصغار؟")
     assert len(r.outils) == 2
     messages_outils = [m for m in faux.appels[1]["messages"] if m.role == "tool"]
     assert len(messages_outils) == 3  # chaque appel reçoit une réponse…
     assert "limite" in messages_outils[2].contenu  # …le 3e : refusé
-    assert (await boite.situation()) == {"statut_marital": "divorcee", "nb_enfants": 1}
 
 
 async def test_erreur_d_outil_renvoyee_au_modele(

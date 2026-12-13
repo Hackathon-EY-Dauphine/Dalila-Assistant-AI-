@@ -84,7 +84,14 @@ def test_empreinte_depend_du_secret() -> None:
 
 @pytest.mark.parametrize(
     "texte",
-    ["Efface tout !", "s'il te plaît supprime tout", "امسح كل شي", "فسخلي كل شي توا"],
+    [
+        "Efface tout !",
+        "s'il te plaît supprime tout",
+        "امسح كل شي",
+        "فسخلي كل شي توا",
+        "امسحي كل شي",
+        "فسخي كل شي يعيشك",
+    ],
 )
 def test_efface_tout(controle: ControleSecurite, texte: str) -> None:
     assert controle.controler(texte) == "effacer"
@@ -207,7 +214,16 @@ def test_toute_route_api_est_classee() -> None:
     Ouvertes : l'état des services, le dépôt d'une photo (pendant l'appel) et le dossier
     (protégé par numéro + code). Le WebSocket /ws/call n'apparaît pas dans OpenAPI.
     """
-    ouvertes = {"/health", "/api/documents", "/api/me/dossier"}
+    # Routes de l'application : sans jeton du personnel, protégées par appareil + code
+    # (tests/test_appli.py), sauf /textes qui ne sert que du contenu public.
+    appli = {
+        "/api/appli/textes",
+        "/api/appli/voix/{cle}",
+        "/api/appli/code",
+        "/api/appli/ticket",
+        "/api/appli/dossier",
+    }
+    ouvertes = {"/health", "/api/documents", "/api/me/dossier"} | appli
     assert set(app.openapi()["paths"]) == ouvertes | set(ROUTES_PERSONNEL)
 
 
@@ -421,13 +437,18 @@ async def test_consentement_avant_lagent(
     assert faux.appels == []  # rien n'a été passé au LLM
 
     photo = depot.deposer(PNG_MINI)
-    conv.joindre_document(photo)  # avant le consentement : pas gardée
-    with pytest.raises(Exception, match="introuvable"):
-        depot.lire(photo)
+    # Avant le consentement : mise de côté, ni jointe ni lue, jusqu'à sa réponse.
+    assert conv.joindre_document(photo) is False
+    assert conv.documents_liberes() == []
+    assert conv.consentement_attendu
 
     r = await conv.repondre("إيه، موافقة")
+    assert not conv.consentement_attendu
     assert r.darija == consentement.merci.darija and not r.termine
     assert faux.appels == []
+    assert conv.documents_liberes() == [photo]  # elle a dit oui : la photo peut être lue
+    assert depot.lire(photo)
+    assert conv.documents_liberes() == []
     with sessions() as db:
         c = db.scalars(select(Consentement)).one()
         assert c.version_texte == consentement.version and c.audio_ref is None
@@ -445,12 +466,30 @@ async def test_refus_du_consentement_ne_garde_rien(
     sessions: sessionmaker[Session],
 ) -> None:
     conv = await _repondeur(agent, depot).ouvrir(TEL, "web")
+    photo = depot.deposer(PNG_MINI)
+    assert conv.joindre_document(photo) is False  # mise de côté
     r = await conv.repondre(charger_textes().touches["2"])  # touche 2 : non
     assert r.termine and r.nature == "fin"
     assert faux.appels == []
+    with pytest.raises(Exception, match="introuvable"):  # non : la photo est effacée
+        depot.lire(photo)
+    assert conv.documents_liberes() == []
     with sessions() as db:
         assert db.scalar(select(func.count()).select_from(Utilisatrice)) == 0
         assert db.scalar(select(func.count()).select_from(Consentement)) == 0
+
+
+@pytest.mark.anyio
+async def test_photo_mise_de_cote_effacee_si_elle_raccroche(
+    agent: Agent,  # noqa: F811
+    depot: DepotDocuments,  # noqa: F811
+) -> None:
+    conv = await _repondeur(agent, depot).ouvrir(TEL, "web")
+    photo = depot.deposer(PNG_MINI)
+    assert conv.joindre_document(photo) is False
+    conv.fermer()  # elle raccroche avant de répondre au consentement
+    with pytest.raises(Exception, match="introuvable"):
+        depot.lire(photo)
 
 
 @pytest.mark.anyio

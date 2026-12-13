@@ -8,6 +8,9 @@ Serveur -> navigateur : trames binaires (une phrase MP3 chacune), et JSON
   config, transcription, reponse, outil, verificateur, latences, etat, plus :
   {"type": "couper"}   elle parle par-dessus Sawti : arrêter la lecture tout de suite
   {"type": "erreur", "message": "..."}
+  {"type": "appareil", "id": "..."}   application mobile, premier appel : identifiant à garder
+  {"type": "document", "statut": "lecture" | "en_attente"}   photo lue, ou gardée jusqu'au « oui »
+  {"type": "consentement", "attendu": true | false}   sa réponse au consentement est attendue
 
 Un tour : VAD (fin de parole) -> ASR final -> agent (sécurité, LLM, outils, vérificateur)
 -> TTS phrase par phrase. Si l'agent tarde plus de SAWTI_WAIT_CLIP_AFTER_MS, le clip
@@ -27,6 +30,7 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from mcp_servers.common import Refus
 from mcp_servers.documents.images import image_id_valide
 from mcp_servers.rules.models import Texte
+from sawti.appli import cle_appareil, nouvel_appareil, tickets
 from sawti.metrics import Chrono
 from sawti.voice import TAUX
 from sawti.voice.asr import Reconnaisseur, Transcription
@@ -74,7 +78,7 @@ class SessionAppel:
 
     # ---------------------------------------------------------------------- boucle
 
-    async def executer(self, telephone: str) -> None:
+    async def executer(self, telephone: str, appareil: str | None = None) -> None:
         await self.ws.accept()
         try:
             await self.json(
@@ -83,6 +87,8 @@ class SessionAppel:
                 agent=self.sv.repondeur is not None,
                 voix=self.sv.tts.format_audio if self.sv.tts else None,
             )
+            if appareil is not None:  # à garder par l'application, sur ce téléphone seulement
+                await self.json(type="appareil", id=appareil)
             if self.sv.repondeur is not None:
                 try:
                     self.conv = await self.sv.repondeur.ouvrir(telephone, "web")
@@ -104,6 +110,7 @@ class SessionAppel:
                 alerte=None,
                 repli=False,
             )
+            await self._signaler_consentement()
             self.parole = self._lancer(self._accueillir(annonce))
             recepteur = asyncio.create_task(self._recevoir())
             fin = asyncio.create_task(self.fini.wait())
@@ -113,6 +120,9 @@ class SessionAppel:
         except WebSocketDisconnect:
             pass
         finally:
+            if self.conv is not None:
+                with contextlib.suppress(Exception):
+                    self.conv.fermer()
             for t in list(self.taches):
                 t.cancel()
             with contextlib.suppress(Exception):
@@ -139,11 +149,14 @@ class SessionAppel:
             self._lancer(self._tour(t, Chrono()))
         elif m.get("type") == "document" and self.conv is not None:
             try:
-                self.conv.joindre_document(image_id_valide(str(m.get("image_id"))))
+                jointe = self.conv.joindre_document(image_id_valide(str(m.get("image_id"))))
             except Refus as e:
                 await self.json(type="erreur", message=str(e))
                 return False
-            self._lancer(self._tour(TEXTE_DOCUMENT, Chrono()))
+            # Mise de côté (consentement en cours) : lue juste après son « oui ».
+            await self.json(type="document", statut="lecture" if jointe else "en_attente")
+            if jointe:
+                self._lancer(self._tour(TEXTE_DOCUMENT, Chrono()))
         return False
 
     # ---------------------------------------------------------------------- micro
@@ -211,10 +224,20 @@ class SessionAppel:
                 self.parole = self._lancer(self._dire(res.darija, chrono))
                 await asyncio.wait({self.parole})
             await self.json(type="latences", etapes=chrono.etapes, total=chrono.total_ms())
+            await self._signaler_consentement()
             if res.termine:
                 self.fini.set()
+            elif self.conv is not None and self.conv.documents_liberes():
+                # Elle vient de dire oui : la photo mise de côté est lue tout de suite.
+                await self.json(type="document", statut="lecture")
+                self._lancer(self._tour(TEXTE_DOCUMENT, Chrono()))
             else:
                 await self.json(type="etat", valeur="ecoute")
+
+    async def _signaler_consentement(self) -> None:
+        """L'application montre alors deux gros boutons oui / non (sans ambiguïté)."""
+        if self.conv is not None:
+            await self.json(type="consentement", attendu=self.conv.consentement_attendu)
 
     async def _repondre(self, texte: str, chrono: Chrono) -> TourVocal:
         if self.conv is None:
@@ -280,4 +303,17 @@ async def appel(ws: WebSocket) -> None:
     if sv is None:
         await ws.close(code=1011, reason="passerelle voix non démarrée")
         return
-    await SessionAppel(ws, sv).executer(ws.query_params.get("telephone", TELEPHONE_DEMO))
+    session = SessionAppel(ws, sv)
+    # Application mobile : ticket à usage unique (code déjà vérifié par POST /api/appli/ticket),
+    # ou premier appel sans rien (identifiant d'appareil neuf, renvoyé à l'application).
+    if (ticket := ws.query_params.get("ticket")) is not None:
+        cle = tickets.prendre(ticket)
+        if cle is None:
+            await ws.close(code=4401, reason="ticket invalide ou expiré")
+            return
+        await session.executer(cle)
+    elif ws.query_params.get("appli") == "1":
+        appareil = nouvel_appareil()
+        await session.executer(cle_appareil(appareil), appareil=appareil)
+    else:  # page de démo de l'équipe (numéro FICTIF), voir docs/SECURITE.md §1
+        await session.executer(ws.query_params.get("telephone", TELEPHONE_DEMO))
