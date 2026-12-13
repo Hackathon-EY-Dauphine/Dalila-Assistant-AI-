@@ -68,6 +68,25 @@ Ce qui manque pour décider : l'opérateur et le mode d'intégration (PLAN §dé
 la politique en cas d'oubli du code, et l'avis d'une association sur le risque du téléphone
 partagé.
 
+### Application mobile (`/appli/`) : appareil + code
+
+L'application des femmes n'utilise **pas** le numéro dans l'URL. Elle repose sur deux preuves :
+
+- **ce téléphone** : un identifiant d'appareil tiré par le serveur (256 bits), envoyé au premier
+  appel et gardé dans l'application. Il remplace le numéro (`appareil:…`, HMAC comme un numéro) ;
+- **ce qu'elle sait** : un code à 4 chiffres qu'elle choisit après l'appel (`POST /api/appli/code`,
+  refusé si le dossier a déjà un code). Mêmes essais limités et même blocage que `/api/me/dossier`.
+
+Reprendre un appel : le code donne un ticket à usage unique d'une minute (`POST /api/appli/ticket`),
+passé au WebSocket (`/ws/call?ticket=…`) ; le code n'apparaît jamais dans une URL. Sans code, chaque
+appel part d'un dossier neuf : rien n'est relu d'un appel à l'autre. Code oublié : elle repart de
+zéro. Le téléphone ne garde ni conversation, ni photo, ni code ; « امسحي كل شي » efface le dossier
+et l'identifiant. Tests : `tests/test_appli.py`.
+
+Limites assumées : 4 chiffres seulement (essais limités) ; quelqu'un qui a le téléphone ET le code
+ouvre le dossier ; l'identifiant vit dans le stockage du navigateur. La page de démo de l'équipe
+garde le numéro FICTIF (`TELEPHONE_DEMO`), d'où les deux tests `xfail` ci-dessus.
+
 ## 2. Ce qui part chez le fournisseur du LLM (Groq)
 
 Aujourd'hui, **tout** ce qu'elle dit (transcription Whisper) part tel quel au LLM, avec

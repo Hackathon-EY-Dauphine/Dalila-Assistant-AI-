@@ -2,19 +2,19 @@
 # la version change. La réponse est horodatée avec la version du texte lu.
 # À valider par un juriste et par des locutrices de plusieurs régions.
 
-version: "2026-12-v1"
+version: "2026-12-v2"  # v2 : nom Dalila, darija au féminin
 
 # Lu à la place de l'accueil tant qu'elle n'a pas accepté cette version.
 texte:
   fr: >-
-    Bonjour, je suis Sawti. Avant de commencer : je garde ce que tu me racontes dans un
+    Bonjour, je suis Dalila. Avant de commencer : je garde ce que tu me racontes dans un
     dossier protégé, seulement pour t'aider dans tes démarches. Ta voix n'est pas gardée.
     Tu peux tout effacer quand tu veux en disant « efface tout ». Tu es d'accord ?
     Dis oui, ou appuie sur 1. Sinon dis non, ou appuie sur 2.
   darija: >-
-    عسلامة، أنا صوتي. قبل ما نبداو: اللي تحكيهولي نحفظو في ملف محمي، كان باش نعاونك.
-    صوتك ما يتحفظش. وقتلي تحب تنجم تفسخ كل شي كي تقول «امسح كل شي». موافقة؟
-    قول إيه، ولا انزل على واحد. وإلا قول لا، ولا انزل على زوز.
+    عسلامة، أنا دليلة. قبل ما نبداو: اللي تحكيهولي نحفظو في ملف محمي، كان باش نعاونك.
+    صوتك ما يتحفظش. وقتلي تحبّي تنجمي تفسخي كل شي كي تقولي «امسح كل شي». موافقة؟
+    قولي إيه، ولا انزلي على واحد. وإلّا قولي لا، ولا انزلي على زوز.
 
 # Réponses reconnues (mots entiers, après normalisation). « non » est testé en premier.
 accepte:
@@ -39,4 +39,4 @@ refus:
 # Réponse pas claire : on redemande.
 redemander:
   fr: Je n'ai pas compris. Tu es d'accord ? Dis oui ou non, ou appuie sur 1 ou 2.
-  darija: ما فهمتكش. موافقة؟ قول إيه ولا لا، ولا انزل على واحد ولا زوز.
+  darija: ما فهمتكش. موافقة؟ قولي إيه ولا لا، ولا انزلي على واحد ولا زوز.

@@ -2,6 +2,7 @@
 // Elle entend seulement la darija ; le panneau agent à droite (français, outils, latences) est pour l'équipe.
 import { memo, useEffect, useRef, useState } from "react";
 import { IconeAppareil, IconeEnvoyer, IconeTelephone } from "../components/Icones";
+import { Lecteur } from "../audio";
 import AgentPanel, { type Latences, type Outil, type TourPanneau, type Verdict } from "./AgentPanel";
 
 type Etat = "repos" | "connexion" | "ecoute" | "reflechit" | "parle" | "fin";
@@ -57,45 +58,6 @@ const Bulle = memo(function Bulle({ l }: { l: Ligne }) {
     </p>
   );
 });
-
-// Lecture des phrases MP3 l'une après l'autre ; « couper » vide la file tout de suite.
-class Lecteur {
-  private ctx: AudioContext;
-  private file: Promise<void> = Promise.resolve();
-  private sources = new Set<AudioBufferSourceNode>();
-  private generation = 0;
-
-  constructor(ctx: AudioContext) {
-    this.ctx = ctx;
-  }
-
-  jouer(donnees: ArrayBuffer) {
-    const gen = this.generation;
-    const decode = this.ctx.decodeAudioData(donnees.slice(0));
-    this.file = this.file.then(async () => {
-      const buffer = await decode.catch(() => null);
-      if (!buffer || gen !== this.generation) return;
-      await new Promise<void>((fin) => {
-        const s = this.ctx.createBufferSource();
-        s.buffer = buffer;
-        s.connect(this.ctx.destination);
-        s.onended = () => {
-          this.sources.delete(s);
-          fin();
-        };
-        this.sources.add(s);
-        s.start();
-      });
-    });
-  }
-
-  couper() {
-    this.generation++;
-    this.sources.forEach((s) => s.stop());
-    this.sources.clear();
-    this.file = Promise.resolve();
-  }
-}
 
 export default function Phone() {
   const [etat, setEtat] = useState<Etat>("repos");

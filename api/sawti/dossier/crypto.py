@@ -49,8 +49,19 @@ class Chiffreur:
         return json.loads(self._aes.decrypt(nonce, chiffre, contexte.encode()))
 
 
+# Identifiant d'appareil de l'application mobile : un secret aléatoire tiré par le serveur et
+# gardé sur SON téléphone. Il remplace le numéro (que l'application ne connaît pas) ; le préfixe
+# le sépare des numéros, qui ne gardent que des chiffres.
+PREFIXE_APPAREIL = "appareil:"
+_APPAREIL = re.compile(r"appareil:[A-Za-z0-9_-]{40,64}")
+
+
 def normaliser_telephone(telephone: str) -> str:
-    """Forme canonique 216XXXXXXXX (numéros tunisiens à 8 chiffres)."""
+    """Forme canonique 216XXXXXXXX (numéros tunisiens à 8 chiffres), ou identifiant d'appareil."""
+    if telephone.startswith(PREFIXE_APPAREIL):
+        if not _APPAREIL.fullmatch(telephone):
+            raise ValueError("identifiant d'appareil invalide")
+        return telephone
     chiffres = re.sub(r"\D", "", telephone)
     if chiffres.startswith("00"):
         chiffres = chiffres[2:]

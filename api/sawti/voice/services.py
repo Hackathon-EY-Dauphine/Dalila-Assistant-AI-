@@ -70,10 +70,25 @@ class TourVocal:
 class Conversation(Protocol):
     async def repondre(self, texte: str) -> TourVocal: ...
 
-    def joindre_document(self, image_id: str) -> None: ...
+    def joindre_document(self, image_id: str) -> bool:
+        """True : la photo est jointe, son tour peut partir. False : mise de côté (consentement)."""
+        ...
+
+    def documents_liberes(self) -> list[str]:
+        """Photos mises de côté pendant le consentement, jointes maintenant qu'elle a dit oui."""
+        ...
+
+    def fermer(self) -> None:
+        """Fin d'appel : efface les photos encore mises de côté."""
+        ...
 
     def annonce(self) -> Texte | None:
         """Ce qu'il faut dire au décroché à la place de l'accueil (consentement), ou None."""
+        ...
+
+    @property
+    def consentement_attendu(self) -> bool:
+        """Sa réponse au consentement est-elle encore attendue ?"""
         ...
 
 
@@ -134,16 +149,37 @@ class _ConversationAgent:
         self._touches = touches or {}
         self._depot = depot
         self._photos: list[str] = []
+        self._de_cote: list[str] = []  # photos reçues avant son « oui »
 
     def annonce(self) -> Texte | None:
         return self._consentement.texte if self._attendu and self._consentement else None
 
-    def joindre_document(self, image_id: str) -> None:
-        if self._attendu:  # pas encore de consentement : la photo n'est pas gardée
-            self._effacer_photos([image_id])
-            return
+    @property
+    def consentement_attendu(self) -> bool:
+        return self._attendu
+
+    def joindre_document(self, image_id: str) -> bool:
+        if self._attendu:
+            # Pas encore de consentement : la photo attend sa réponse (lue après « oui »,
+            # effacée après « non » ou à la fin de l'appel). Rien n'est lu avant.
+            self._de_cote.append(image_id)
+            return False
         self._photos.append(image_id)
         self._boite.joindre_document(image_id)
+        return True
+
+    def documents_liberes(self) -> list[str]:
+        if self._attendu or not self._de_cote:
+            return []
+        liberes, self._de_cote = self._de_cote, []
+        for image_id in liberes:
+            self._photos.append(image_id)
+            self._boite.joindre_document(image_id)
+        return liberes
+
+    def fermer(self) -> None:
+        self._effacer_photos(self._de_cote)
+        self._de_cote.clear()
 
     def _effacer_photos(self, ids: list[str]) -> None:
         if self._depot is None:
@@ -202,7 +238,8 @@ class _ConversationAgent:
             t, nature, resume = c.merci, "question", f"version {c.version} acceptée, horodatée"
         elif decision == "non":
             await self._boite.effacer()  # rien n'est gardé
-            self._effacer_photos(self._photos)
+            self._effacer_photos(self._photos + self._de_cote)
+            self._de_cote.clear()
             self._etat.termine = True
             t, nature, resume = c.refus, "fin", "refusé : dossier effacé"
         else:

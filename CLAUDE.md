@@ -64,7 +64,7 @@ ruff check . && ruff format --check .   # lint
 mypy                                    # typage
 pytest                                  # tests
 uvicorn sawti.main:app --reload --app-dir api   # API locale sur :8000
-cd web && npm install && npm run dev    # front sur :5173
+cd web && npm install && npm run dev    # front sur :5173 ; appli des femmes sur :5173/appli/
 docker compose up --build               # tout (db, migrate, api, mcp-dossier, mcp-droits, mcp-recherche, mcp-documents, web)
 py -3.12 scripts/demo_mcp.py            # appelle chaque outil MCP par HTTP
 py -3.12 -m sawti.cli --debug          # parler à Dalila au clavier (Ollama + base lancés)
@@ -105,6 +105,11 @@ alembic -c api/alembic.ini revision --autogenerate -m "..."   # nouvelle migrati
 - Rôles du personnel : jeton par rôle (`api/sawti/acces.py`) ; aucun n'ouvre un dossier (seul
   numéro + code, `GET /api/me/dossier`). L'écran ministère lit sous le rôle SQL `sawti_stats_lecture`.
   Toute nouvelle route HTTP doit être classée dans `tests/test_safety.py` (ROUTES_PERSONNEL ou ouvertes).
+- Appli des femmes (`web/appli/`, `web/src/appli/`) : PWA en darija, mots dans `textes.ts`.
+  Phrases lues à voix haute : liste fermée `content/appli_voix.yaml` (`GET /api/appli/voix/<clé>`,
+  même voix que Dalila, préparées au démarrage). Photo envoyée avant le consentement : gardée de
+  côté, lue après « oui », effacée après « non » ou à la fin de l'appel.
+  Connexion = identifiant d'appareil + code à 4 chiffres (`api/sawti/appli.py`, docs/SECURITE.md §1).
 - Consentement oral : géré par la passerelle voix (`voice/services.py`), sans LLM, après le
   contrôle de sécurité ; la CLI ne le demande pas.
 - Les tests de base utilisent `sawti_test` (dérivée de `DATABASE_URL`) ; sans base ils sont

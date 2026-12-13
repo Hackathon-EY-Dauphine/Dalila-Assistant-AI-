@@ -1,0 +1,160 @@
+// Tous les mots de l'application, en darija (graphie arabe). Un seul fichier : relecture par
+// des locutrices de plusieurs régions avant le pilote. Rien de juridique ici : les noms des
+// droits et le numéro d'urgence viennent de content/ (GET /api/appli/textes).
+// Commentaires en français pour l'équipe.
+
+export const T = {
+  // Accueil
+  parler: "احكي مع دليلة",
+  parlerAide: "احكي بالدارجة، هي تسمعك وتجاوبك",
+  photo: "صوّر ورقة",
+  photoAide: "دليلة تقراها وتفسّرهالك",
+  dossier: "ملفّي",
+  dossierAide: "اللي حكيتيه مع دليلة",
+  bonjour: "مرحبا بيك",
+  question: "شنوّة تحبّي تعملي؟",
+  urgence: "نجدة",
+  urgenceAide: "مكالمة مجانية",
+  horsLigne: "ما فماش انترنت. ثبّتي في الشبكة وعاودي.",
+
+  // Appel
+  etats: {
+    connexion: "لحظة…",
+    ecoute: "احكي، دليلة تسمع فيك",
+    reflechit: "لحظة، دليلة تخمّم",
+    parle: "دليلة تحكي",
+    fin: "يعطيك الصحة",
+  },
+  conseilMicro: "احكي، وكي توفى اسكتي شوية",
+  reponses: { oui: "إيه", non: "لا", repeter: "عاودي", personne: "نحب شخص" },
+  consentementTitre: "دليلة تحب موافقتك",
+  consentementPhoto: "باش تقرا الورقة",
+  consentementOui: "إيه، موافقة",
+  consentementNon: "لا",
+  envoyerPhoto: "ورقة",
+  raccrocher: "سكّري",
+  montrerTexte: "اقري الكلام",
+  cacherTexte: "خبّي الكلام",
+  clavier: "اكتبي",
+  clavierIndice: "اكتبي هنا…",
+  envoyer: "ابعثي",
+  microRefuse: "المايكرو مسكّر. تنجمي تكتبي ولا تستعملي الأزرار.",
+  microIndisponible: "السمع موش خدّام توّا. تنجمي تكتبي ولا تستعملي الأزرار.",
+  connexionImpossible: "ما نجمناش نتّصلو بدليلة. عاودي بعد شوية.",
+  ticketExpire: "طال الوقت. دخّلي الكود متاعك مرّة أخرى.",
+  attenteLongue: "دليلة مازالت تخمّم، استنّي شوية",
+
+  // Photo
+  photoQuestion: "هاذي هي الورقة؟",
+  photoEnvoyer: "ابعثيها لدليلة",
+  photoRefaire: "عاودي صوّري",
+  photoEnvoi: "نبعثو…",
+  photoRefusee: "الصورة ما تبعثتش. جرّبي صورة أوضح، في بلاصة فيها ضو.",
+  photoEnvoyee: "الورقة وصلت لدليلة",
+  photoLecture: "دليلة تقرا في الورقة…",
+  photoEnAttente: "الورقة وصلت. دليلة تقراها كيف تجاوبي على سؤالها.",
+  conseilsTitre: "كيفاش تصوّري الورقة",
+  conseilLumiere: "في بلاصة فيها ضو",
+  conseilEntiere: "الورقة الكل تبان",
+  conseilImmobile: "ما تتحرّكيش",
+  prendrePhoto: "صوّري",
+
+  // Voix
+  ecouter: "اسمعي",
+  bienvenueTitre: "مرحبا بيك",
+  bienvenueBouton: "انزلي هنا باش تسمعي",
+
+  // Code
+  codeEntrer: "دخّلي الكود متاعك",
+  codeAide: "4 أرقام",
+  codeFaux: "الكود موش صحيح. عاودي.",
+  codeBloque: "برشا محاولات. عاودي بعد شوية.",
+  codeOublie: "نسيت الكود",
+  effacerChiffre: "فسّخ رقم",
+  oublieTitre: "تحبّي تبداي من جديد؟",
+  oublieTexte: "الملف القديم ما عادش يتحلّ من هالتلفون.",
+  oublieOui: "إيه، نبدا من جديد",
+  non: "لا، نرجع",
+
+  // Après l'appel : garder son dossier
+  garderTitre: "تحبّي دليلة تتفكّر حكايتك المرّة الجاية؟",
+  garderTexte: "اختاري كود سرّي من 4 أرقام. ما تقوليه لحتّى حد.",
+  garderOui: "إيه، نختار كود",
+  garderNon: "لا، شكرا",
+  codeChoisir: "اختاري 4 أرقام",
+  codeConfirmer: "عاودي اكتبي نفس الكود",
+  codesDifferents: "الكودين موش كيف كيف. عاودي من الأوّل.",
+  codeEnregistre: "تمّ. بالكود هذا تحلّي ملفّك.",
+  dossierDisparu: "الملف هذا ما عادش موجود.",
+  pasDeDossier: "ما عندكش ملف محفوظ. احكي مع دليلة، وفي الآخر اختاري كود باش تحفظيه.",
+
+  // Dossier
+  maSituation: "حالتي",
+  mesDroits: "حقوقي",
+  mesRendezVous: "مواعيدي",
+  rien: "ما فما شي توّا",
+  statutDroit: {
+    eligible: "تنجمي تستفادي",
+    non_eligible: "ما يظهرش",
+    manque: "ناقصة معلومات",
+  } as Record<string, string>,
+  effacerTout: "امسحي كل شي",
+  effacerTitre: "متأكدة؟",
+  effacerTexte: "كل اللي حكيتيه يتفسخ وما يرجعش.",
+  effacerOui: "إيه، امسحي",
+  efface: "تفسخ كل شي.",
+
+  // Commun
+  retour: "رجوع",
+  fermer: "خروج",
+  accueil: "الصفحة الأولى",
+  chargement: "لحظة…",
+  erreur: "صار مشكل. عاودي بعد شوية.",
+  oui: "إيه",
+  non_: "لا",
+};
+
+// Situation notée par Dalila (clés de content/situation_cles.yaml) : libellés à l'écran.
+export const LIBELLES_SITUATION: Record<string, string> = {
+  statut_marital: "الحالة",
+  nb_enfants: "الصغار",
+  jugement_pension: "حكم في النفقة",
+  pension_payee: "النفقة تتخلّص",
+  besoin_justice: "تحبّي تمشي للمحكمة",
+  revenus_faibles: "الدخل ضعيف",
+  victime_violence: "تعرّضتي للعنف",
+  age: "العمر",
+  gouvernorat: "الولاية",
+};
+
+export const VALEURS_SITUATION: Record<string, string> = {
+  celibataire: "عزباء",
+  mariee: "متزوّجة",
+  separee: "مفارقة",
+  divorcee: "مطلّقة",
+  veuve: "أرملة",
+  ariana: "أريانة",
+  beja: "باجة",
+  ben_arous: "بن عروس",
+  bizerte: "بنزرت",
+  gabes: "قابس",
+  gafsa: "قفصة",
+  jendouba: "جندوبة",
+  kairouan: "القيروان",
+  kasserine: "القصرين",
+  kebili: "قبلي",
+  kef: "الكاف",
+  mahdia: "المهدية",
+  manouba: "منوبة",
+  medenine: "مدنين",
+  monastir: "المنستير",
+  nabeul: "نابل",
+  sfax: "صفاقس",
+  sidi_bouzid: "سيدي بوزيد",
+  siliana: "سليانة",
+  sousse: "سوسة",
+  tataouine: "تطاوين",
+  tozeur: "توزر",
+  tunis: "تونس",
+  zaghouan: "زغوان",
+};

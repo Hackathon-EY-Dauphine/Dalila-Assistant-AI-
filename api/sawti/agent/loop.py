@@ -80,6 +80,11 @@ def lire_reponse(texte: str) -> ReponseAgent | None:
         return None
 
 
+# Noter ce qu'elle a confirmé ne compte pas dans max_outils (voir _agir) ; plafond à part.
+OUTIL_NOTE = "enregistrer_situation"
+NOTES_MAX_PAR_TOUR = 8
+
+
 def construire_prompt(catalogue: Catalogue, max_outils: int) -> str:
     cles = "\n".join(
         f"- {nom} ({c.type}{' : ' + ', '.join(c.valeurs) if c.valeurs else ''}) : {c.description}"
@@ -175,9 +180,21 @@ class Orchestrateur:
         res: ResultatTour,
         chrono: _Chrono,
     ) -> str:
-        nb_outils = 0
+        # Deux budgets : les outils de recherche et d'action (max_outils, le droit passe par
+        # eux) et la prise de notes de ce qu'elle vient de confirmer (enregistrer_situation),
+        # qui n'apprend rien sur le droit. Sans ce second budget, après « oui » à trois faits,
+        # deux seulement étaient notés et Dalila refaisait confirmer le reste, en boucle.
+        nb_outils = nb_notes = 0
         for _ in range(self.max_appels_llm):
-            disponibles = outils.specs() if nb_outils < self.max_outils else []
+            disponibles = [
+                s
+                for s in outils.specs()
+                if (
+                    nb_notes < NOTES_MAX_PAR_TOUR
+                    if s.nom == OUTIL_NOTE
+                    else nb_outils < self.max_outils
+                )
+            ]
             t = time.perf_counter()
             r = await self.llm.chat(self.systeme, messages, disponibles)
             chrono.ajouter("llm", t)
@@ -185,14 +202,21 @@ class Orchestrateur:
             if not (r.appels and disponibles):
                 return r.texte
 
-            acceptes = r.appels[: self.max_outils - nb_outils]
-            refuses = r.appels[len(acceptes) :]
+            acceptes, refuses = [], []
+            for appel in r.appels:
+                if appel.nom == OUTIL_NOTE and nb_notes < NOTES_MAX_PAR_TOUR:
+                    nb_notes += 1
+                    acceptes.append(appel)
+                elif appel.nom != OUTIL_NOTE and nb_outils < self.max_outils:
+                    nb_outils += 1
+                    acceptes.append(appel)
+                else:
+                    refuses.append(appel)
             messages.append(Message("assistant", r.texte, appels=r.appels))
 
             t = time.perf_counter()
             traces = await self._executer(outils, acceptes)
             chrono.ajouter("outils", t)
-            nb_outils += len(acceptes)
 
             for appel, trace in zip(acceptes, traces, strict=True):
                 res.outils.append(trace)
@@ -204,6 +228,10 @@ class Orchestrateur:
                 messages.append(Message("tool", contenu, appel_id=appel.id, nom_outil=appel.nom))
             for appel in refuses:
                 limite = json.dumps({"erreur": f"limite de {self.max_outils} outils par tour"})
+                if appel.nom == OUTIL_NOTE:
+                    limite = json.dumps(
+                        {"erreur": f"limite de {NOTES_MAX_PAR_TOUR} notes par tour"}
+                    )
                 messages.append(Message("tool", limite, appel_id=appel.id, nom_outil=appel.nom))
         # Budget d'appels LLM épuisé : la réponse finale sera demandée au format imposé.
         return ""

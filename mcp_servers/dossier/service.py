@@ -180,11 +180,57 @@ class DossierService:
                 raise Refus("session inconnue")
             u.code_hash, u.essais_code, u.bloque_jusqua = empreinte, 0, None
 
+    def proteger_par_code(self, telephone: str, code: str) -> None:
+        """Premier code d'un dossier qui n'en a pas (application mobile, après un appel).
+
+        Refusé si le dossier a déjà un code : on ne remplace jamais le code de quelqu'un.
+        """
+        empreinte_code = hacher_code(code, self._hmac_secret)  # ValueError si pas 4 chiffres
+        try:
+            empreinte = hmac_telephone(telephone, self._hmac_secret)
+        except ValueError:
+            raise Refus("dossier inconnu") from None
+        with self._sessions.begin() as db:
+            u = db.scalar(select(Utilisatrice).where(Utilisatrice.hmac_telephone == empreinte))
+            if u is None:
+                raise Refus("dossier inconnu")
+            if u.code_hash is not None:
+                raise Refus("ce dossier a déjà un code")
+            u.code_hash, u.essais_code, u.bloque_jusqua = empreinte_code, 0, None
+            db.add(JournalAudit(action="code_choisi", role="utilisatrice", cible=str(u.id)))
+
     def lire_dossier(self, telephone: str, code: str, role: str = "utilisatrice") -> DossierLu:
         """Son dossier, en clair, après son code. Chaque lecture et chaque échec est journalisé.
 
         Après ``essais_code_max`` codes faux d'affilée, le dossier est bloqué ``blocage_code``.
         """
+        return self._avec_code(
+            telephone, code, role, "lecture_dossier", lambda db, uid: self._dossier(db, uid)
+        )
+
+    def verifier_acces(self, telephone: str, code: str) -> None:
+        """Bon code (mêmes essais limités que la lecture) : elle peut reprendre son dossier."""
+        self._avec_code(telephone, code, "utilisatrice", "reprise_appel", lambda db, uid: None)
+
+    def effacer_par_code(self, telephone: str, code: str) -> DossierEfface:
+        """« Efface tout » depuis l'application : même effacement qu'à la voix, après son code."""
+
+        def effacer(db: Session, uid: uuid.UUID) -> DossierEfface:
+            db.execute(delete(Utilisatrice).where(Utilisatrice.id == uid))
+            db.add(JournalAudit(action="effacement_dossier", role="utilisatrice"))
+            return DossierEfface(efface=True)
+
+        # Le journal de l'accès cite le dossier ; il disparaît avec lui (cible effacée ensuite).
+        return self._avec_code(telephone, code, "utilisatrice", None, effacer)
+
+    def _avec_code[T](
+        self,
+        telephone: str,
+        code: str,
+        role: str,
+        action: str | None,
+        faire: Callable[[Session, uuid.UUID], T],
+    ) -> T:
         maintenant = dt.datetime.now(dt.UTC)
         try:
             empreinte = hmac_telephone(telephone, self._hmac_secret)
@@ -201,8 +247,9 @@ class DossierService:
             if verifier_code(code, u.code_hash, self._hmac_secret):
                 u.essais_code, u.bloque_jusqua = 0, None
                 u.derniere_activite = maintenant
-                db.add(JournalAudit(action="lecture_dossier", role=role, cible=str(u.id)))
-                return self._dossier(db, u.id)
+                if action is not None:
+                    db.add(JournalAudit(action=action, role=role, cible=str(u.id)))
+                return faire(db, u.id)
             u.essais_code += 1
             if u.essais_code >= self._essais_max:
                 u.essais_code, u.bloque_jusqua = 0, maintenant + self._blocage

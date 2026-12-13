@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import basicSsl from "@vitejs/plugin-basic-ssl";
@@ -11,6 +12,12 @@ const https = process.env.SAWTI_WEB_HTTPS === "1";
 
 export default defineConfig({
   plugins: [react(), ...(https ? [basicSsl()] : [])],
+  // Deux entrées : la démo de l'équipe (/) et l'application des femmes (/appli/).
+  build: {
+    rollupOptions: {
+      input: { demo: resolve(__dirname, "index.html"), appli: resolve(__dirname, "appli/index.html") },
+    },
+  },
   server: {
     host: true,
     port: 5173,

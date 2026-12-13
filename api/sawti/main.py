@@ -11,6 +11,8 @@ from pydantic import BaseModel
 from sqlalchemy import create_engine, text
 
 from sawti import __version__
+from sawti.appli import prechauffer_voix
+from sawti.appli import routeur as routeur_appli
 from sawti.config import Settings, get_settings
 from sawti.documents import routeur as routeur_documents
 from sawti.dossier.routes import routeur as routeur_dossier
@@ -48,6 +50,9 @@ async def demarrage(app: FastAPI) -> AsyncIterator[None]:
     try:
         async with AsyncExitStack() as pile:
             app.state.voix = await demarrer_voix(settings, pile)
+            if app.state.voix.tts is not None:  # phrases de l'application, en tâche de fond
+                prechauffage = asyncio.create_task(prechauffer_voix(app.state.voix.tts))
+                pile.callback(prechauffage.cancel)
             yield
     finally:
         purge.cancel()
@@ -58,6 +63,7 @@ app.include_router(routeur_appel)
 app.include_router(routeur_stats)
 app.include_router(routeur_documents)
 app.include_router(routeur_dossier)
+app.include_router(routeur_appli)
 
 ComponentState = Literal["ok", "error", "not_configured", "not_loaded"]
 

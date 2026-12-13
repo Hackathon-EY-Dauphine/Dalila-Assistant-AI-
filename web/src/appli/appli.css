@@ -1,0 +1,1114 @@
+/* Application des femmes. Principes :
+   - une action principale par écran, des cibles d'au moins 64 px ;
+   - chaque bouton = un symbole + un mot, jamais une couleur seule ;
+   - contrastes AA, texte d'au moins 18 px, rien qui clignote ;
+   - palette chaude et sobre (vert profond, sable, terre cuite), pas de dégradés « tech ». */
+:root {
+  --vert: #13302a;
+  --vert-2: #1f4a3f;
+  --vert-doux: #e4ede7;
+  --sable: #f6f1e8;
+  --sable-2: #ede5d6;
+  --papier: #fffdf9;
+  --trait: #ddd3c2;
+  --encre: #1d1b18;
+  --encre-2: #5c564d;
+  --terre: #b9472f;
+  --terre-doux: #f5e0d8;
+  --safran: #c98a1c;
+  --safran-doux: #f7ebd2;
+  --ombre: 0 1px 0 rgb(29 27 24 / 4%), 0 6px 18px rgb(19 48 42 / 9%);
+  --rayon: 22px;
+  --police: "Noto Sans Arabic", "Noto Naskh Arabic", "Segoe UI", Tahoma, "Geeza Pro", sans-serif;
+
+  font-family: var(--police);
+  color: var(--encre);
+  background: var(--sable);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--sable);
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+:focus-visible {
+  outline: 3px solid var(--safran);
+  outline-offset: 3px;
+}
+svg {
+  display: block;
+}
+
+.appli {
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--sable);
+  line-height: 1.6;
+}
+@media (min-width: 520px) {
+  .appli {
+    box-shadow: 0 0 0 1px var(--trait);
+  }
+}
+
+/* ------------------------------------------------------------------ bandeau */
+
+.bandeau {
+  position: relative;
+  overflow: hidden;
+  background: var(--vert);
+  color: var(--sable);
+  padding: max(14px, env(safe-area-inset-top)) 18px 14px;
+}
+.motif {
+  position: absolute;
+  inset: 0;
+  color: #fff;
+  opacity: 0.06;
+}
+.bandeau-contenu {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 48px;
+}
+.bandeau-contenu > :first-child {
+  justify-self: start;
+}
+.bandeau-contenu > :last-child {
+  justify-self: end;
+}
+.bouton-ecouter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background: var(--sable);
+  color: var(--vert);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.bouton-ecouter svg {
+  width: 24px;
+  height: 24px;
+}
+.bouton-ecouter.actif svg {
+  animation: pulsation 1s ease-in-out infinite;
+}
+@keyframes pulsation {
+  50% {
+    transform: scale(1.18);
+  }
+}
+.marque {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.marque-bulle {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50% 50% 50% 14%;
+  background: var(--sable);
+  color: var(--terre);
+}
+.marque-bulle svg {
+  width: 22px;
+  height: 22px;
+}
+.bouton-retour {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 14px 0 18px;
+  border: 1px solid rgb(246 241 232 / 30%);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sable);
+  font-size: 1.05rem;
+}
+.bouton-retour svg {
+  width: 22px;
+  height: 22px;
+}
+
+.hors-ligne {
+  margin: 0;
+  padding: 12px 18px;
+  background: var(--safran-doux);
+  color: #6b4600;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.contenu {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 18px 18px;
+}
+
+.titre-ecran {
+  margin: 4px 0 6px;
+  font-size: 1.6rem;
+  line-height: 1.35;
+  font-weight: 700;
+  text-align: center;
+}
+.aide {
+  margin: 0;
+  color: var(--encre-2);
+  font-size: 1.05rem;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ accueil */
+
+.accueil {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.salut {
+  margin: 0;
+  color: var(--encre-2);
+  font-size: 1.15rem;
+}
+.question {
+  margin: -6px 0 8px;
+  font-size: 1.75rem;
+  line-height: 1.3;
+}
+.carte {
+  display: flex;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  background: var(--papier);
+  box-shadow: var(--ombre);
+  text-align: start;
+  transition: transform 0.12s ease;
+}
+.carte:active {
+  transform: scale(0.98);
+}
+.carte-symbole {
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+}
+.carte-titre {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.carte-aide {
+  color: var(--encre-2);
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.carte-parler {
+  align-items: center;
+  gap: 18px;
+  min-height: 150px;
+  padding: 22px;
+  background: var(--vert);
+  border-color: var(--vert);
+  color: var(--sable);
+}
+.carte-parler .carte-symbole {
+  width: 84px;
+  height: 84px;
+  background: var(--sable);
+  color: var(--vert);
+}
+.carte-parler .carte-symbole svg {
+  width: 40px;
+  height: 40px;
+}
+.carte-parler .carte-titre {
+  font-size: 1.6rem;
+}
+.carte-parler .carte-aide {
+  color: rgb(246 241 232 / 78%);
+}
+.carte-textes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cartes-paire {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.carte-petite {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 170px;
+  padding: 18px;
+}
+.carte-petite .carte-symbole {
+  width: 58px;
+  height: 58px;
+  background: var(--safran-doux);
+  color: #8a5a00;
+}
+.carte-bloc:last-child .carte-petite .carte-symbole {
+  background: var(--vert-doux);
+  color: var(--vert-2);
+}
+.carte-petite .carte-symbole svg {
+  width: 30px;
+  height: 30px;
+}
+
+/* ------------------------------------------------------------------ urgence */
+
+.urgence {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "symbole mot numero" "symbole aide numero";
+  align-items: center;
+  column-gap: 14px;
+  margin: 0 18px max(18px, env(safe-area-inset-bottom));
+  padding: 12px 18px;
+  min-height: 72px;
+  border: 2px solid var(--terre);
+  border-radius: var(--rayon);
+  background: var(--terre-doux);
+  color: var(--terre);
+  text-decoration: none;
+}
+.urgence svg {
+  grid-area: symbole;
+  width: 34px;
+  height: 34px;
+}
+.urgence-mot {
+  grid-area: mot;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.urgence-aide {
+  grid-area: aide;
+  color: #7d2f1f;
+  font-size: 0.95rem;
+}
+.urgence-numero {
+  grid-area: numero;
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ boutons d'action */
+
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 20px;
+  border: 1.5px solid var(--trait);
+  border-radius: 18px;
+  background: var(--papier);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.action svg {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+.action.principale {
+  border-color: var(--vert);
+  background: var(--vert);
+  color: var(--sable);
+}
+.action.danger {
+  border-color: var(--terre);
+  background: var(--papier);
+  color: var(--terre);
+}
+.rangee-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+.lien {
+  align-self: center;
+  min-height: 48px;
+  margin-top: 8px;
+  padding: 0 14px;
+  border: none;
+  background: none;
+  color: var(--vert-2);
+  font-size: 1.05rem;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+/* ------------------------------------------------------------------ clavier du code */
+
+.clavier-ecran {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.points {
+  display: flex;
+  gap: 20px;
+  margin: 22px 0 6px;
+  direction: ltr;
+}
+.points span {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--vert);
+  border-radius: 50%;
+  transition: background 0.12s;
+}
+.points span.plein {
+  background: var(--vert);
+}
+.points.secoue {
+  animation: secoue 0.35s;
+}
+@keyframes secoue {
+  25% {
+    transform: translateX(-8px);
+  }
+  75% {
+    transform: translateX(8px);
+  }
+}
+.message-erreur {
+  min-height: 1.6em;
+  margin: 4px 0 10px;
+  color: var(--terre);
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-align: center;
+}
+.pave {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  width: min(100%, 330px);
+}
+.pave button {
+  height: 74px;
+  border: 1px solid var(--trait);
+  border-radius: 50%/48%;
+  background: var(--papier);
+  box-shadow: var(--ombre);
+  font-family: "Segoe UI", Roboto, system-ui, sans-serif;
+  font-size: 1.9rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.pave button:active {
+  background: var(--vert-doux);
+}
+.pave .pave-effacer {
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--encre-2);
+}
+.pave-effacer svg {
+  width: 32px;
+  height: 32px;
+}
+
+/* ------------------------------------------------------------------ appel */
+
+.appel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin: -22px -18px -18px;
+  padding: max(14px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
+  background: var(--vert);
+  color: var(--sable);
+  min-height: 100dvh;
+}
+.appel-haut {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.bouton-fermer,
+.bouton-texte {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  border: 1px solid rgb(246 241 232 / 28%);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sable);
+}
+.bouton-fermer {
+  justify-content: center;
+  width: 48px;
+}
+.bouton-texte {
+  padding: 0 16px;
+  font-size: 1rem;
+}
+.bouton-texte.actif {
+  background: rgb(246 241 232 / 14%);
+}
+.bouton-fermer svg,
+.bouton-texte svg {
+  width: 22px;
+  height: 22px;
+}
+
+.scene {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 240px;
+  padding: 18px 0;
+  text-align: center;
+}
+.disque {
+  display: grid;
+  place-items: center;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  background: var(--sable);
+  color: var(--vert);
+  box-shadow: 0 0 0 14px rgb(246 241 232 / 8%), 0 0 0 30px rgb(246 241 232 / 4%);
+  transition:
+    transform 0.12s linear,
+    background 0.3s;
+}
+.disque svg {
+  width: 64px;
+  height: 64px;
+}
+.appel[data-etat="parle"] .disque {
+  background: var(--safran-doux);
+  color: #8a5a00;
+}
+.appel[data-etat="parle"] .disque svg path {
+  animation: voix 1.1s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes voix {
+  50% {
+    transform: scaleY(0.6);
+  }
+}
+.points-attente {
+  display: flex;
+  gap: 10px;
+}
+.points-attente i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: attente 1.2s ease-in-out infinite;
+}
+.points-attente i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.points-attente i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes attente {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+.etat-mot {
+  margin: 10px 0 0;
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.appel .aide {
+  color: rgb(246 241 232 / 72%);
+}
+.avis {
+  margin: 0;
+  max-width: 340px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgb(246 241 232 / 12%);
+  font-size: 1rem;
+}
+
+.fil {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 30dvh;
+  overflow-y: auto;
+  margin-bottom: 14px;
+  padding: 12px;
+  border-radius: 18px;
+  background: rgb(0 0 0 / 16%);
+}
+.bulle {
+  max-width: 86%;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 18px;
+  font-size: 1.1rem;
+  line-height: 1.55;
+}
+.bulle.dalila {
+  align-self: flex-start;
+  border-start-start-radius: 6px;
+  background: var(--sable);
+  color: var(--encre);
+}
+.bulle.elle {
+  align-self: flex-end;
+  border-start-end-radius: 6px;
+  background: var(--vert-2);
+}
+.bulle.partiel {
+  opacity: 0.65;
+}
+
+.reponses {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.reponse {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 92px;
+  padding: 10px 4px;
+  border: none;
+  border-radius: 18px;
+  background: rgb(246 241 232 / 10%);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.reponse:active {
+  background: rgb(246 241 232 / 22%);
+}
+.reponse-symbole {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgb(246 241 232 / 14%);
+}
+.reponse-symbole svg {
+  width: 26px;
+  height: 26px;
+}
+.reponse.oui .reponse-symbole {
+  background: #3f8f6b;
+}
+.reponse.non .reponse-symbole {
+  background: var(--terre);
+}
+
+.saisie {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.saisie input {
+  flex: 1;
+  min-height: 56px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 16px;
+  background: var(--sable);
+  color: var(--encre);
+  font-size: 1.1rem;
+}
+.saisie button {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  border: none;
+  border-radius: 16px;
+  background: var(--safran);
+  color: var(--vert);
+}
+.saisie svg {
+  width: 26px;
+  height: 26px;
+}
+
+.barre-appel {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 12px;
+}
+.rond {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: none;
+  font-size: 1rem;
+}
+.rond-symbole {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgb(246 241 232 / 14%);
+}
+.rond.actif .rond-symbole {
+  background: var(--safran);
+  color: var(--vert);
+}
+.rond-symbole svg {
+  width: 28px;
+  height: 28px;
+}
+.rond.raccrocher .rond-symbole {
+  width: 82px;
+  height: 82px;
+  background: var(--terre);
+}
+.rond.raccrocher svg {
+  width: 38px;
+  height: 38px;
+}
+
+/* ------------------------------------------------------------------ fin d'appel, messages */
+
+.appel-fin,
+.message,
+.confirmation {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.message p,
+.confirmation p {
+  margin: 0;
+  font-size: 1.2rem;
+}
+.message-symbole {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  margin-top: 18px;
+  border-radius: 50%;
+}
+.message-symbole svg {
+  width: 46px;
+  height: 46px;
+}
+.message-symbole.oui {
+  background: var(--vert-doux);
+  color: var(--vert-2);
+}
+.message-symbole.info {
+  background: var(--safran-doux);
+  color: #8a5a00;
+}
+.message .action,
+.appel-fin > .action {
+  margin-top: auto;
+}
+.confirmation .rangee-actions {
+  width: 100%;
+}
+.garder {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 20px;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  background: var(--papier);
+}
+.garder-titre {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------------ aperçu photo */
+
+.apercu {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.apercu img {
+  width: 100%;
+  max-height: 52dvh;
+  margin-top: 12px;
+  object-fit: contain;
+  border-radius: 18px;
+  background: var(--sable-2);
+}
+
+/* ------------------------------------------------------------------ dossier */
+
+.dossier {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rubrique {
+  padding: 16px 18px;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  background: var(--papier);
+}
+.rubrique h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 1.2rem;
+}
+.rubrique h3 svg {
+  width: 24px;
+  height: 24px;
+  color: var(--vert-2);
+}
+.rubrique dl {
+  margin: 0;
+}
+.rubrique dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--sable-2);
+  font-size: 1.1rem;
+}
+.rubrique dt {
+  color: var(--encre-2);
+}
+.rubrique dd {
+  margin: 0;
+  font-weight: 700;
+}
+.vide {
+  margin: 0;
+  color: var(--encre-2);
+}
+.droits,
+.rappels {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.droits li,
+.rappels li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--sable);
+  font-size: 1.1rem;
+}
+.droit-nom {
+  font-weight: 700;
+}
+.droit-statut {
+  color: var(--encre-2);
+  font-size: 1rem;
+}
+.droits li[data-statut="eligible"] {
+  background: var(--vert-doux);
+}
+.droits li[data-statut="eligible"] .droit-statut {
+  color: var(--vert-2);
+  font-weight: 600;
+}
+.rappel-date {
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ voix */
+
+.bienvenue {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 24px;
+  background: var(--vert);
+  color: var(--sable);
+  text-align: center;
+}
+.bienvenue h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+.marque-bulle.grande {
+  width: 96px;
+  height: 96px;
+}
+.marque-bulle.grande svg {
+  width: 52px;
+  height: 52px;
+}
+.bienvenue-bouton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 320px);
+  padding: 28px 20px;
+  border: none;
+  border-radius: 28px;
+  background: var(--sable);
+  color: var(--vert);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.bienvenue-bouton svg {
+  width: 64px;
+  height: 64px;
+  animation: pulsation 1.6s ease-in-out infinite;
+}
+
+.carte-bloc {
+  position: relative;
+  display: flex;
+  border-radius: var(--rayon);
+}
+.carte-bloc > .carte {
+  flex: 1;
+}
+.haut-parleur {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--trait);
+  border-radius: 50%;
+  background: var(--papier);
+  color: var(--vert-2);
+}
+.haut-parleur svg {
+  width: 24px;
+  height: 24px;
+}
+.carte-bloc:has(.carte-parler) .haut-parleur {
+  border-color: rgb(246 241 232 / 30%);
+  background: transparent;
+  color: var(--sable);
+}
+/* Le bouton dont on parle s'allume : elle relie la voix au bon bouton. */
+.en-lecture {
+  box-shadow: 0 0 0 4px var(--safran);
+  border-radius: var(--rayon);
+}
+.en-lecture .haut-parleur svg {
+  animation: pulsation 1s ease-in-out infinite;
+}
+.urgence-bloc {
+  position: relative;
+  margin: 0 18px max(18px, env(safe-area-inset-bottom));
+}
+.urgence-bloc .urgence {
+  margin: 0;
+  padding-left: 70px;
+}
+.urgence-bloc .haut-parleur {
+  top: 50%;
+  left: 12px;
+  transform: translateY(-50%);
+  border-color: var(--terre);
+  background: transparent;
+  color: var(--terre);
+}
+
+/* ------------------------------------------------------------------ conseils photo */
+
+.conseils {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.illustration {
+  width: min(100%, 300px);
+  margin: 14px 0 6px;
+}
+.etapes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.etapes li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--papier);
+  border: 1px solid var(--trait);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.etapes svg {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  color: var(--vert-2);
+}
+.conseils .rangee-actions {
+  width: 100%;
+}
+.action.grande {
+  min-height: 80px;
+  font-size: 1.4rem;
+}
+.action.grande svg {
+  width: 32px;
+  height: 32px;
+}
+.appel[data-etat="lecture"] .disque {
+  background: var(--safran-doux);
+  color: #8a5a00;
+  animation: pulsation 1.6s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------------ consentement */
+
+.consentement {
+  margin-bottom: 16px;
+  padding: 16px;
+  border-radius: 22px;
+  background: rgb(246 241 232 / 10%);
+  box-shadow: 0 0 0 3px var(--safran);
+}
+.consentement-titre {
+  margin: 0 0 12px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: center;
+}
+.consentement-boutons {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+}
+.consentement-boutons button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 104px;
+  border: none;
+  border-radius: 18px;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.consentement-boutons svg {
+  width: 40px;
+  height: 40px;
+}
+.consentement-oui {
+  background: #3f8f6b;
+}
+.consentement-non {
+  background: var(--terre);
+}
