@@ -1,7 +1,7 @@
-# Sawti : architecture finale et plan d'exécution
+# Dalila : architecture finale et plan d'exécution
 
-> Document de référence à donner à Claude Code pour construire Sawti.
-> Version du 12 décembre 2026. Il se base sur le dossier Sawti, sur le document « Sawti : architecture technique (cible et MVP 48 h) » et sur les décisions prises depuis. La contrainte des 48 h ne s'applique plus : ce plan va du dépôt vide au pilote.
+> Document de référence à donner à Claude Code pour construire Dalila.
+> Version du 12 décembre 2026. Il se base sur le dossier Dalila, sur le document « Dalila : architecture technique (cible et MVP 48 h) » et sur les décisions prises depuis. La contrainte des 48 h ne s'applique plus : ce plan va du dépôt vide au pilote.
 
 ---
 
@@ -15,9 +15,9 @@
 
 ---
 
-## 1. Sawti en une phrase et la règle d'or
+## 1. Dalila en une phrase et la règle d'or
 
-Sawti est une assistante vocale qui parle uniquement en darija tunisienne. Elle mène un entretien avec une femme peu ou pas lettrée, découvre les droits qu'elle ignore (pension, aide juridique, Amen social…) et l'accompagne dans ses démarches.
+Dalila est une assistante vocale qui parle uniquement en darija tunisienne. Elle mène un entretien avec une femme peu ou pas lettrée, découvre les droits qu'elle ignore (pension, aide juridique, Amen social…) et l'accompagne dans ses démarches.
 
 **La règle d'or de l'architecture : « l'agent est libre dans la conversation, jamais dans le droit ».**
 
@@ -234,7 +234,7 @@ Code déterministe appliqué à `reponse_fr` **et** `reponse_darija` avant la vo
 3. Une seule question par réponse, réponse courte (seuil configurable).
 4. `reponse_darija` : aucune lettre latine, aucun mot français transcrit (liste de contrôle), termes techniques pris dans le glossaire.
 
-Échec : l'agent refait une fois avec le motif du refus. Deuxième échec : Sawti lit la fiche validée. Chaque blocage est compté et affiché.
+Échec : l'agent refait une fois avec le motif du refus. Deuxième échec : Dalila lit la fiche validée. Chaque blocage est compté et affiché.
 
 ### 3.9 Données, sécurité, loi 2004-63
 
@@ -424,7 +424,7 @@ Chaque phase se termine par des tests verts et une démonstration courte. L'agen
 
 ### Phase 4 : la voix dans le navigateur
 - `voice/asr.py` : LinTO via Vosk en streaming, `scripts/download_models.sh`.
-- `voice/vad.py` : Silero VAD, coupure de Sawti si elle parle par-dessus.
+- `voice/vad.py` : Silero VAD, coupure de Dalila si elle parle par-dessus.
 - `voice/tts/` : interface `speak()`, implémentations `edge` (ar-TN-ReemNeural) et `silma`, synthèse phrase par phrase, clip d'attente.
 - `WS /ws/call` et page `Phone.tsx` (micro, bouton raccrocher, touches 1/2/3 et 0).
 - `metrics.py` : chronométrage de chaque étape.

@@ -269,7 +269,7 @@ class ServicesVoix:
     asr: ModeleASR | None = None
     tts: TTS | None = None
     attente_ms: int = 1500
-    silence_fin_ms: int = 600
+    silence_fin_ms: int = 900
     _cache: dict[str, list[bytes]] = field(default_factory=dict)
     _verrou: asyncio.Lock = field(default_factory=asyncio.Lock)
 
@@ -294,7 +294,19 @@ async def demarrer_voix(settings: Settings, pile: AsyncExitStack) -> ServicesVoi
 
     vad_chemin = Path(settings.sawti_vad_model)
     asr_dossier = Path(settings.linto_model_dir)
-    if vad_chemin.exists() and asr_dossier.is_dir():
+    whisper_dossier = Path(settings.whisper_model_dir)
+    if vad_chemin.exists() and settings.sawti_asr_backend == "whisper":
+        from sawti.voice.asr import WhisperTunisien
+        from sawti.voice.vad import SileroVAD
+
+        try:
+            sv.vad = SileroVAD(vad_chemin)
+            sv.asr = await asyncio.to_thread(WhisperTunisien, whisper_dossier)
+            log.info("ASR Whisper tunisien (%s) et VAD Silero chargés", sv.asr.appareil)
+        except Exception:
+            log.exception("Whisper indisponible (modèle ou torch/transformers) : retour à LinTO")
+            sv.vad = sv.asr = None
+    if sv.asr is None and vad_chemin.exists() and asr_dossier.is_dir():
         from sawti.voice.asr import LintoVosk
         from sawti.voice.vad import SileroVAD
 
@@ -305,7 +317,7 @@ async def demarrer_voix(settings: Settings, pile: AsyncExitStack) -> ServicesVoi
         except Exception:
             log.exception("échec du chargement ASR/VAD : appel au clavier seulement")
             sv.vad = sv.asr = None
-    else:
+    elif sv.asr is None:
         log.warning("modèles vocaux absents (py -3.12 scripts/download_models.py)")
 
     try:

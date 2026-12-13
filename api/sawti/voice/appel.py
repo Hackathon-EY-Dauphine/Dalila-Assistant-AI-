@@ -26,8 +26,10 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
 from mcp_servers.common import Refus
 from mcp_servers.documents.images import image_id_valide
+from mcp_servers.rules.models import Texte
 from sawti.metrics import Chrono
-from sawti.voice.asr import Reconnaisseur
+from sawti.voice import TAUX
+from sawti.voice.asr import Reconnaisseur, Transcription
 from sawti.voice.services import TEXTE_DOCUMENT, Conversation, ServicesVoix, TourVocal
 from sawti.voice.vad import Detecteur
 
@@ -35,6 +37,7 @@ log = logging.getLogger("sawti.voix")
 routeur = APIRouter()
 
 TELEPHONE_DEMO = "+216 20 000 001"  # numéro FICTIF
+AVANCE_OCTETS = TAUX * 2 * 300 // 1000  # 300 ms de PCM 16 bits gardées avant sa parole
 
 
 class SessionAppel:
@@ -45,6 +48,7 @@ class SessionAppel:
         if sv.vad is not None and sv.asr is not None:
             self.detecteur = Detecteur(sv.vad, silence_fin_ms=sv.silence_fin_ms)
             self.rec = sv.asr.reconnaisseur()
+        self._avance = bytearray()  # audio juste avant le début de sa parole
         self.conv: Conversation | None = None
         self.parole: asyncio.Task[None] | None = None
         self.taches: set[asyncio.Task[None]] = set()
@@ -85,20 +89,22 @@ class SessionAppel:
                 except Exception:
                     log.exception("ouverture de session impossible")
             await self.json(type="etat", valeur="parle")
+            # Consentement à demander : remplace l'accueil. Dans les deux cas le texte est
+            # aussi envoyé (bulle à l'écran), puis on passe en écoute.
             annonce = self.conv.annonce() if self.conv is not None else None
-            if annonce is not None:  # consentement à demander : remplace l'accueil
-                await self.json(
-                    type="reponse",
-                    darija=annonce.darija,
-                    fr=annonce.fr,
-                    nature="question",
-                    compris_fr="(consentement)",
-                    alerte=None,
-                    repli=False,
-                )
-                self.parole = self._lancer(self._dire(annonce.darija))
-            else:
-                self.parole = self._lancer(self._dire_fixe("accueil"))
+            texte, compris = (
+                (annonce, "(consentement)") if annonce else (self.sv.textes.accueil, "(accueil)")
+            )
+            await self.json(
+                type="reponse",
+                darija=texte.darija,
+                fr=texte.fr,
+                nature="question",
+                compris_fr=compris,
+                alerte=None,
+                repli=False,
+            )
+            self.parole = self._lancer(self._accueillir(annonce))
             recepteur = asyncio.create_task(self._recevoir())
             fin = asyncio.create_task(self.fini.wait())
             await asyncio.wait({recepteur, fin}, return_when=asyncio.FIRST_COMPLETED)
@@ -143,12 +149,22 @@ class SessionAppel:
     # ---------------------------------------------------------------------- micro
 
     async def _pcm(self, pcm: bytes) -> None:
+        """L'ASR ne reçoit que sa parole (selon le VAD), précédée de ~300 ms pour garder la
+        première syllabe. Le silence et l'écho de Dalila entre deux phrases restent dehors :
+        Whisper, qui transcrit la phrase d'un bloc, inventerait du texte sur ce silence."""
         if self.detecteur is None or self.rec is None:
             return
-        partiel = await asyncio.to_thread(self.rec.accepter, pcm)
+        partiel: Transcription | None = None
+        if self.detecteur.en_parole:
+            partiel = await asyncio.to_thread(self.rec.accepter, pcm)
+        else:
+            self._avance += pcm
+            del self._avance[: max(0, len(self._avance) - AVANCE_OCTETS)]
         for evenement in self.detecteur.ajouter(pcm):
             if evenement == "debut":
                 await self._couper()
+                avance, self._avance = bytes(self._avance), bytearray()
+                partiel = await asyncio.to_thread(self.rec.accepter, avance)
             else:
                 chrono = Chrono()
                 with chrono.etape("asr"):
@@ -236,6 +252,16 @@ class SessionAppel:
         except Exception as e:
             log.exception("TTS en échec")
             await self.json(type="erreur", message=f"voix : {e.__class__.__name__}")
+
+    async def _accueillir(self, annonce: Texte | None) -> None:
+        try:
+            if annonce is not None:
+                await self._dire(annonce.darija)
+            else:
+                await self._dire_fixe("accueil")
+        finally:
+            with contextlib.suppress(Exception):
+                await self.json(type="etat", valeur="ecoute")
 
     async def _dire_fixe(self, cle: str) -> None:
         try:

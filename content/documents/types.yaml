@@ -1,8 +1,8 @@
-# Courriers que Sawti sait reconnaître sur une photo (mcp-documents, analyser_document).
+# Courriers que Dalila sait reconnaître sur une photo (mcp-documents, analyser_document).
 # À VALIDER par un juriste (fond) et par des locutrices (darija).
 #
 # Le modèle de vision ne fait que LIRE : type (dans cette liste fermée) et dates.
-# Ce que Sawti dit vient d'ici, tel quel. L'urgence est calculée par le code à partir
+# Ce que Dalila dit vient d'ici, tel quel. L'urgence est calculée par le code à partir
 # de la date lue. Les noms et le texte libre lus sur la photo ne sortent jamais de l'outil.
 
 avertissement:

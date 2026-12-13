@@ -132,7 +132,7 @@ async def principal(args: argparse.Namespace) -> int:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Évaluations de Sawti (données fictives)")
+    p = argparse.ArgumentParser(description="Évaluations de Dalila (données fictives)")
     p.add_argument("--filtre", help="morceau d'id ou catégorie (divorce, violence…)")
     p.add_argument("--repetitions", type=int, default=1)
     p.add_argument("--calme", action="store_true", help="n'affiche pas chaque tour")

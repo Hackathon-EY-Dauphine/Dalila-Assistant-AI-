@@ -33,6 +33,27 @@ dev = [
     "ruff>=0.6",
     "mypy>=1.10",
     "types-PyYAML",
+    "pypdf>=5",  # tests de l'importeur (PDF de tests/fixtures/importer)
+    "pillow>=10",
+]
+# Import de textes de loi (scripts/importer_csp.py). L'OCR facultatif (--ocr) utilise le
+# programme Tesseract installé à part (langues ara, fra) ; pypdfium2 (facultatif, non listé)
+# permet en plus l'OCR des pages vectorielles.
+import = [
+    "pypdf>=5",
+    "pillow>=10",
+]
+# ASR Whisper (TuniSpeech-AI/whisper-tunisian-dialect, CC-BY-NC-4.0 : démo/recherche seulement).
+# faster-whisper l'exécute ; transformers + torch ne servent qu'à la conversion en int8.
+whisper = [
+    "faster-whisper>=1.1",
+    "transformers>=4.40",
+    "torch>=2.2",
+]
+# Carte graphique NVIDIA sous Windows/Linux, sans installer le toolkit CUDA.
+whisper-gpu = [
+    "nvidia-cublas-cu12",
+    "nvidia-cudnn-cu12>=9,<10",
 ]
 
 [tool.setuptools.packages.find]
@@ -67,5 +88,5 @@ strict = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["vosk", "vosk.*", "onnxruntime", "onnxruntime.*", "edge_tts", "edge_tts.*"]
+module = ["vosk", "vosk.*", "onnxruntime", "onnxruntime.*", "edge_tts", "edge_tts.*", "torch", "torch.*", "transformers", "transformers.*", "faster_whisper", "faster_whisper.*", "ctranslate2", "ctranslate2.*"]
 ignore_missing_imports = true

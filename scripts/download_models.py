@@ -2,11 +2,15 @@
 
 Sources autorisées seulement : huggingface.co et les dépôts officiels (CLAUDE.md).
 
-- ASR  : LinTO ASR ar-tn 0.1 (Vosk), huggingface.co/linagora/linto-asr-ar-tn-0.1, Apache-2.0
+- ASR  : Whisper tunisien, huggingface.co/TuniSpeech-AI/whisper-tunisian-dialect,
+         CC-BY-NC-4.0 (démo/recherche), safetensors seulement (≈ 3,1 Go), puis converti
+         localement en CTranslate2 int8 pour faster-whisper
+- ASR  : LinTO ASR ar-tn 0.1 (Vosk, repli), huggingface.co/linagora/linto-asr-ar-tn-0.1, Apache-2.0
 - VAD  : Silero VAD (ONNX), github.com/snakers4/silero-vad, MIT
 
 Lancer depuis la racine :  py -3.12 scripts/download_models.py [--leger]
   --leger : version « android » de LinTO (166 Mo au lieu de 542 Mo, un peu moins précise).
+  --sans-whisper : ne pas télécharger Whisper (3,1 Go).
 """
 
 from __future__ import annotations
@@ -85,6 +89,40 @@ def linto(leger: bool) -> None:
     print(f"LinTO prêt : {LINTO_DIR}")
 
 
+WHISPER_DEPOT = "TuniSpeech-AI/whisper-tunisian-dialect"
+WHISPER_DIR = MODELES / "whisper-tunisian-dialect"
+WHISPER_CT2_DIR = MODELES / "whisper-tunisian-dialect-ct2"  # ce que charge l'API
+
+
+def whisper() -> None:
+    """Uniquement depuis huggingface.co (jamais huggingpeers.co), et seulement les poids
+    safetensors + la configuration : aucun fichier .bin (pickle, qui peut exécuter du code)."""
+    if (WHISPER_CT2_DIR / "model.bin").exists():
+        print(f"Whisper déjà présent : {WHISPER_CT2_DIR}")
+        return
+    try:
+        from huggingface_hub import snapshot_download
+    except ImportError:
+        sys.exit('Whisper : installer les dépendances avec  pip install -e ".[whisper]"')
+    print(f"Whisper : {WHISPER_DEPOT} (≈ 3,1 Go)")
+    if not (WHISPER_DIR / "model.safetensors").exists():
+        snapshot_download(
+            WHISPER_DEPOT,
+            endpoint="https://huggingface.co",
+            local_dir=WHISPER_DIR,
+            allow_patterns=["*.json", "*.safetensors", "README.md"],
+        )
+    # Conversion locale en CTranslate2 int8 (faster-whisper) : 2 Go au lieu de 6, bien plus rapide.
+    import ctranslate2.converters
+
+    print("Whisper : conversion en int8 (CTranslate2)")
+    convertisseur = ctranslate2.converters.TransformersConverter(
+        str(WHISPER_DIR), copy_files=["tokenizer.json"]
+    )
+    convertisseur.convert(str(WHISPER_CT2_DIR), quantization="int8", force=True)
+    print(f"Whisper prêt : {WHISPER_CT2_DIR}")
+
+
 def silero() -> None:
     if SILERO_FICHIER.exists():
         print(f"Silero VAD déjà présent : {SILERO_FICHIER}")
@@ -105,10 +143,13 @@ def _sha256(chemin: Path) -> str:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--leger", action="store_true", help="LinTO version android (166 Mo)")
+    p.add_argument("--sans-whisper", action="store_true", help="ne pas télécharger Whisper")
     args = p.parse_args()
     MODELES.mkdir(exist_ok=True)
     silero()
     linto(args.leger)
+    if not args.sans_whisper:
+        whisper()
 
 
 if __name__ == "__main__":

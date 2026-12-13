@@ -209,12 +209,18 @@ export default function Dashboard() {
   return (
     <div className="dashboard">
       <p className="bandeau-fictif" role="note">
-        ⚠ DONNÉES FICTIVES — générées par <code>scripts/seed_demo.py</code> pour la démonstration. Aucune donnée
+        <span aria-hidden>⚠</span>
+        <span>
+          Données fictives, générées par <code>scripts/seed_demo.py</code> pour la démonstration. Aucune donnée
         réelle, aucun dossier individuel.
+        </span>
       </p>
 
       <div className="filtres">
-        <h2>Écran ministère</h2>
+        <div>
+          <h2>Écran ministère</h2>
+          <p className="petit">Statistiques anonymes des appels à Dalila, agrégées et masquées sous le seuil.</p>
+        </div>
         <form className="jeton" onSubmit={valider}>
           <label>
             Jeton d'accès{" "}
@@ -339,7 +345,7 @@ export default function Dashboard() {
                 </table>
               )}
               <p className="petit">
-                Questions que Sawti a dû chercher sur les sites officiels faute de fiche validée : la file à
+                Questions que Dalila a dû chercher sur les sites officiels faute de fiche validée : la file à
                 transformer en fiches.
               </p>
             </section>

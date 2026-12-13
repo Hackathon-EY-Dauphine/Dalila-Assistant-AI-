@@ -1,0 +1,29 @@
+# Anciennes versions remplacées par un import (jamais supprimées).
+- id: csp_119
+  champ: texte_fr
+  texte: 'L''agnate par suite de la présence d''autres héritiers est toute femme qui devient agnate par
+    concours avec un homme: la fille, la petite-fille du côté du fils, la sœur germaine et la sœur consanguine.
+    *L’article 116, version originale en langue arabe parle de "classe" (MARTABA) et non de "degré"(DARAJA).
+    La fille est agnatisée par son frère. Elle héritera conjointement avec lui, soit de la totalité de
+    la masse successorale, soit du reliquat, suivant la règle de l''attribution à l''héritier masculin
+    d''une part double de celle revenant aux femmes. La petite-fille du côté du fils est agnatisée par
+    son frère ainsi que par son cousin germain du même degré qu''elle, sans condition. Elle est également
+    agnatisée par le petit-fils d''un degré inférieur au sien à la condition qu’elle n’ait pas vocation
+    aux deux tiers. La sœur germaine ou la sœur consanguine sont agnatisées par leur frère et leur grand
+    père qui occupera, dans l''héritage, le même rang que celui de leur frère.'
+  version: '2026-12-13'
+  archive_le: '2026-12-13'
+  remplace_par_import: 824118c1322c3326
+  motif: 'erreur d''extraction (import 84a3819) : la note « *L''article 116, version originale en langue
+    arabe… » était collée dans le texte ; elle est maintenant une note de l''article 116.'
+- id: csp_206
+  champ: texte_fr
+  texte: La donation faite par un malade pendant sa dernière maladie est réputée legs. * Les dispositions
+    du présent article entrent en vigueur trois années à partir de la date de la publication de la loi
+    n° 92-48 du 4 mai 1992.
+  version: '2026-12-13'
+  archive_le: '2026-12-13'
+  remplace_par_import: 824118c1322c3326
+  motif: 'erreur d''extraction (import 84a3819) : la note « * Les dispositions du présent article entrent
+    en vigueur… » de l''article 204 était collée à la fin de l''article 206 ; elle est maintenant une
+    note de l''article 204.'
