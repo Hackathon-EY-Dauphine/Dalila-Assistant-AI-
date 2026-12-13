@@ -186,6 +186,9 @@ def charger_catalogue(dossier: Path | None = None) -> Catalogue:
     ids_articles = [a.id for t in textes for a in t.articles]
     if len(set(ids_articles)) != len(ids_articles):
         erreurs.append("articles : identifiants en double")
+    ids_textes = [t.id for t in textes if t.id]
+    if len(set(ids_textes)) != len(ids_textes):
+        erreurs.append("articles : deux textes de loi avec le même id")
 
     nombres_en_lettres: dict[str, int] = {}
     chemin_nombres = racine / "nombres_en_lettres.yaml"

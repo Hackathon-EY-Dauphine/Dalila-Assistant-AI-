@@ -1,7 +1,7 @@
 # Recherche hors catalogue (mcp-recherche, PLAN §3.6 « cascade », niveaux 2 et 3).
 # À VALIDER par un juriste (fond) et par des locutrices (darija).
 #
-# Une page d'un site officiel N'EST PAS une fiche validée. Quand Sawti s'appuie sur une
+# Une page d'un site officiel N'EST PAS une fiche validée. Quand Dalila s'appuie sur une
 # recherche, le vérificateur exige :
 #   - une formule de prudence ci-dessous, en français ET en darija ;
 #   - la proposition de l'aide judiciaire gratuite (terme du glossaire « الإعانة العدلية »).
@@ -19,9 +19,20 @@ prudence:
     - pas vérifié
     - pas encore validé
     - pas validé
+    - pas encore vérifiés
+    - pas vérifiés
+    - pas encore vérifiées
+    - pas vérifiées
+    - pas encore validés
+    - pas validés
+    - non vérifié
+    - non vérifiée
+    - non vérifiés
   darija:
     - مازالت ما تثبتتش
     - ما تثبتتش
+    - مازال ما تثبتش
+    - ما تثبتش
     - موش متأكدة
     - مش متأكدة
 

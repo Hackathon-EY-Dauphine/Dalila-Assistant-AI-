@@ -86,6 +86,7 @@ services:
       SAWTI_MCP_TRANSPORT: streamable-http
       SAWTI_MCP_HOST: 0.0.0.0
       SAWTI_MCP_ALLOWED_HOSTS: mcp-droits:8000,localhost:8102,127.0.0.1:8102
+      SAWTI_ARTICLES_NON_VALIDES: ${SAWTI_ARTICLES_NON_VALIDES:-false}
     ports:
       - "127.0.0.1:${SAWTI_MCP_DROITS_PORT:-8102}:8000"
 

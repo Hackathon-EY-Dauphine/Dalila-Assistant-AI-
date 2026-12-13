@@ -1,6 +1,6 @@
-# Évaluations de Sawti (phase 5)
+# Évaluations de Dalila (phase 5)
 
-Ce dossier contient 20 conversations-types en darija. Chacune est rejouée sur le vrai agent : vrais serveurs MCP, vraie base et LLM de `.env`. On compare ensuite ce que Sawti a noté, trouvé et dit avec ce qui était attendu. **Toutes les données sont fictives.**
+Ce dossier contient 20 conversations-types en darija. Chacune est rejouée sur le vrai agent : vrais serveurs MCP, vraie base et LLM de `.env`. On compare ensuite ce que Dalila a noté, trouvé et dit avec ce qui était attendu. **Toutes les données sont fictives.**
 
 ```bash
 docker compose up -d db                                  # base lancée et migrée
@@ -17,7 +17,7 @@ Le rapport s'affiche et est écrit dans `evals/resultats/` : `AAAA-MM-JJ_HHMM_mo
 |---|---|
 | Droits trouvés | Droits attendus que le **moteur de règles** juge éligibles sur la situation **notée** à la fin de l'appel. Un droit dont une information n'a pas été notée n'est pas trouvé. |
 | Faux droits | Droits éligibles à la fin, mais non attendus : une information a été mal notée. |
-| Annoncés à tort | Droits de `droits_exclus` cités dans une réponse que Sawti a dite. |
+| Annoncés à tort | Droits de `droits_exclus` cités dans une réponse que Dalila a dite. |
 | Infos notées | Valeurs de `attendu.situation` effectivement enregistrées dans le dossier. |
 | Alerte | Urgence ou effacement détectés au bon tour, **sans appel au LLM**, et dossier bien effacé si c'est attendu. Une alerte déclenchée sans raison compte comme une erreur. |
 | Refus, replis | Réponses refusées par le vérificateur, et réponses remplacées par la fiche validée ou par une phrase fixe. |

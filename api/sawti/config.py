@@ -37,8 +37,13 @@ class Settings(BaseSettings):
     azure_speech_key: SecretStr | None = None
     azure_speech_region: str | None = None
     linto_model_dir: str = "./models/linto-asr-ar-tn-0.1"
+    # ASR : « linto » (Vosk, en continu) ou « whisper » (TuniSpeech-AI/whisper-tunisian-dialect,
+    # CC-BY-NC-4.0, démo seulement). Si le modèle Whisper manque, retour automatique à LinTO.
+    sawti_asr_backend: Literal["linto", "whisper"] = "whisper"
+    whisper_model_dir: str = "./models/whisper-tunisian-dialect-ct2"  # CTranslate2 int8
     sawti_vad_model: str = "./models/silero_vad.onnx"
-    sawti_vad_silence_ms: int = 600  # silence qui marque la fin de sa phrase
+    # Silence qui marque la fin de sa phrase. 600 ms coupait les phrases hésitantes en deux.
+    sawti_vad_silence_ms: int = 900
     hf_token: SecretStr | None = None
 
     # Base et secrets internes
@@ -53,6 +58,8 @@ class Settings(BaseSettings):
     # Serveurs MCP : URL (Docker) ou, si vide, serveurs lancés dans le même processus
     sawti_mcp_dossier_url: str | None = None
     sawti_mcp_droits_url: str | None = None
+    # DÉMO seulement : chercher_article sert aussi les articles importés non relus (a_valider).
+    sawti_articles_non_valides: bool = False
     sawti_mcp_recherche_url: str | None = None
     sawti_mcp_documents_url: str | None = None
 

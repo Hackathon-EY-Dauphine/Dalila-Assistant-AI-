@@ -21,7 +21,7 @@ from mcp_servers.rules import Catalogue
 from mcp_servers.rules.models import Texte
 from mcp_servers.rules.texte import contient_latin, trouver_expressions
 from sawti.metrics import Chrono
-from sawti.voice.appel import routeur
+from sawti.voice.appel import AVANCE_OCTETS, routeur
 from sawti.voice.asr import Transcription
 from sawti.voice.services import TEXTE_DOCUMENT, ServicesVoix, TourVocal, charger_textes
 from sawti.voice.tts import phrases
@@ -47,9 +47,11 @@ class FauxVAD:
 class FauxReconnaisseur:
     def __init__(self) -> None:
         self.octets = 0
+        self.total = 0  # tout l'audio reçu, jamais remis à zéro
 
     def accepter(self, pcm: bytes) -> Transcription | None:
         self.octets += len(pcm)
+        self.total += len(pcm)
         return Transcription("راجلي", final=False) if self.octets == len(FORT) else None
 
     def finir(self) -> Transcription:
@@ -58,8 +60,12 @@ class FauxReconnaisseur:
 
 
 class FauxASR:
+    def __init__(self) -> None:
+        self.recs: list[FauxReconnaisseur] = []
+
     def reconnaisseur(self) -> FauxReconnaisseur:
-        return FauxReconnaisseur()
+        self.recs.append(FauxReconnaisseur())
+        return self.recs[-1]
 
 
 class FauxTTS:
@@ -108,10 +114,7 @@ def services(conv: FausseConversation | None = None, **kw: Any) -> ServicesVoix:
     return ServicesVoix(
         textes=charger_textes(),
         repondeur=FauxRepondeur(conv) if conv else None,
-        vad=FauxVAD(),
-        asr=FauxASR(),
-        tts=FauxTTS(),
-        **kw,
+        **({"vad": FauxVAD(), "asr": FauxASR(), "tts": FauxTTS()} | kw),
     )
 
 
@@ -163,8 +166,8 @@ def decrocher(ws: WebSocketTestSession) -> list[dict[str, Any]]:
 
 
 def test_phrases() -> None:
-    assert phrases("عسلامة، أنا صوتي. نسمع فيك، احكيلي.") == [
-        "عسلامة، أنا صوتي.",
+    assert phrases("عسلامة، أنا دليلة. نسمع فيك، احكيلي.") == [
+        "عسلامة، أنا دليلة.",
         "نسمع فيك، احكيلي.",
     ]
     assert phrases("باهي. تنجم تعاود؟ شكرا برشا.") == ["باهي. تنجم تعاود؟", "شكرا برشا."]
@@ -252,7 +255,7 @@ def test_tour_au_clavier(ws: WebSocketTestSession, conv: FausseConversation) -> 
 
 def test_tour_a_la_voix(ws: WebSocketTestSession, conv: FausseConversation) -> None:
     decrocher(ws)
-    for trame in [FORT] * 3 + [SILENCE] * 8:
+    for trame in [FORT] * 3 + [SILENCE] * 10:
         ws.send_bytes(trame)
     vus = jusqua(ws, "etat", "ecoute")
     assert {"type": "couper"} in vus  # elle a commencé à parler
@@ -307,3 +310,55 @@ def test_raccrocher(ws: WebSocketTestSession) -> None:
     decrocher(ws)
     ws.send_json({"type": "raccrocher"})
     assert jusqua(ws, "etat", "fin")
+
+
+# ======================================================== ASR : filtrage et Whisper
+
+
+def test_asr_ne_recoit_que_sa_parole(conv: FausseConversation) -> None:
+    """2 s de bruit avant qu'elle parle : l'ASR n'en reçoit que les 300 ms d'avance."""
+    asr = FauxASR()
+    for ws in appel(services(conv, asr=asr)):
+        decrocher(ws)
+        for trame in [SILENCE] * 20 + [FORT] * 3 + [SILENCE] * 10:
+            ws.send_bytes(trame)
+        jusqua(ws, "etat", "ecoute")
+    recu = asr.recs[-1].total
+    assert (
+        AVANCE_OCTETS + 2 * len(FORT) <= recu <= AVANCE_OCTETS + 2 * len(FORT) + 10 * len(SILENCE)
+    )
+    assert conv.recus == ["راجلي ما عادش يخلّص"]
+
+
+class FauxWhisper:
+    """Remplace le vrai modèle (3 Go) : note l'audio reçu, renvoie un texte fixe."""
+
+    def __init__(self) -> None:
+        self.recus: list[int] = []
+
+    def transcrire(self, pcm: bytes) -> str:
+        self.recus.append(len(pcm))
+        return "أنا مطلقة"
+
+
+def test_whisper_transcrit_la_phrase_entiere_a_la_fin() -> None:
+    from sawti.voice.asr import _ReconnaisseurWhisper
+
+    modele = FauxWhisper()
+    rec = _ReconnaisseurWhisper(modele)  # type: ignore[arg-type]
+    assert rec.accepter(FORT) is None and rec.accepter(FORT) is None  # pas de texte partiel
+    assert rec.finir() == Transcription("أنا مطلقة", final=True)
+    assert modele.recus == [2 * len(FORT)]
+    rec.finir()  # phrase suivante : repart de zéro
+    assert modele.recus[-1] == 0
+
+
+def test_whisper_garde_au_plus_30_secondes() -> None:
+    from sawti.voice.asr import WhisperTunisien, _ReconnaisseurWhisper
+
+    modele = FauxWhisper()
+    rec = _ReconnaisseurWhisper(modele)  # type: ignore[arg-type]
+    for _ in range(400):  # 40 s
+        rec.accepter(FORT)
+    rec.finir()
+    assert modele.recus == [WhisperTunisien.MAX_S * 16_000 * 2]

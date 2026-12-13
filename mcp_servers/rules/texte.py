@@ -1,6 +1,9 @@
-"""Normalisation de texte (arabe et français) pour les contrôles par liste.
+"""Normalisation de texte (arabe et français) pour la RECHERCHE et les contrôles par liste.
 
-Sert aux tests du contenu, et plus tard au vérificateur et au contrôle de sécurité.
+Ces fonctions produisent une forme de recherche ; elles ne s'appliquent JAMAIS au texte des
+articles stocké dans content/ (qui reste tel que publié). Elles ne retirent que ce qui ne
+change pas le mot : voyelles brèves facultatives, tatweel, variantes graphiques d'une même
+lettre, marques bidi invisibles, glyphes de présentation, chiffres arabes-indiens.
 """
 
 from __future__ import annotations
@@ -12,6 +15,9 @@ from collections.abc import Iterable
 _TASHKEEL = re.compile(r"[ً-ٰٟۖ-ۭـ]")  # voyelles, tatweel
 _LATIN = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ]")
 _JETON = re.compile(r"[^\W_]+", re.UNICODE)
+
+_INVISIBLES = re.compile(r"[\u200B-\u200F\u202A-\u202E\u2066-\u2069\u061C\uFEFF]")
+_CHIFFRES = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 
 _ARABE_EQUIV = str.maketrans(
     {
@@ -26,17 +32,31 @@ _ARABE_EQUIV = str.maketrans(
         "پ": "ب",
         "ڨ": "ق",
         "ڤ": "ف",
+        "ک": "ك",  # kaf persan (claviers, PDF)
+        "ی": "ي",  # ya persan
+        "ۀ": "ه",
     }
 )
 
 
 def normaliser(texte: str) -> str:
-    """Minuscules, sans accents latins, sans voyelles arabes, variantes de lettres unifiées."""
+    """Minuscules, sans accents latins, sans voyelles arabes, variantes de lettres unifiées.
+
+    Les glyphes de présentation (« ﻟﻛ ») sont ramenés aux lettres par NFKD, avant le retrait
+    des voyelles, pour que leurs voyelles soient retirées aussi."""
+    texte = _INVISIBLES.sub("", texte)
+    texte = unicodedata.normalize("NFKC", texte).translate(_CHIFFRES)
     texte = _TASHKEEL.sub("", texte)
     texte = texte.translate(_ARABE_EQUIV)
     texte = unicodedata.normalize("NFKD", texte.lower())
     texte = "".join(c for c in texte if not unicodedata.combining(c))
     return unicodedata.normalize("NFC", texte.replace("’", "'"))
+
+
+def forme_de_recherche(texte: str) -> str:
+    """Représentation de recherche d'un texte (jetons normalisés, séparés par une espace).
+    Dérivée, jamais stockée à la place du texte original."""
+    return " ".join(jetons(texte))
 
 
 def jetons(texte: str) -> list[str]:

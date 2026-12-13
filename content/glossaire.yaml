@@ -1,4 +1,4 @@
-# Notion -> mot darija imposé (graphie arabe). Sawti utilise toujours ce mot.
+# Notion -> mot darija imposé (graphie arabe). Dalila utilise toujours ce mot.
 # obligatoire: true = terme technique contrôlé par le vérificateur.
 # À valider par des locutrices de plusieurs régions.
 termes:
@@ -85,6 +85,16 @@ termes:
   - notion: revenu
     fr: revenu
     darija: الدخل
+  - notion: csp
+    fr: Code du statut personnel
+    darija: مجلة الأحوال الشخصية
+    obligatoire: true
+  - notion: article_de_loi
+    fr: article
+    darija: الفصل
+  - notion: garde
+    fr: garde des enfants
+    darija: الحضانة
   - notion: huissier
     fr: huissier de justice
     darija: عدل منفذ

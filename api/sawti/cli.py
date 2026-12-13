@@ -33,7 +33,7 @@ from sawti.voice.services import TEXTE_DOCUMENT
 
 
 def _afficher(res: ResultatTour, debug: bool) -> None:
-    print(f"\nSawti : {res.reponse.reponse_darija}")
+    print(f"\nDalila : {res.reponse.reponse_darija}")
     if not debug:
         return
     print(f"  (fr)  {res.reponse.reponse_fr}")
@@ -55,7 +55,7 @@ def _afficher(res: ResultatTour, debug: bool) -> None:
 
 
 async def main() -> None:
-    p = argparse.ArgumentParser(description="Sawti au clavier (données fictives)")
+    p = argparse.ArgumentParser(description="Dalila au clavier (données fictives)")
     p.add_argument("--debug", action="store_true")
     p.add_argument("--phrase-urgence")
     p.add_argument("--script", type=Path)
@@ -73,7 +73,7 @@ async def main() -> None:
 
     async with ouvrir_agent(settings) as agent:
         etat, boite = await agent.nouvelle_session(args.telephone, empreinte)
-        print(f"Sawti ({agent.llm.nom}). Session fictive {etat.session_id}. Ctrl+C pour quitter.")
+        print(f"Dalila ({agent.llm.nom}). Session fictive {etat.session_id}. Ctrl+C pour quitter.")
         while not etat.termine:
             if lignes is not None:
                 if not lignes:

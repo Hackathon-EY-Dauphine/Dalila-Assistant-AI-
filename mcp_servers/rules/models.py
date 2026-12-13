@@ -321,8 +321,60 @@ class ConfigUrgence(_Strict):
     a_valider: bool
 
 
+class StatutValidation(StrEnum):
+    """Cycle de relecture d'un article. Aucun import ni index ne passe un article à VALIDE."""
+
+    A_VALIDER = "a_valider"  # importé, personne ne l'a relu
+    EN_VERIFICATION = "en_verification"  # un juriste le relit
+    VALIDE = "valide"  # relu et confirmé en vigueur par un juriste nommé
+    OBSOLETE = "obsolete"  # abrogé ou remplacé, preuve à l'appui (amendements)
+
+
+class Amendement(_Strict):
+    """Modification d'un article, recopiée de la source (jamais déduite)."""
+
+    texte: str  # ex. « Loi n° 2007-32 du 14 mai 2007 »
+    date: dt.date | None = None
+    source: str | None = None  # où ce renseignement a été lu (JORT, note du PDF…)
+    nature: Literal["modifie", "ajoute", "abroge", "autre"] = "autre"
+
+
+class NoteSource(_Strict):
+    """Note de bas de page recopiée telle quelle, avec sa page. Ce n'est PAS un amendement :
+    le lien note -> amendement ne se fait qu'à la relecture, preuve à l'appui."""
+
+    texte: str
+    page: int | None = None
+    appel: str | None = None  # « 1 » pour l'appel « (1) »
+    contexte: str | None = None  # appel porté par un titre plutôt qu'un article
+
+
+class ImportSource(_Strict):
+    """Trace d'un import (scripts/importer_csp.py) : quel fichier, quand, comment lu."""
+
+    fichier: str
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    date: dt.date
+    langue: Literal["fr", "ar"]
+    pages: int = Field(ge=0)
+    pages_ocr: tuple[int, ...] = ()
+    outil: str
+
+
 class Article(_Strict):
-    """Article de loi cité mot pour mot, validé par un juriste."""
+    """Article de loi cité mot pour mot, validé par un juriste.
+
+    ``texte_ar`` : texte arabe TEL QUE PUBLIÉ (jamais une traduction automatique).
+    ``texte_fr`` : version française telle que publiée. Ni l'un ni l'autre n'est un résumé.
+
+    ``a_valider`` : importé du texte officiel par script, pas encore relu par un juriste.
+    Servi seulement en mode démo (SAWTI_ARTICLES_NON_VALIDES), et signalé comme tel.
+    ``statut_validation`` précise le cycle de relecture ; absent, il se déduit de
+    ``a_valider`` (fichiers existants inchangés). Seul un juriste passe un article à
+    « valide » : il faut alors son nom (``valideur``) et ``derniere_verification``.
+
+    Tous les champs après ``a_valider`` sont facultatifs (compatibilité des YAML existants).
+    """
 
     id: str
     reference: str
@@ -331,6 +383,20 @@ class Article(_Strict):
     mots_cles: tuple[str, ...] = ()
     valideur: str
     version: dt.date
+    a_valider: bool = False
+    statut_validation: StatutValidation | None = None
+    numero: str | None = Field(default=None, pattern=r"^\d+(bis|ter|quater|quinquies)?$")
+    chapitre: str | None = None  # livre ou titre du texte, tel qu'écrit dans la source
+    section: str | None = None  # chapitre / sous-titre, tel qu'écrit dans la source
+    # Façons de dire la même chose (darija, arabe, variantes) : aide à la recherche, jamais
+    # citées comme texte de loi. À relire comme le reste.
+    expressions: tuple[str, ...] = ()
+    amendements: tuple[Amendement, ...] = ()
+    derniere_verification: dt.date | None = None
+    pages: tuple[int, ...] = ()  # pages du PDF source
+    notes: tuple[NoteSource, ...] = ()  # notes de bas de page rattachées par leur appel
+    mention: str | None = None  # mention de l'en-tête, ex. « (جديد) »
+    ocr: bool = False  # texte lu par OCR : à comparer au document avant toute validation
 
     @model_validator(mode="after")
     def _un_texte(self) -> Article:
@@ -338,11 +404,50 @@ class Article(_Strict):
             raise ValueError("un article doit avoir son texte (fr ou ar)")
         return self
 
+    @model_validator(mode="after")
+    def _validation_coherente(self) -> Article:
+        s = self.statut_validation
+        if s is None:
+            return self
+        if s == StatutValidation.VALIDE:
+            if self.a_valider:
+                raise ValueError(f"{self.id} : statut « valide » mais a_valider: true")
+            if self.derniere_verification is None or self.valideur.upper().startswith("À VALIDER"):
+                raise ValueError(
+                    f"{self.id} : « valide » exige le nom du juriste (valideur) et "
+                    "derniere_verification"
+                )
+        elif not self.a_valider:
+            raise ValueError(f"{self.id} : statut « {s} » exige a_valider: true")
+        return self
+
+    @property
+    def statut(self) -> StatutValidation:
+        """Statut effectif : explicite, sinon déduit de ``a_valider``."""
+        if self.statut_validation is not None:
+            return self.statut_validation
+        return StatutValidation.A_VALIDER if self.a_valider else StatutValidation.VALIDE
+
 
 class TexteDeLoi(_Strict):
+    """Un texte de loi (CSP, Code du travail, loi 2017-58…) et ses articles.
+
+    ``id``, ``publication`` et ``a_jour_au`` sont facultatifs (compatibilité). ``a_jour_au`` :
+    date de la dernière modification prise en compte par la version consolidée importée ;
+    ne JAMAIS la supposer à jour.
+    """
+
     texte: str
     source: str
     articles: tuple[Article, ...] = ()
+    id: str | None = Field(default=None, pattern=r"^[a-z0-9_]+$")
+    publication: str | None = None  # ex. « JORT n°104 du 28 décembre 1956 »
+    a_jour_au: dt.date | None = None
+    officiel: bool = False  # True : source publiée par l'État (JORT, ministère)
+    # Langue qui fait foi pour CE texte, à renseigner par le juriste (jamais supposée).
+    langue_faisant_foi: Literal["ar", "fr"] | None = None
+    notes: tuple[NoteSource, ...] = ()  # notes non rattachées à un article
+    imports: tuple[ImportSource, ...] = ()
 
 
 TypeBureau = Literal[

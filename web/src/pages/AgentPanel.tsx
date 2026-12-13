@@ -1,6 +1,7 @@
 // Panneau agent (pour l'équipe et le jury) : ce que fait l'agent à chaque tour, en direct.
 // Outils appelés, verdicts du vérificateur, réponses fixes de sécurité, latences par étape.
 // Elle n'entend que la darija ; tout ce qui est ici est en français et ne lui est jamais montré.
+import { memo } from "react";
 import Barres, { type Barre } from "../components/Barres";
 
 export type Outil = { nom: string; duree_ms: number; resume: string };
@@ -59,9 +60,17 @@ function Tuile({ titre, valeur }: { titre: string; valeur: string }) {
   );
 }
 
-function CarteTour({ t }: { t: TourPanneau }) {
+// Couleur de la bordure : alerte de sécurité > repli > refus corrigé > accepté.
+function issue(t: TourPanneau): string {
+  if (t.alerte) return "critique";
+  if (t.repli) return "attention";
+  if (t.verdicts.some((v) => !v.accepte)) return "attention";
+  return t.verdicts.length > 0 ? "bon" : "";
+}
+
+const CarteTour = memo(function CarteTour({ t }: { t: TourPanneau }) {
   return (
-    <article className="carte-tour">
+    <article className={`carte-tour ${issue(t)}`}>
       <header>
         <strong>Tour {t.n}</strong>
         {t.nature && <span className="pastille">{t.nature}</span>}
@@ -106,25 +115,34 @@ function CarteTour({ t }: { t: TourPanneau }) {
       ))}
       {t.fr && (
         <p className="petit">
-          <b>Sawti (fr) :</b> {t.fr}
+          <b>Dalila (fr) :</b> {t.fr}
         </p>
       )}
     </article>
   );
-}
+});
 
-export default function AgentPanel({ tours, config, journal }: Props) {
+function AgentPanel({ tours, config, journal }: Props) {
   const dernier = [...tours].reverse().find((t) => t.latences);
   const nbOutils = tours.reduce((n, t) => n + t.outils.length, 0);
   const nbRefus = tours.reduce((n, t) => n + t.verdicts.filter((v) => !v.accepte).length, 0);
 
   return (
-    <aside className="debug">
-      <h2>Panneau agent</h2>
-      <p className="petit">
-        Pour l'équipe, jamais montré à l'utilisatrice. Données fictives uniquement.
-        {config && ` Micro : ${config.micro ? "oui" : "non"} · Agent : ${config.agent ? "oui" : "non"}`}
-      </p>
+    <aside className="debug" aria-label="Panneau agent">
+      <div className="debug-entete">
+        <h2>Panneau agent</h2>
+        {config && (
+          <span className="puces">
+            <span className="puce">
+              <span className={`point ${config.micro ? "bon" : "critique"}`} /> Micro
+            </span>
+            <span className="puce">
+              <span className={`point ${config.agent ? "bon" : "critique"}`} /> Agent
+            </span>
+          </span>
+        )}
+        <p className="petit">Pour l'équipe et le jury, jamais montré à l'utilisatrice. Données fictives uniquement.</p>
+      </div>
 
       <div className="tuiles">
         <Tuile titre="tours" valeur={String(tours.length)} />
@@ -136,25 +154,38 @@ export default function AgentPanel({ tours, config, journal }: Props) {
         />
       </div>
 
-      <h3>Latences du dernier tour</h3>
-      {dernier?.latences ? <Barres barres={barresLatences(dernier.latences)} unite=" ms" /> : <p className="petit">—</p>}
+      <section>
+        <h3 className="section-titre">Latences du dernier tour</h3>
+        {dernier?.latences ? (
+          <Barres barres={barresLatences(dernier.latences)} unite=" ms" />
+        ) : (
+          <p className="petit">—</p>
+        )}
+      </section>
 
-      <h3>Tours (le plus récent en haut)</h3>
-      {tours.length === 0 && <p className="petit">Aucun tour pour l'instant.</p>}
-      {[...tours].reverse().map((t) => (
-        <CarteTour key={t.n} t={t} />
-      ))}
+      <section>
+        <h3 className="section-titre">Tours, le plus récent en haut</h3>
+        <div className="tours">
+          {tours.length === 0 && <p className="vide">Aucun tour pour l'instant. Lancez un appel à gauche.</p>}
+          {[...tours].reverse().map((t) => (
+            <CarteTour key={t.n} t={t} />
+          ))}
+        </div>
+      </section>
 
       {journal.length > 0 && (
-        <>
-          <h3>Journal</h3>
+        <details className="journal-bloc">
+          <summary>Journal technique ({journal.length})</summary>
           <ul className="journal">
             {journal.map((j, i) => (
               <li key={i}>{j}</li>
             ))}
           </ul>
-        </>
+        </details>
       )}
     </aside>
   );
 }
+
+// Le texte partiel de la transcription change à chaque mot : memo évite de redessiner le panneau.
+export default memo(AgentPanel);

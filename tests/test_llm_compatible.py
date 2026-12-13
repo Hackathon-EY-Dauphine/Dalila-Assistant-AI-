@@ -118,3 +118,32 @@ async def test_quota_par_minute(attente_max: float, reussit: bool) -> None:
         with pytest.raises(LLMIndisponible, match="HTTP 429"):
             await modele.chat("s", [Message("user", "x")])
         assert essais == 1
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    ("attente_max", "reussit", "essais_attendus"), [(5.0, True, 4), (1.0, False, 3)]
+)
+async def test_quota_plusieurs_429_de_suite(
+    attente_max: float, reussit: bool, essais_attendus: int
+) -> None:
+    """Groq gratuit renvoie souvent plusieurs 429 d'affilée : on rejoue tant que l'attente
+    totale (0,51 s par essai ici) reste sous attente_max_s."""
+    essais = 0
+
+    def repondre(_requete: httpx.Request) -> httpx.Response:
+        nonlocal essais
+        essais += 1
+        if essais <= 3:
+            message = "Rate limit reached … Please try again in 0.01s."
+            return httpx.Response(429, json={"error": {"message": message}})
+        return httpx.Response(200, json=REPONSE_OK)
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(repondre))
+    modele = LLMCompatible("http://faux/v1", "m", attente_max_s=attente_max, client=client)
+    if reussit:
+        assert (await modele.chat("s", [Message("user", "x")])).texte == "ok"
+    else:
+        with pytest.raises(LLMIndisponible, match="HTTP 429"):
+            await modele.chat("s", [Message("user", "x")])
+    assert essais == essais_attendus
