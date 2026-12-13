@@ -92,6 +92,8 @@ export default function Phone() {
   const finConv = useRef<HTMLDivElement | null>(null);
   const choixPhoto = useRef<HTMLInputElement | null>(null);
   const [envoiPhoto, setEnvoiPhoto] = useState(false);
+  const [microActif, setMicroActif] = useState(false);
+  const [niveau, setNiveau] = useState(0);
 
   // Accolades : scrollIntoView renvoie une Promise dans les Chromium récents, et React
   // prendrait cette valeur pour une fonction de nettoyage (« destroy is not a function »).
@@ -194,18 +196,48 @@ export default function Phone() {
       flux.current = micro;
       await audio.audioWorklet.addModule("/micro-worklet.js");
       const noeud = new AudioWorkletNode(audio, "micro-pcm");
+      let dernierNiveau = 0;
+      let trames = 0;
       noeud.port.onmessage = (e: MessageEvent<ArrayBuffer>) => {
+        trames++;
         if (socket.readyState === WebSocket.OPEN) socket.send(e.data);
+        // Niveau du micro, affiché ~10 fois par seconde : montre qu'il capte bien sa voix.
+        const maintenant = performance.now();
+        if (maintenant - dernierNiveau > 100) {
+          dernierNiveau = maintenant;
+          const pcm = new Int16Array(e.data);
+          let somme = 0;
+          for (const v of pcm) somme += v * v;
+          setNiveau(Math.min(1, Math.sqrt(somme / pcm.length) / 3000));
+        }
       };
+      setMicroActif(true);
       audio.createMediaStreamSource(micro).connect(noeud);
-    } catch {
-      setErreur("Micro refusé ou absent : la saisie au clavier reste possible.");
+      // Chrome ne fait tourner un nœud audio que s'il mène à la sortie : on le relie à un
+      // gain nul (aucun son n'est rejoué), sinon le micro ne transmet rien.
+      const muet = audio.createGain();
+      muet.gain.value = 0;
+      noeud.connect(muet).connect(audio.destination);
+      if (audio.state === "suspended") await audio.resume();
+
+      const piste = micro.getAudioTracks()[0];
+      noter(`micro : ${piste?.label || "inconnu"} (${piste?.readyState ?? "?"}), audio ${audio.state}`);
+      setTimeout(() => {
+        if (trames === 0)
+          setErreur(
+            "Le micro ne transmet aucun son : vérifie le micro choisi (icône dans la barre d'adresse, et Paramètres Windows > Son > Entrée).",
+          );
+      }, 2500);
+    } catch (e) {
+      setErreur(`Micro refusé ou absent (${String(e)}) : la saisie au clavier reste possible.`);
     }
   }
 
   function arreterMicro() {
     flux.current?.getTracks().forEach((t) => t.stop());
     flux.current = null;
+    setMicroActif(false);
+    setNiveau(0);
   }
 
   function raccrocher() {
@@ -266,6 +298,26 @@ export default function Phone() {
           <span className="voyant" />
           {LIBELLES[etat]}
         </header>
+
+        {enAppel && (
+          <div className="micro-etat" dir="ltr">
+            {microActif && config?.micro ? (
+              <>
+                <span>🎙 micro</span>
+                <span className="micro-jauge">
+                  <span style={{ width: `${Math.round(niveau * 100)}%` }} />
+                </span>
+                <span className="petit">parle, puis marque une pause</span>
+              </>
+            ) : (
+              <span className="petit">
+                {config && !config.micro
+                  ? "🎙 reconnaissance vocale indisponible côté serveur : utilise le clavier"
+                  : "🎙 micro non autorisé : utilise le clavier"}
+              </span>
+            )}
+          </div>
+        )}
 
         <div className="conversation" dir="rtl">
           {lignes.map((l, i) => (

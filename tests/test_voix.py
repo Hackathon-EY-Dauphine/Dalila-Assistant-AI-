@@ -149,11 +149,13 @@ def jusqua(ws: WebSocketTestSession, type_: str, valeur: str | None = None) -> l
 
 
 def decrocher(ws: WebSocketTestSession) -> list[dict[str, Any]]:
-    """Config, état « parle », puis l'accueil en entier (une trame par phrase)."""
+    """Config, état « parle », le texte de l'accueil, l'accueil en entier (une trame par
+    phrase), puis l'état « ecoute »."""
     n = len(phrases(charger_textes().accueil.darija))
     vus: list[dict[str, Any]] = []
     while sum(m["type"] == "audio" for m in vus) < n:
         vus += jusqua(ws, "audio")
+    vus += jusqua(ws, "etat", "ecoute")
     return vus
 
 
@@ -210,6 +212,7 @@ def test_textes_voix_en_darija_propre(catalogue: Catalogue) -> None:
     not (RACINE / "models" / "silero_vad.onnx").exists(), reason="Silero VAD non téléchargé"
 )
 def test_silero_reel_sur_du_silence() -> None:
+    pytest.importorskip("onnxruntime")  # installé dans l'image Docker, pas forcément en local
     from sawti.voice.vad import SileroVAD
 
     d = Detecteur(SileroVAD(RACINE / "models" / "silero_vad.onnx"))

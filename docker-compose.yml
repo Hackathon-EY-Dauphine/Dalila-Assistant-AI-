@@ -129,6 +129,8 @@ services:
       context: ./web
     environment:
       SAWTI_API_URL: http://api:8000
+      # 1 = HTTPS (certificat auto-signé) : nécessaire pour le micro depuis un téléphone
+      SAWTI_WEB_HTTPS: ${SAWTI_WEB_HTTPS:-0}
     depends_on:
       - api
     ports:

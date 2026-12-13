@@ -515,3 +515,27 @@ button.lien {
   border-radius: 6px;
   min-width: 14rem;
 }
+
+/* Niveau du micro pendant l'appel : montre qu'il capte bien sa voix */
+.micro-etat {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #dfe7e3;
+  font-size: 0.85rem;
+  margin: -0.25rem 0 0.5rem;
+}
+.micro-jauge {
+  flex: 1;
+  max-width: 10rem;
+  height: 0.5rem;
+  background: #3a4a44;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.micro-jauge > span {
+  display: block;
+  height: 100%;
+  background: #3d9e5f;
+  transition: width 0.1s linear;
+}
